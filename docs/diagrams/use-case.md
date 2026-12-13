@@ -1,0 +1,71 @@
+# Use Case Diagram — CampusDesk v1.0
+
+Source of the use cases: SRS v1.0 (`docs/requirements/srs.md`), user requirements UR-1 … UR-8.
+
+```mermaid
+flowchart LR
+    student(["👤 Student"])
+    admin(["👤 Admin<br/>(facilities office)"])
+    clock(["⏱ Time<br/>(scheduler)"])
+
+    subgraph CampusDesk["CampusDesk system"]
+        direction TB
+        uc0(["Log in"])
+        uc1(["View room availability"])
+        uc2(["Create reservation"])
+        uc3(["View own reservations"])
+        uc4(["Cancel own reservation"])
+        uc5(["View and filter all reservations"])
+        uc6(["Cancel any reservation"])
+        uc7(["Close / reopen room"])
+        uc8(["Mark reservation completed"])
+        ucR(["Check business rules"])
+    end
+
+    student --- uc1
+    student --- uc2
+    student --- uc3
+    student --- uc4
+
+    admin --- uc1
+    admin --- uc5
+    admin --- uc6
+    admin --- uc7
+
+    clock --- uc8
+
+    uc2 -. "«include»" .-> ucR
+    uc2 -. "«include»" .-> uc0
+    uc3 -. "«include»" .-> uc0
+    uc4 -. "«include»" .-> uc0
+    uc5 -. "«include»" .-> uc0
+    uc6 -. "«extend»" .-> uc5
+    uc7 -. "«include»" .-> uc0
+```
+
+## Actors
+
+| Actor | Description |
+|---|---|
+| Student | Authenticated user with role STUDENT. Books and cancels own reservations. |
+| Admin | Authenticated user with role ADMIN (facilities office). Manages all reservations and rooms. |
+| Time (scheduler) | Secondary actor. When a reservation's end time has passed, its status becomes Completed (SRS A-5). |
+
+Cleaning and security staff are stakeholders affected by room use, but they do not use the system, so they are not actors.
+
+## Use cases
+
+| Use case | Actor | Requirements | Scenario |
+|---|---|---|---|
+| Log in | Student, Admin | SR-16, NFR-7 | — |
+| View room availability | Student, Admin | UR-1, SR-1 | S-1 |
+| Create reservation | Student | UR-2, UR-3, SR-2 … SR-8, SR-14, SR-18 | S-1 |
+| Check business rules | (included) | SR-3 … SR-7, SR-14, SR-18; FS-1 | S-1 |
+| View own reservations | Student | UR-4 | S-2 |
+| Cancel own reservation | Student | UR-5, SR-9, SR-10, SR-12; FS-2, DT-1 | S-2 |
+| View and filter all reservations | Admin | UR-6, SR-13, SR-15 | S-3 |
+| Cancel any reservation | Admin | UR-7, SR-11, SR-12; DT-1 | S-3 |
+| Close / reopen room | Admin | UR-8, SR-14, SR-15 | S-3 |
+| Mark reservation completed | Time | SR-17, A-5 | — |
+
+Viewing availability does not require login (no «include» Log in), so a student can check free rooms before signing in.
