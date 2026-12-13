@@ -38,6 +38,9 @@ The bundled database settings are for local development. Override `POSTGRES_DB`,
 `POSTGRES_USER`, and `POSTGRES_PASSWORD` in an untracked `.env` when needed.
 Compose retains the database volume when the services stop.
 
+## Continuous integration
+GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for every push and for every pull request to `dev` or `main`. The JUnit report is published as the **Test report** check and uploaded as the `surefire-reports` artifact, also when tests fail. The `build` check is required on `dev` and `main`, so a failing test blocks the merge.
+
 ## Repository layout
 | Path | Content |
 |---|---|
