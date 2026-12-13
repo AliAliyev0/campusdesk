@@ -38,6 +38,21 @@ The bundled database settings are for local development. Override `POSTGRES_DB`,
 `POSTGRES_USER`, and `POSTGRES_PASSWORD` in an untracked `.env` when needed.
 Compose retains the database volume when the services stop.
 
+## Try room availability
+
+Start a local demo with sample rooms and reservations:
+
+```sh
+SPRING_PROFILES_ACTIVE=availability-demo docker compose up --build -d
+```
+
+Open [CampusDesk](http://localhost:8080). Pick a room and date to view the free and booked intervals
+between 08:00 and 22:00. Only confirmed reservations fill a time slot. The demo profile creates
+sample data when the room table is empty and keeps the data in the local database volume.
+
+The page uses `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
+The API returns a room's closure status alongside its schedule.
+
 ## Continuous integration
 GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for every push and for every pull request to `dev` or `main`. The JUnit report is published as the **Test report** check and uploaded as the `surefire-reports` artifact, also when tests fail. The `build` check is required on `dev` and `main`, so a failing test blocks the merge.
 
