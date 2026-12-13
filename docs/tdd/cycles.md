@@ -5,6 +5,7 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 | Cycle | Issue | Rule (SRS) | Owner | Red | Green | Refactor |
 |---|---|---|---|---|---|---|
 | 1 | CD-11 | Duration: end after start, at most 2 h (SR-3, SR-4) | Ali | `0996549` — CI failed (3 of 5 tests) | `2e0273d` — CI green | `dae7ac0` — CI green |
+| 2 | CD-10 | Overlap: confirmed slots of the same room and date may not overlap; adjacent allowed (SR-6) | Jalil | `58ff90d` — 5 of 12 tests failed (replayed locally) | `a25158f` — 12 of 12 passed (replayed locally) | `3e978c3` — CI green, 31 tests |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -27,3 +28,27 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 **Notes.**
 - Reservations lie within one day (SRS A-2), so a slot that crosses midnight is rejected by the first check.
 - `ReservationRuleViolation` is the shared exception for rule failures (SR-8). The overlap (CD-10) and opening hours (CD-12) rules can throw it too.
+
+## Cycle 2 — Overlap rule (CD-10)
+
+Given Room A has a confirmed 10:00–11:00 reservation, reject a request
+for 10:30–11:30 without creating a record. Accept the adjacent 11:00–12:00
+request. The same half-open interval rule applies at both boundaries.
+Only confirmed reservations for the same room and date hold the slot.
+
+| Phase | Commit | Observed result |
+|---|---|---|
+| Red | 58ff90d | The focused suite ran 12 cases. Five overlap cases failed because booking did not raise an exception. Adjacent and out-of-scope reservations passed. |
+| Green | a25158f | Added the room/date/status filter and both strict interval comparisons before saving. All 12 cases passed. |
+| Refactor | 3e978c3 | Replaced the long derived repository method with an explicit existence query. The same 12 tests passed on PostgreSQL 16.14, and the full 31-test suite passed. |
+
+To replay the focused tests on any of the three revisions:
+
+```sh
+mvn -B -ntp -Dtest=ReservationBookingServiceTest test
+```
+
+After the refactor, run the full suite with `mvn -B -ntp clean verify`.
+The PostgreSQL run used the same focused tests with the real test database
+selected via `spring.test.database.replace=none` and the PostgreSQL
+datasource properties. Concurrent booking protection is tracked in CD-17.
