@@ -24,6 +24,7 @@ mvn verify
 
 The smoke test exercises the Actuator endpoint with an in-memory test database.
 For an end-to-end check with PostgreSQL, start Compose and wait for the app to finish starting.
+On startup, Flyway applies the database migrations in `src/main/resources/db/migration`.
 
 ```sh
 docker compose up --build -d
