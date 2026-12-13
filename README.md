@@ -14,6 +14,29 @@ Work management: Linear. Final delivery: **2026-12-31**.
 ## Planned stack
 Java 21 · Spring Boot · PostgreSQL · JUnit 5 · Maven · Docker Compose · GitHub Actions
 
+## Local setup
+
+Install Java 21 and Maven, or use Docker with Compose to start both services.
+
+```sh
+mvn verify
+```
+
+The smoke test exercises the Actuator endpoint with an in-memory test database.
+For an end-to-end check with PostgreSQL, start Compose and wait for the app to finish starting.
+
+```sh
+docker compose up --build -d
+curl --fail --retry 20 --retry-delay 2 --retry-all-errors http://localhost:8080/actuator/health
+docker compose down
+```
+
+The health request returns `{"status":"UP"}` when the application and its database are ready.
+Compose publishes the app on loopback only. Set `APP_PORT` if port 8080 is occupied.
+The bundled database settings are for local development. Override `POSTGRES_DB`,
+`POSTGRES_USER`, and `POSTGRES_PASSWORD` in an untracked `.env` when needed.
+Compose retains the database volume when the services stop.
+
 ## Repository layout
 | Path | Content |
 |---|---|
