@@ -9,3 +9,4 @@
 | 2026-12-13 | Ali | Claude Code | Draft of use case and reservation state diagrams (CD-15) | docs/diagrams/use-case.md, docs/diagrams/reservation-state.md | Reviewed by Ali and Jalil |
 | 2026-12-13 | Jalil | Codex | CD-7 Spring Boot skeleton, Compose setup, and Actuator smoke test | Java 21 Maven project, Docker configuration, README | Maven verification passed; Compose started both services and Actuator reported UP with PostgreSQL |
 | 2026-12-13 | Ali | Claude Code | CI workflow and branch protection (CD-8) | .github/workflows/ci.yml, README | CI run checked on the PR; failing-test merge block demonstrated |
+| 2026-12-13 | Jalil | Codex | Draft of the stakeholder analysis (CD-4) | docs/requirements/stakeholder-analysis.md | Checked against the proposal and SRS; contact arrangements corrected by Ali to the team-as-client decision |
