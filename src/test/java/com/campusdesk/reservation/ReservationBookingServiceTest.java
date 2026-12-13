@@ -3,6 +3,8 @@ package com.campusdesk.reservation;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+import com.campusdesk.reservation.rules.ReservationRuleViolation;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
@@ -107,6 +109,25 @@ class ReservationBookingServiceTest {
 
         assertThat(saved.getStatus()).isEqualTo(ReservationStatus.Confirmed);
         assertThat(reservations.count()).isEqualTo(2);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"07:59,09:00", "21:00,22:01"})
+    void requestOutsideOpeningHoursIsRejectedWithoutStoringARecord(LocalTime start, LocalTime end) {
+        assertThatThrownBy(() -> bookingService.reserve(room, "second-student", BOOKING_DATE, start, end))
+                .isInstanceOf(ReservationRuleViolation.class)
+                .hasMessageContaining("opening hours");
+
+        assertThat(reservations.count()).isZero();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"08:00,09:00", "21:00,22:00"})
+    void requestAtOpeningOrClosingBoundaryIsConfirmed(LocalTime start, LocalTime end) {
+        Reservation saved = bookingService.reserve(room, "second-student", BOOKING_DATE, start, end);
+
+        assertThat(saved.getStatus()).isEqualTo(ReservationStatus.Confirmed);
+        assertThat(reservations.count()).isEqualTo(1);
     }
 
     private Reservation seed(ReservationStatus status) {
