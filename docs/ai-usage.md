@@ -13,3 +13,4 @@
 | 2026-12-13 | Ali | Claude Code | CI workflow and branch protection (CD-8) | .github/workflows/ci.yml, README | CI run checked on the PR; failing-test merge block demonstrated |
 | 2026-12-13 | Jalil | Codex | Draft of the stakeholder analysis (CD-4) | docs/requirements/stakeholder-analysis.md | Checked against the proposal and SRS; contact arrangements corrected by Ali to the team-as-client decision |
 | 2026-12-13 | Ali | Claude Code | TDD cycle for the duration rule (CD-11) | DurationRule, tests, docs/tdd/cycles.md | Red failed and Green/Refactor passed in CI |
+| 2026-12-13 | Ali | Claude Code | Duration rule wired into the booking service (CD-11 review follow-up) | ReservationBookingService, service tests, docs/tdd/cycles.md | Red failed and Green passed in CI |
