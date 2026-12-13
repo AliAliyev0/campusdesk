@@ -65,7 +65,7 @@ Business rules in scope: no overlapping reservations (adjacent slots allowed), m
 | Course instructor | Evaluates process, requirements, tests and delivery | No |
 | Development team | Deliver a working, tested release on time | Yes (as developers) |
 
-A detailed analysis (goals, conflicts, decision authority, contact) is delivered in CD-4.
+See the [stakeholder analysis](requirements/stakeholder-analysis.md) for goals, conflicts, decision authority, and contact arrangements (CD-4).
 
 ## 8. Risks
 
