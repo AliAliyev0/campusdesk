@@ -4,7 +4,7 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 
 | Cycle | Issue | Rule (SRS) | Owner | Red | Green | Refactor |
 |---|---|---|---|---|---|---|
-| 1 | CD-11 | Duration: end after start, at most 2 h (SR-3, SR-4) | Ali | `0996549` — CI failed (3 of 5 tests) | `2e0273d` — CI green | see cycle notes |
+| 1 | CD-11 | Duration: end after start, at most 2 h (SR-3, SR-4) | Ali | `0996549` — CI failed (3 of 5 tests) | `2e0273d` — CI green | `dae7ac0` — CI green |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -22,7 +22,7 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 
 **Green** (`2e0273d`). Two checks: `!end.isAfter(start)` → reject, `end.isAfter(start.plusHours(2))` → reject. All 5 tests pass, CI green.
 
-**Refactor.** Maximum duration moved to the constant `MAX_DURATION` and compared with `Duration.between`, so the limit lives in one place for the quota/regression work later (CD-23). Rejection messages are constants shared by the code and the tests. Behaviour unchanged; all tests still pass.
+**Refactor** (`dae7ac0`). Maximum duration moved to the constant `MAX_DURATION` and compared with `Duration.between`, so the limit lives in one place for the quota/regression work later (CD-23). Rejection messages are constants shared by the code and the tests. Behaviour unchanged; all tests still pass.
 
 **Notes.**
 - Reservations lie within one day (SRS A-2), so a slot that crosses midnight is rejected by the first check.
