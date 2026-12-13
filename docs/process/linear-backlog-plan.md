@@ -2,14 +2,14 @@
 
 Workspace: `linear.app/campusdesk` · Team: **CampusDesk (key CD)** · Method: Kanban
 Statuses: Backlog → Ready → In Progress → Review → Done (+ Canceled). WIP: Ready 6, In Progress 3 (max 2/person), Review 3.
-Final delivery: **2027-01-01**. The six course checkpoints are compressed into three sprints, created as project milestones (Kanban does not need cycles).
+Final delivery: **2026-12-31**. The six course checkpoints are compressed into three sprints, created as project milestones (Kanban does not need cycles).
 
 Owners: **Jalil** = full-stack developer · **Ali** = Product Owner, QA, DevOps. Every PR is reviewed by the other member.
 
 ## Project
 - Name: **CampusDesk MVP**
 - Summary: Study room & lab reservation — availability, booking, cancellation, admin view.
-- Lead: Ali · Start 2026-12-14 · Target 2027-01-01
+- Lead: Ali · Start 2026-12-14 · Target 2026-12-31
 - Links: GitHub https://github.com/AliAliyev0/campusdesk
 
 ## Labels
@@ -19,8 +19,8 @@ Feature · Requirements · TDD · Testing · CI/CD · Docs · Process
 | Milestone | Target | Goal |
 |---|---|---|
 | Sprint 1 · Launch & first increment | 2026-12-19 | Proposal, client input, board, skeleton + CI, first TDD cycles, availability view, SRS v1 |
-| Sprint 2 · Integrated increment & change | 2026-12-26 | Booking + cancellation, concurrency, interim report (12-22), quota rule change, integration tests, test deployment |
-| Sprint 3 · Release & final | 2027-01-01 | Admin view, acceptance tests, coverage, fault injection, setup guide, rollback, release v1.0.0, final report & demo |
+| Sprint 2 · Integrated increment & change | 2026-12-25 | Booking + cancellation, concurrency, interim report (12-22), quota rule change, integration tests, test deployment |
+| Sprint 3 · Release & final | 2026-12-31 | Admin view, acceptance tests, coverage, fault injection, setup guide, rollback, release v1.0.0, final report & demo |
 
 ## Issues
 
