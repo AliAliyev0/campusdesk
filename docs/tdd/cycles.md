@@ -6,7 +6,8 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 |---|---|---|---|---|---|---|
 | 1 | CD-11 | Duration: end after start, at most 2 h (SR-3, SR-4) | Ali | `0996549` — CI failed (3 of 5 tests) | `2e0273d` — CI green | `dae7ac0` — CI green |
 | 2 | CD-10 | Overlap: confirmed slots of the same room and date may not overlap; adjacent allowed (SR-6) | Jalil | `58ff90d` — 5 of 12 tests failed (replayed locally) | `a25158f` — 12 of 12 passed (replayed locally) | `3e978c3` — CI green, 31 tests |
-| 3 | CD-12 | Opening hours: 08:00–22:00 inclusive (SR-5) | Jalil | `7a45487` — 6 of 23 tests failed | `de8e574` — 23 of 23 passed | CD-12 Refactor — full 47-test suite passed |
+| 3 | CD-11 (review follow-up) | Booking service applies the duration rule before saving (SR-3, SR-4, SR-8) | Ali | `f75a62c` — CI failed (3 of 16 tests) | `dd8eab3` — CI green, 40 tests | none needed (see notes) |
+| 4 | CD-12 | Opening hours: 08:00–22:00 inclusive (SR-5) | Jalil | `7a45487` — 6 of 23 tests failed | `de8e574` — 23 of 23 passed | CD-12 Refactor — full 47-test suite passed |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -54,7 +55,26 @@ The PostgreSQL run used the same focused tests with the real test database
 selected via `spring.test.database.replace=none` and the PostgreSQL
 datasource properties. Concurrent booking protection is tracked in CD-17.
 
-## Cycle 3 — Opening hours (CD-12)
+## Cycle 3 — Duration rule in the booking service (CD-11 follow-up)
+
+Raised by Jalil in the review of PR #13: `DurationRule` was tested on its own, but `ReservationBookingService.reserve()` did not call it, so an invalid duration could still be stored.
+
+**Red** (`f75a62c`). New service tests in `ReservationBookingServiceTest`:
+
+| Request | Expected |
+|---|---|
+| 10:00–10:00 | Rejected: "End time must be after start time", no record stored |
+| 11:00–10:00 | Rejected: "End time must be after start time", no record stored |
+| 10:00–12:01 | Rejected: "Maximum duration is 2 hours", no record stored |
+| 10:00–12:00 | Confirmed (boundary) |
+
+The three rejection cases failed (3 of 16) and CI was red.
+
+**Green** (`dd8eab3`). `reserve()` calls `durationRule.check(start, end)` before the overlap check; `DurationRule` became a Spring component and is injected. All 40 tests pass, CI green.
+
+**Refactor.** None needed: the change is one injected dependency and one call. The duration check runs before the overlap query, so an invalid request never reaches the database.
+
+## Cycle 4 — Opening hours (CD-12)
 
 A reservation must start and end within the 08:00–22:00 window (SR-5).
 A request can start at exactly 08:00 or end at exactly 22:00.
@@ -72,3 +92,5 @@ and that reservations starting at 08:00 or ending at 22:00 are persisted.
 mvn -B -ntp -Dtest=OpeningHoursRuleTest,ReservationBookingServiceTest test
 mvn -B -ntp clean verify
 ```
+
+After syncing the CD-11 follow-up, the booking service runs both validations before the overlap query. The combined booking tests retain the duration rejection cases and verify two-hour bookings at 08:00–10:00 and 20:00–22:00. Run the focused command above to reproduce them.
