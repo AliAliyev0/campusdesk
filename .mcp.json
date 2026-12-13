@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "linear-campusdesk": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp"
+    }
+  }
+}

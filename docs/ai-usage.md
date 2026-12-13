@@ -3,4 +3,7 @@
 | Date | Who | Tool | Purpose | Output adopted | Verified / corrected |
 |---|---|---|---|---|---|
 | 2026-12-13 | Ali | Claude Code | Initial repository layout, Kanban policy draft, Linear backlog breakdown | README, docs/process/kanban-policy.md, Linear issues | Reviewed by team |
+| 2026-12-13 | Ali | Claude Code | Draft of the project proposal (CD-2) | docs/proposal.md | Reviewed by Ali and Jalil before submission |
+| 2026-12-13 | Ali | Claude Code | Draft of SRS v1 (CD-14) | docs/requirements/srs.md | Reviewed by Ali and Jalil |
+| 2026-12-13 | Ali | Claude Code | Draft of the risk register (CD-6) | docs/process/risk-register.md | Reviewed by Ali and Jalil |
 | 2026-12-13 | Ali | Claude Code | Draft of use case and reservation state diagrams (CD-15) | docs/diagrams/use-case.md, docs/diagrams/reservation-state.md | Reviewed by Ali and Jalil |
