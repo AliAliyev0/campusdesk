@@ -16,21 +16,21 @@ class DurationRuleTest {
     void rejectsEndBeforeStart() {
         assertThatThrownBy(() -> rule.check(LocalTime.of(11, 0), LocalTime.of(10, 0)))
                 .isInstanceOf(ReservationRuleViolation.class)
-                .hasMessage("End time must be after start time");
+                .hasMessage(DurationRule.END_NOT_AFTER_START);
     }
 
     @Test
     void rejectsEndEqualToStart() {
         assertThatThrownBy(() -> rule.check(LocalTime.of(10, 0), LocalTime.of(10, 0)))
                 .isInstanceOf(ReservationRuleViolation.class)
-                .hasMessage("End time must be after start time");
+                .hasMessage(DurationRule.END_NOT_AFTER_START);
     }
 
     @Test
     void rejectsLongerThanTwoHours() {
         assertThatThrownBy(() -> rule.check(LocalTime.of(10, 0), LocalTime.of(12, 1)))
                 .isInstanceOf(ReservationRuleViolation.class)
-                .hasMessage("Maximum duration is 2 hours");
+                .hasMessage(DurationRule.TOO_LONG);
     }
 
     @Test
