@@ -18,8 +18,7 @@ public class ReservationBookingService {
     @Transactional
     public Reservation reserve(Room room, String studentUsername, LocalDate date, LocalTime start, LocalTime end) {
         Reservation request = new Reservation(room, studentUsername, date, start, end);
-        if (reservations.existsByRoomAndDateAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
-                room, date, ReservationStatus.Confirmed, end, start)) {
+        if (reservations.hasConfirmedOverlap(room, date, start, end)) {
             throw new ReservationOverlapException();
         }
         request.transitionTo(ReservationStatus.Confirmed);
