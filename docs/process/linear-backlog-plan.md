@@ -1,7 +1,7 @@
 # Linear Backlog Plan — CampusDesk
 
 Workspace: `linear.app/campusdesk` · Team: **CampusDesk (key CD)** · Method: Kanban
-Statuses: Backlog → Ready → In Progress → Review → Done (+ Canceled). WIP: Ready 6, In Progress 3 (max 2/person), Review 3.
+Statuses: Backlog → To do → In Progress → Review → Done (+ Canceled). WIP: To do 15 (current sprint only), In Progress 3 (max 2/person), Review 3.
 Final delivery: **2026-12-31**. The six course checkpoints are compressed into three sprints, created as project milestones (Kanban does not need cycles).
 
 Owners: **Jalil** = full-stack developer · **Ali** = Product Owner, QA, DevOps. Every PR is reviewed by the other member.
