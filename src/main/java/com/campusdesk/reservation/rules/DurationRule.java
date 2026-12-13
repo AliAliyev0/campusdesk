@@ -6,6 +6,11 @@ import java.time.LocalTime;
 public class DurationRule {
 
     public void check(LocalTime start, LocalTime end) {
-        // not implemented yet (TDD red)
+        if (!end.isAfter(start)) {
+            throw new ReservationRuleViolation("End time must be after start time");
+        }
+        if (end.isAfter(start.plusHours(2))) {
+            throw new ReservationRuleViolation("Maximum duration is 2 hours");
+        }
     }
 }
