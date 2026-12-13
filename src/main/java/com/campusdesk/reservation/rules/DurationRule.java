@@ -3,6 +3,8 @@ package com.campusdesk.reservation.rules;
 import java.time.Duration;
 import java.time.LocalTime;
 
+import org.springframework.stereotype.Component;
+
 /**
  * Duration rule for a reservation request.
  *
@@ -13,6 +15,7 @@ import java.time.LocalTime;
  *
  * Reservations lie within one day (SRS assumption A-2), so an end time before the start time is invalid.
  */
+@Component
 public class DurationRule {
 
     public static final Duration MAX_DURATION = Duration.ofHours(2);
