@@ -9,7 +9,7 @@ Software Engineering semester project (Topic 1). Students check room/lab availab
 | Ali Aliyev (@AliAliyev0) | Product Owner, QA, DevOps |
 
 Method: **Kanban** (see [docs/process/kanban-policy.md](docs/process/kanban-policy.md)).
-Work management: Linear. Final delivery: **2027-01-01**.
+Work management: Linear. Final delivery: **2026-12-31**.
 
 ## Planned stack
 Java 21 · Spring Boot · PostgreSQL · JUnit 5 · Maven · Docker Compose · GitHub Actions

@@ -4,7 +4,7 @@
 | Column | Entry rule | Exit rule | WIP limit |
 |---|---|---|---|
 | Backlog | Any idea or request, PO orders it | Has acceptance criteria and is small enough (≤ 2 days) | — |
-| Ready (Todo) | Acceptance criteria written, dependencies known | A member pulls it | 6 |
+| To do | Belongs to the current sprint milestone, acceptance criteria written, dependencies known | A member pulls it | 15 |
 | In Progress | Branch created from `dev` | PR opened, CI green | 3 (max 2 per person) |
 | Review | PR open, waiting for the other member | Review approved and merged to `dev` | 3 |
 | Done | Meets the Definition of Done | — | — |
