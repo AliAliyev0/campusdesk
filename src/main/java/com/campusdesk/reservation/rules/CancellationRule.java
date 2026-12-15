@@ -6,6 +6,14 @@ import java.time.LocalDateTime;
 public class CancellationRule {
 
     public void check(Actor actor, String ownerUsername, LocalDateTime start, LocalDateTime now) {
-        // not implemented yet (TDD red)
+        if (actor.admin()) {
+            return;
+        }
+        if (!actor.username().equals(ownerUsername)) {
+            throw new ReservationRuleViolation("You can only cancel your own reservations");
+        }
+        if (now.isAfter(start.minusHours(1))) {
+            throw new ReservationRuleViolation("Cancellation is only possible until 1 hour before start");
+        }
     }
 }
