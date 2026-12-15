@@ -2,6 +2,7 @@
 
 | Date | Who | Tool | Purpose | Output adopted | Verified / corrected |
 |---|---|---|---|---|---|
+| 2026-12-13 | Jalil | Codex | CD-12 inclusive opening hours TDD | Opening-hours rule, booking guard, and TDD tests | Replayed Red and Green; 47 tests passed after refactoring |
 | 2026-12-13 | Jalil | Codex | CD-10 confirmed-reservation overlap TDD | Booking service, overlap query, integration tests, and cycle log | Red and Green reproduced before Refactor; 31 tests passed and all 12 overlap scenarios were verified on PostgreSQL |
 | 2026-12-13 | Jalil | Codex | CD-9 reservation model, transition tests, and migration | Room and reservation JPA mappings, state transitions, Flyway V1 | 19 Maven tests passed; PostgreSQL migration and data round trip verified in Compose |
 | 2026-12-13 | Ali | Claude Code | Initial repository layout, Kanban policy draft, Linear backlog breakdown | README, docs/process/kanban-policy.md, Linear issues | Reviewed by team |

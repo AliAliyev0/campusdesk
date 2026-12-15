@@ -135,6 +135,25 @@ class ReservationBookingServiceTest {
         assertThat(reservations.count()).isEqualTo(1);
     }
 
+    @ParameterizedTest
+    @CsvSource({"07:59,09:00", "21:00,22:01"})
+    void requestOutsideOpeningHoursIsRejectedWithoutStoringARecord(LocalTime start, LocalTime end) {
+        assertThatThrownBy(() -> bookingService.reserve(room, "second-student", BOOKING_DATE, start, end))
+                .isInstanceOf(ReservationRuleViolation.class)
+                .hasMessageContaining("opening hours");
+
+        assertThat(reservations.count()).isZero();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"08:00,10:00", "20:00,22:00"})
+    void twoHourRequestAtOpeningOrClosingBoundaryIsConfirmed(LocalTime start, LocalTime end) {
+        Reservation saved = bookingService.reserve(room, "second-student", BOOKING_DATE, start, end);
+
+        assertThat(saved.getStatus()).isEqualTo(ReservationStatus.Confirmed);
+        assertThat(reservations.count()).isEqualTo(1);
+    }
+
     private Reservation seed(ReservationStatus status) {
         Reservation existing = new Reservation(room, "first-student", BOOKING_DATE, TEN, ELEVEN);
         if (status != ReservationStatus.Requested) {
