@@ -33,14 +33,14 @@ class CancellationRuleTest {
     void ownerCannotCancelLessThanOneHourBeforeStart() {
         assertThatThrownBy(() -> rule.check(Actor.student(OWNER), OWNER, START, START.minusMinutes(59)))
                 .isInstanceOf(ReservationRuleViolation.class)
-                .hasMessage("Cancellation is only possible until 1 hour before start");
+                .hasMessage(CancellationRule.TOO_LATE);
     }
 
     @Test
     void ownerCannotCancelAfterStart() {
         assertThatThrownBy(() -> rule.check(Actor.student(OWNER), OWNER, START, START.plusMinutes(5)))
                 .isInstanceOf(ReservationRuleViolation.class)
-                .hasMessage("Cancellation is only possible until 1 hour before start");
+                .hasMessage(CancellationRule.TOO_LATE);
     }
 
     // DT-1 R4: another student -> reject, whatever the time
@@ -48,7 +48,7 @@ class CancellationRuleTest {
     void otherStudentCannotCancel() {
         assertThatThrownBy(() -> rule.check(Actor.student("mehmet"), OWNER, START, START.minusHours(3)))
                 .isInstanceOf(ReservationRuleViolation.class)
-                .hasMessage("You can only cancel your own reservations");
+                .hasMessage(CancellationRule.NOT_OWNER);
     }
 
     // DT-1 R1: admin -> cancel, whatever the owner and the time
