@@ -25,13 +25,15 @@ public class ReservationBookingService {
     }
 
     @Transactional
-    public Reservation reserve(Room room, String studentUsername, LocalDate date, LocalTime start, LocalTime end) {
+    public Reservation reserve(Room requestedRoom, String studentUsername, LocalDate date, LocalTime start,
+            LocalTime end) {
+        // Other bookings for this room wait here until this transaction commits or rolls back.
+        Room room = rooms.findForBookingById(requestedRoom.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Room does not exist"));
         durationRule.check(start, end);
         openingHours.check(start, end);
-        Room lockedRoom = rooms.findForUpdate(room.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Room does not exist"));
-        Reservation request = new Reservation(lockedRoom, studentUsername, date, start, end);
-        if (reservations.hasConfirmedOverlap(lockedRoom, date, start, end)) {
+        Reservation request = new Reservation(room, studentUsername, date, start, end);
+        if (reservations.hasConfirmedOverlap(room, date, start, end)) {
             throw new ReservationOverlapException();
         }
         request.transitionTo(ReservationStatus.Confirmed);
