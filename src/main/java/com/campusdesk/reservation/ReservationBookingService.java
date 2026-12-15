@@ -13,11 +13,14 @@ import com.campusdesk.reservation.rules.OpeningHoursRule;
 public class ReservationBookingService {
 
     private final ReservationRepository reservations;
+    private final RoomRepository rooms;
     private final DurationRule durationRule;
     private final OpeningHoursRule openingHours = new OpeningHoursRule();
 
-    public ReservationBookingService(ReservationRepository reservations, DurationRule durationRule) {
+    public ReservationBookingService(ReservationRepository reservations, RoomRepository rooms,
+            DurationRule durationRule) {
         this.reservations = reservations;
+        this.rooms = rooms;
         this.durationRule = durationRule;
     }
 
@@ -25,8 +28,10 @@ public class ReservationBookingService {
     public Reservation reserve(Room room, String studentUsername, LocalDate date, LocalTime start, LocalTime end) {
         durationRule.check(start, end);
         openingHours.check(start, end);
-        Reservation request = new Reservation(room, studentUsername, date, start, end);
-        if (reservations.hasConfirmedOverlap(room, date, start, end)) {
+        Room lockedRoom = rooms.findForUpdate(room.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Room does not exist"));
+        Reservation request = new Reservation(lockedRoom, studentUsername, date, start, end);
+        if (reservations.hasConfirmedOverlap(lockedRoom, date, start, end)) {
             throw new ReservationOverlapException();
         }
         request.transitionTo(ReservationStatus.Confirmed);
