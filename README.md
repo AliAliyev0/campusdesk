@@ -62,8 +62,9 @@ and end times. A confirmed booking appears in the same day's schedule. A rejecte
 booking displays the rule that prevented it.
 
 The page sends `POST /api/reservations` with `roomId`, `date`, `start`, and `end`
-using the student session and the CSRF token from `GET /api/session`. Dates and
-times are interpreted as local campus times using the application's time zone.
+using the student session and the CSRF token from `GET /api/session`. The page and
+server use the same campus time zone. Compose defaults to `Europe/Istanbul`.
+Set `CAMPUSDESK_TIME_ZONE` to use a different IANA time zone in Compose.
 
 ## Continuous integration
 GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for every push and for every pull request to `dev` or `main`. The JUnit report is published as the **Test report** check and uploaded as the `surefire-reports` artifact, also when tests fail. The `build` check is required on `dev` and `main`, so a failing test blocks the merge.

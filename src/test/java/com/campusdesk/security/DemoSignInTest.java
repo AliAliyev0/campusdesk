@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,7 @@ class DemoSignInTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("aylin"))
                 .andExpect(jsonPath("$.student").value(true))
+                .andExpect(jsonPath("$.timeZone").value(ZoneId.systemDefault().getId()))
                 .andReturn().getResponse().getContentAsString());
         JsonNode rooms = json.readTree(mvc.perform(get("/api/rooms"))
                 .andExpect(status().isOk())

@@ -22,11 +22,13 @@ let request;
 let session;
 let submitting = false;
 
-function localDate() {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return [now.getFullYear(), month, day].join('-');
+function campusDateTime() {
+    const formatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: session?.timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    });
+    const parts = Object.fromEntries(formatter.formatToParts(new Date()).map(part => [part.type, part.value]));
+    return { date: [parts.year, parts.month, parts.day].join('-'), time: parts.hour + ':' + parts.minute };
 }
 
 async function readJson(url, signal) {
@@ -57,14 +59,14 @@ function clockTime(total) {
 }
 
 function firstBookableMinute(date) {
-    if (date < localDate()) {
+    const now = campusDateTime();
+    if (date < now.date) {
         return 24 * 60;
     }
-    if (date > localDate()) {
+    if (date > now.date) {
         return 0;
     }
-    const now = new Date();
-    return now.getHours() * 60 + now.getMinutes() + 1;
+    return minutes(now.time) + 1;
 }
 
 function selectInterval(room, date, start, end) {
@@ -77,7 +79,7 @@ function selectInterval(room, date, start, end) {
     bookingStart.focus();
 }
 
-function renderSlot({ start, end, booked }, room, date) {
+function renderSlot({ start, end, booked }, room, date, firstMinuteOfDay) {
     const row = document.createElement('li');
     row.className = 'slot';
     row.dataset.booked = String(booked);
@@ -94,7 +96,7 @@ function renderSlot({ start, end, booked }, room, date) {
     actions.className = 'slot-actions';
     actions.append(status);
 
-    const firstMinute = Math.max(minutes(start), firstBookableMinute(date));
+    const firstMinute = Math.max(minutes(start), firstMinuteOfDay);
     const lastMinute = minutes(end);
     if (!booked && room.open && session?.student && firstMinute < lastMinute) {
         const select = document.createElement('button');
@@ -120,7 +122,8 @@ function showAvailability({ room, date, slots: daySlots }) {
     roomState.textContent = room.open ? 'Open for booking' : 'Closed for booking';
     roomState.hidden = false;
     statusMessage.hidden = true;
-    slots.replaceChildren(...daySlots.map(slot => renderSlot(slot, room, date)));
+    const firstMinute = firstBookableMinute(date);
+    slots.replaceChildren(...daySlots.map(slot => renderSlot(slot, room, date, firstMinute)));
     slots.hidden = false;
     schedule.setAttribute('aria-busy', 'false');
 }
@@ -245,10 +248,12 @@ bookingForm.addEventListener('submit', async event => {
     }
 });
 
-dateInput.value = localDate();
 filters.addEventListener('submit', event => {
     event.preventDefault();
     changeSchedule();
 });
 filters.addEventListener('change', changeSchedule);
-loadSession().then(loadRooms);
+loadSession().then(() => {
+    dateInput.value = campusDateTime().date;
+    return loadRooms();
+});
