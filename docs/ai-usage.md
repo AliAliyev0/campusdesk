@@ -16,3 +16,4 @@
 | 2026-12-13 | Ali | Claude Code | TDD cycle for the duration rule (CD-11) | DurationRule, tests, docs/tdd/cycles.md | Red failed and Green/Refactor passed in CI |
 | 2026-12-13 | Ali | Claude Code | Duration rule wired into the booking service (CD-11 review follow-up) | ReservationBookingService, service tests, docs/tdd/cycles.md | Red failed and Green passed in CI |
 | 2026-12-13 | Jalil | Codex | CD-13 room and day availability API and screen | Availability API, web page, demo seed, and acceptance tests | Maven verification passed; checked PostgreSQL data, room/date selection, and canceled slots in the browser |
+| 2026-12-15 | Ali | Claude Code | Versioned image and test deployment (CD-25) | .github/workflows/ci.yml, scripts/deploy-test.sh, compose.yaml, README | Deploy script run locally (health UP); CI run checked on the PR |

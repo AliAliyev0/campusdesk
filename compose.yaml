@@ -1,5 +1,6 @@
 services:
   app:
+    image: ${APP_IMAGE:-campusdesk:local}
     build: .
     depends_on:
       db:
