@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#182c40">
+    <title>Room availability · CampusDesk</title>
+    <link rel="stylesheet" href="/availability.css">
+    <script src="/availability.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell brand">CampusDesk</div>
+    </header>
+    <main class="shell">
+        <div class="page-intro">
+            <h1>Room availability</h1>
+            <p>Choose a room and date to see its schedule.</p>
+        </div>
+
+        <form class="filters" aria-label="Availability filters">
+            <div class="field">
+                <label for="room">Room</label>
+                <select id="room" required disabled><option value="">Loading rooms…</option></select>
+            </div>
+            <div class="field">
+                <label for="date">Date</label>
+                <input id="date" type="date" required>
+            </div>
+        </form>
+
+        <section class="schedule" aria-labelledby="schedule-heading" aria-busy="true">
+            <header class="schedule-header">
+                <div>
+                    <h2 id="schedule-heading">Daily schedule</h2>
+                    <p id="schedule-date" hidden></p>
+                </div>
+                <span class="room-state" id="room-state" hidden></span>
+            </header>
+            <p class="status-message" id="status-message" role="status">Loading availability…</p>
+            <ol class="slots" id="slots" aria-label="Time slots" hidden></ol>
+        </section>
+    </main>
+</body>
+</html>
