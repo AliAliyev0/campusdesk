@@ -2,7 +2,7 @@
 # Deploy a versioned CampusDesk image to the local test environment and check its health.
 #
 # Usage: scripts/deploy-test.sh <image>
-#   <image>  e.g. campusdesk:<commit-sha> or ghcr.io/aliiyev0/campusdesk:<commit-sha>
+#   <image>  e.g. campusdesk:<commit-sha> or ghcr.io/alialiyev0/campusdesk:<commit-sha>
 #
 # The test environment is a separate Compose project ("campusdesk-test") with its own
 # database volume, published on 127.0.0.1:${TEST_PORT:-8081}. Exits non-zero when the

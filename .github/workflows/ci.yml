@@ -63,7 +63,7 @@ jobs:
       packages: write       # push the versioned image to GHCR (dev/main only)
     env:
       IMAGE_LOCAL: campusdesk:${{ github.sha }}
-      IMAGE_REMOTE: ghcr.io/aliiyev0/campusdesk
+      IMAGE_REMOTE: ghcr.io/alialiyev0/campusdesk
 
     steps:
       - name: Check out
