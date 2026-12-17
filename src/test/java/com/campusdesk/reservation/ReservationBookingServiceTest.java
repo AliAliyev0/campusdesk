@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Import({ReservationBookingService.class, DurationRule.class})
 class ReservationBookingServiceTest {
 
-    private static final LocalDate BOOKING_DATE = LocalDate.of(2026, 12, 18);
+    private static final LocalDate BOOKING_DATE = LocalDate.now().plusDays(1);
     private static final LocalTime TEN = LocalTime.of(10, 0);
     private static final LocalTime ELEVEN = LocalTime.of(11, 0);
 
