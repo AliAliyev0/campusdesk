@@ -10,7 +10,14 @@
 </head>
 <body>
     <header class="site-header">
-        <div class="shell brand">CampusDesk</div>
+        <div class="shell site-header-content">
+            <span class="brand">CampusDesk</span>
+            <div class="account">
+                <span id="account-name" hidden></span>
+                <a id="sign-in" href="/login">Sign in</a>
+                <a id="sign-out" href="/logout" hidden>Sign out</a>
+            </div>
+        </div>
     </header>
     <main class="shell">
         <div class="page-intro">
@@ -39,6 +46,27 @@
             </header>
             <p class="status-message" id="status-message" role="status">Loading availability…</p>
             <ol class="slots" id="slots" aria-label="Time slots" hidden></ol>
+        </section>
+
+        <section class="schedule booking" aria-labelledby="booking-heading" hidden>
+            <h2 id="booking-heading">Book a time</h2>
+            <p id="booking-selection"></p>
+            <form id="booking-form">
+                <fieldset id="booking-fields">
+                    <div class="booking-times">
+                        <div class="field">
+                            <label for="booking-start">Start</label>
+                            <input id="booking-start" type="time" required>
+                        </div>
+                        <div class="field">
+                            <label for="booking-end">End</label>
+                            <input id="booking-end" type="time" required>
+                        </div>
+                    </div>
+                    <button type="submit">Confirm booking</button>
+                </fieldset>
+            </form>
+            <p id="booking-message" class="booking-message" role="status"></p>
         </section>
     </main>
 </body>
