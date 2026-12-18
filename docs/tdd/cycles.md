@@ -93,6 +93,29 @@ To repeat both concurrent checks against PostgreSQL 16 with Docker running:
 mvn -B -ntp -Dtest=ConcurrentBookingTest test
 ```
 
+## Daily student quota — CD-23 (CR-1, SR-19)
+
+Acceptance cases:
+
+- Two confirmed reservations for a student and date are accepted across rooms.
+- A third is rejected with "Daily booking limit reached (2 per day)" and no new record.
+- Cancelled and Completed reservations do not consume the quota.
+- Other students and dates have independent quotas.
+- Existing data above the new quota is retained and further requests are rejected.
+- Competing requests in different rooms cannot exceed a student's daily quota.
+
+| Phase | Commit | Observed result |
+|---|---|---|
+| Red | `5fe43e0` | Three of six focused tests failed because requests beyond the quota were accepted, including concurrent requests on PostgreSQL. |
+| Green | `2c1271a` | Added transaction-scoped student/date bucket locking and the confirmed-reservation count. All 37 focused tests passed. |
+| Refactor | `CD-23: Refactor - isolate the daily quota rule and document regression` | Named the quota rule and checked the API rejection message. All 85 tests passed. |
+
+Regression impact: the CD-17 NFR-3 repeated concurrency test previously reused the
+same student names on the same date in each round. Once the quota was active,
+later rounds could reject those students because of earlier wins. The fixtures
+now use distinct students for each round, preserving the same-room race scenario.
+All other existing booking fixtures retain their behavior.
+
 ## Cycle 4 — Opening hours (CD-12)
 
 A reservation must start and end within the 08:00–22:00 window (SR-5).

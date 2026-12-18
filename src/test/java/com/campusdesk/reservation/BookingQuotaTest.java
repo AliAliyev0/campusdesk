@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 import com.campusdesk.reservation.rules.DurationRule;
+import com.campusdesk.reservation.rules.DailyBookingQuota;
 import com.campusdesk.reservation.rules.ReservationRuleViolation;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
-@Import({ReservationBookingService.class, DurationRule.class})
+@Import({ReservationBookingService.class, DurationRule.class, DailyBookingQuota.class})
 class BookingQuotaTest {
 
     private static final String STUDENT = "aylin";

@@ -16,13 +16,14 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 
 import com.campusdesk.reservation.rules.DurationRule;
+import com.campusdesk.reservation.rules.DailyBookingQuota;
 import com.campusdesk.reservation.rules.ReservationRuleViolation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
-@Import({ReservationBookingService.class, DurationRule.class})
+@Import({ReservationBookingService.class, DurationRule.class, DailyBookingQuota.class})
 class ReservationBookingServiceTest {
 
     private static final LocalDate BOOKING_DATE = LocalDate.now().plusDays(1);

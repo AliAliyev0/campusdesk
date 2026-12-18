@@ -86,6 +86,18 @@ class ReservationControllerTest {
         assertThat(reservations.count()).isEqualTo(1);
     }
 
+    @Test
+    void dailyQuotaRejectionReturnsTheReasonWithoutStoringAnotherBooking() throws Exception {
+        mvc.perform(booking(room.getId(), tomorrow, "10:00", "11:00").with(user("aylin").roles("STUDENT")))
+                .andExpect(status().isCreated());
+        mvc.perform(booking(room.getId(), tomorrow, "11:00", "12:00").with(user("aylin").roles("STUDENT")))
+                .andExpect(status().isCreated());
+        mvc.perform(booking(room.getId(), tomorrow, "12:00", "13:00").with(user("aylin").roles("STUDENT")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("Daily booking limit reached (2 per day)"));
+        assertThat(reservations.count()).isEqualTo(2);
+    }
+
     @ParameterizedTest
     @CsvSource({
             "10:00, 10:00, End time must be after start time",
