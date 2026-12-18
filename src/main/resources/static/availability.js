@@ -17,10 +17,15 @@ const bookingFields = document.querySelector('#booking-fields');
 const bookingStart = document.querySelector('#booking-start');
 const bookingEnd = document.querySelector('#booking-end');
 const bookingMessage = document.querySelector('#booking-message');
+const myReservations = document.querySelector('.my-reservations');
+const myReservationsMessage = document.querySelector('#my-reservations-message');
+const myReservationsList = document.querySelector('#my-reservations-list');
 
 let request;
 let session;
 let submitting = false;
+let cancellationPending = false;
+let mineRequest;
 
 function campusDateTime() {
     const formatter = new Intl.DateTimeFormat('en-GB', {
@@ -196,6 +201,94 @@ function changeSchedule() {
     loadAvailability();
 }
 
+function setMyReservationsMessage(message, state = '') {
+    myReservationsMessage.textContent = message;
+    myReservationsMessage.dataset.state = state;
+}
+
+function renderReservation(reservation) {
+    const row = document.createElement('li');
+    row.className = 'slot';
+    const detail = document.createElement('div');
+    detail.className = 'reservation-detail';
+    const name = document.createElement('strong');
+    name.textContent = reservation.roomName;
+    const date = document.createElement('span');
+    date.className = 'reservation-date';
+    date.textContent = reservation.date + ' · ' + reservation.start + ' – ' + reservation.end;
+    detail.append(name, date);
+
+    const actions = document.createElement('div');
+    actions.className = 'slot-actions';
+    const status = document.createElement('span');
+    status.className = 'slot-status reservation-status';
+    status.dataset.status = reservation.status;
+    status.textContent = reservation.status;
+    actions.append(status);
+
+    if (reservation.status === 'Confirmed') {
+        const cancel = document.createElement('button');
+        cancel.className = 'cancel-booking';
+        cancel.type = 'button';
+        cancel.textContent = 'Cancel booking';
+        cancel.setAttribute('aria-label', 'Cancel booking for ' + reservation.roomName + ', ' + reservation.date
+            + ', ' + reservation.start + ' to ' + reservation.end);
+        cancel.disabled = cancellationPending;
+        cancel.addEventListener('click', () => cancelReservation(reservation));
+        actions.append(cancel);
+    }
+    row.append(detail, actions);
+    return row;
+}
+
+async function loadMyReservations() {
+    if (!session?.student) {
+        return;
+    }
+    mineRequest?.abort();
+    mineRequest = new AbortController();
+    const signal = mineRequest.signal;
+    myReservations.hidden = false;
+    try {
+        const reservations = await readJson('/api/reservations/mine', signal);
+        if (!signal.aborted) {
+            myReservationsList.replaceChildren(...reservations.map(renderReservation));
+            setMyReservationsMessage(reservations.length ? '' : 'You have no reservations yet.');
+        }
+    } catch {
+        if (!signal.aborted) {
+            setMyReservationsMessage('Your reservations could not be loaded.', 'error');
+        }
+    }
+}
+
+async function cancelReservation(reservation) {
+    if (cancellationPending) {
+        return;
+    }
+    cancellationPending = true;
+    myReservationsList.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    setMyReservationsMessage('Cancelling booking…');
+    try {
+        const response = await fetch('/api/reservations/' + reservation.id + '/cancel', {
+            method: 'POST',
+            headers: { [session.csrfHeader]: session.csrfToken }
+        });
+        if (!response.ok) {
+            const problem = await response.json().catch(() => ({}));
+            setMyReservationsMessage(problem.detail || 'The booking could not be cancelled.', 'error');
+            return;
+        }
+        await Promise.all([loadAvailability(), loadMyReservations()]);
+        setMyReservationsMessage('Booking cancelled.', 'success');
+    } catch {
+        setMyReservationsMessage('The booking could not be cancelled. Please try again.', 'error');
+    } finally {
+        cancellationPending = false;
+        myReservationsList.querySelectorAll('button').forEach(button => { button.disabled = false; });
+    }
+}
+
 bookingForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (submitting) {
@@ -236,7 +329,7 @@ bookingForm.addEventListener('submit', async event => {
         const result = await response.json();
         bookingForm.hidden = true;
         setBookingMessage(result.status + ' · ' + start + ' – ' + end + ' · Booking #' + result.id, 'success');
-        await loadAvailability();
+        await Promise.all([loadAvailability(), loadMyReservations()]);
     } catch {
         setBookingMessage('The booking could not be confirmed. Check the schedule and try again.', 'error');
     } finally {
@@ -255,5 +348,5 @@ filters.addEventListener('submit', event => {
 filters.addEventListener('change', changeSchedule);
 loadSession().then(() => {
     dateInput.value = campusDateTime().date;
-    return loadRooms();
+    return Promise.all([loadRooms(), loadMyReservations()]);
 });

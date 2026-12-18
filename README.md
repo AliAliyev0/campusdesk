@@ -66,6 +66,16 @@ using the student session and the CSRF token from `GET /api/session`. The page a
 server use the same campus time zone. Compose defaults to `Europe/Istanbul`.
 Set `CAMPUSDESK_TIME_ZONE` to use a different IANA time zone in Compose.
 
+## Cancel and rebook
+
+Sign in as a student to see your own reservations. A confirmed reservation can
+be cancelled until one hour before its start, inclusive. The cancelled entry
+stays in your list, and the schedule is refreshed so another student can book
+the interval. The cancellation endpoint also accepts authenticated administrators.
+
+The page uses `GET /api/reservations/mine` and
+`POST /api/reservations/{id}/cancel` with the existing session and CSRF token.
+
 ## Continuous integration
 GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for every push and for every pull request to `dev` or `main`. The JUnit report is published as the **Test report** check and uploaded as the `surefire-reports` artifact, also when tests fail. The `build` check is required on `dev` and `main`, so a failing test blocks the merge.
 
