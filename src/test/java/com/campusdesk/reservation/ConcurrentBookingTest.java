@@ -117,6 +117,8 @@ class ConcurrentBookingTest {
     private void waitUntilBlockedOrFinished(int firstBackend, Future<Reservation> attempt) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (!attempt.isDone() && System.nanoTime() < deadline) {
+            // PostgreSQL caches activity statistics within the open transaction.
+            jdbc.execute("select pg_stat_clear_snapshot()");
             boolean blocked = jdbc.queryForObject("""
                     select exists (
                         select 1 from pg_stat_activity
