@@ -10,6 +10,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
 
+import com.campusdesk.reservation.rules.ReservationRuleViolation;
+
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,6 +78,35 @@ class ConcurrentBookingTest {
         }
     }
 
+    @Test
+    void competingBookingsInDifferentRoomsCannotExceedTheStudentsQuota() {
+        Room roomA = rooms.save(new Room("Quota room A", true));
+        Room roomB = rooms.save(new Room("Quota room B", true));
+        LocalDate date = LocalDate.now().plusDays(1);
+        String student = "quota-student";
+        booking.reserve(roomA, student, date, LocalTime.of(8, 0), LocalTime.of(9, 0));
+
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            Future<Reservation> competing = transactions.execute(transaction -> {
+                booking.reserve(roomA, student, date, START, END);
+                int firstBackend = jdbc.queryForObject("select pg_backend_pid()", Integer.class);
+                Future<Reservation> attempt = executor.submit(
+                        () -> booking.reserve(roomB, student, date, START, END));
+                waitUntilBlockedOrFinished(firstBackend, attempt);
+                return attempt;
+            });
+
+            assertThatThrownBy(() -> competing.get(10, TimeUnit.SECONDS))
+                    .hasCauseInstanceOf(ReservationRuleViolation.class)
+                    .hasRootCauseMessage("Daily booking limit reached (2 per day)");
+            Long confirmed = jdbc.queryForObject("""
+                    select count(*) from reservations
+                    where student_username = ? and reservation_date = ? and status = 'Confirmed'
+                    """, Long.class, student, date);
+            assertThat(confirmed).isEqualTo(2);
+        }
+    }
+
     @RepeatedTest(10)
     void exactlyOneOfOneHundredSimultaneousRequestsCommits() throws Exception {
         Room room = rooms.save(new Room("NFR-3 concurrency room", true));
@@ -117,6 +148,8 @@ class ConcurrentBookingTest {
     private void waitUntilBlockedOrFinished(int firstBackend, Future<Reservation> attempt) {
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
         while (!attempt.isDone() && System.nanoTime() < deadline) {
+            // PostgreSQL caches activity statistics within the open transaction.
+            jdbc.execute("select pg_stat_clear_snapshot()");
             boolean blocked = jdbc.queryForObject("""
                     select exists (
                         select 1 from pg_stat_activity
