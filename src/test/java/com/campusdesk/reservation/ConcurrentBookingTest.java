@@ -117,7 +117,7 @@ class ConcurrentBookingTest {
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Future<Boolean>> outcomes = new ArrayList<>(REQUESTS);
             for (int index = 0; index < REQUESTS; index++) {
-                String student = "student-" + index;
+                String student = "room-" + room.getId() + "-student-" + index;
                 outcomes.add(executor.submit(() -> {
                     ready.countDown();
                     start.await();

@@ -29,4 +29,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("start") LocalTime start,
             @Param("end") LocalTime end,
             Limit limit);
+
+    @Query(value = "select id from reservation_quota_locks where id = :id for update", nativeQuery = true)
+    int lockQuotaBucket(@Param("id") int id);
+
+    long countByStudentUsernameAndDateAndStatus(String studentUsername, LocalDate date, ReservationStatus status);
 }
