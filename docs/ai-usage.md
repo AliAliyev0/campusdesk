@@ -24,3 +24,4 @@
 | 2026-12-15 | Ali | Claude Code | Versioned image and test deployment (CD-25) | .github/workflows/ci.yml, scripts/deploy-test.sh, compose.yaml, README | Deploy script run locally (health UP); CI run checked on the PR |
 | 2026-12-15 | Ali | Claude Code | TDD cycle for cancellation authority (CD-18) | CancellationRule, Actor, tests, docs/tdd/cycles.md | Red failed and Green/Refactor passed in CI |
 | 2026-12-15 | Ali | Claude Code | Draft of change request CR-1 and SRS v1.1 (CD-22) | docs/requirements/change-log.md, docs/requirements/srs.md | Quota value decided by Ali as PO |
+| 2026-12-19 | Ali | Claude Code | PO review #2 (CD-27) | docs/meetings/2026-12-19-po-review-2.md | Scenarios run in the browser and over HTTP on the Compose stack; decisions taken by Ali as PO |
