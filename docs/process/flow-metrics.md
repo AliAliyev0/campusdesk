@@ -16,6 +16,7 @@ Recorded once a day (end of day) by Ali. Limits: To do 15, In Progress 3 (max 2 
 | 2026-12-13 | 9 | 1 | 3 | 4 | 0 | No | Board set up; Sprint 1 pulled into To do; first documents (CD-2, CD-6, CD-14, CD-15) written. |
 | 2026-12-15 | 3 | 2 | 7 | 9 | 13 | **Yes — Review 7 > 3** | CD-12 and CD-13 moved to Done; CD-16, CD-17, CD-18, CD-20, CD-21, CD-22 and CD-25 moved to Review. |
 | 2026-12-17 | 3 | 2 | 4 | 6 | 16 | **Yes — Review 4 > 3** | CD-16, CD-17 and CD-20 moved to Done; no issue moved to Review. |
+| 2026-12-19 | 1 | 2 | 6 | 8 | 16 | **Yes — Review 6 > 3** | No issue moved to Done or Review today (CD-19 and CD-23 entered Review on 12-18). |
 
 ## Cycle time per item
 
@@ -41,13 +42,15 @@ Times are local (UTC+3), read from the Linear state history.
 |---|---|---|
 | 2026-12-14 – 2026-12-20 | 5 | CD-12, CD-13, CD-16, CD-17 and CD-20 (in progress, week not finished). |
 
-## Work item age (snapshot 2026-12-17 23:52)
+## Work item age (snapshot 2026-12-19 18:45)
 
 | Issue | Owner | Status | Entered In Progress | Age (days) |
 |---|---|---|---|---|
-| CD-24 | Ali | In Progress | 12-15 16:28 | 2 |
-| CD-26 | Ali | In Progress | 12-15 16:33 | 2 |
-| CD-22 | Ali | Review | 12-15 16:14 | 2 |
-| CD-18 | Ali | Review | 12-15 16:15 | 2 |
-| CD-25 | Ali | Review | 12-15 16:19 | 2 |
-| CD-21 | Ali | Review | 12-15 16:22 | 2 |
+| CD-24 | Ali | In Progress | 12-15 16:28 | 4 |
+| CD-26 | Ali | In Progress | 12-15 16:33 | 4 |
+| CD-22 | Ali | Review | 12-15 16:14 | 4 |
+| CD-18 | Ali | Review | 12-15 16:15 | 4 |
+| CD-25 | Ali | Review | 12-15 16:19 | 4 |
+| CD-21 | Ali | Review | 12-15 16:22 | 4 |
+| CD-19 | Jalil | Review | 12-18 21:27 | 0 |
+| CD-23 | Jalil | Review | 12-18 21:33 | 0 |
