@@ -113,9 +113,9 @@ The NFR-1 test ran on a developer laptop, not a dedicated server; it shows a lar
 | Milestone | Target | Items | Done | Remaining |
 |---|---|---|---|---|
 | Sprint 1 · Launch & first increment | 2026-12-19 | 13 (+1 canceled) | 13 | 0 |
-| Sprint 2 · Integrated increment & change | 2026-12-25 | 12 | 7 (2 in review, 2 in progress, 1 to do) | 5 |
-| Sprint 3 · Release & final | 2026-12-31 | 13 | 0 | 13 |
+| Sprint 2 · Integrated increment & change | 2026-12-25 | 12 | 7 (4 in review, 1 in progress) | 5 |
+| Sprint 3 · Release & final | 2026-12-31 | 15 (2 added by PO review #2) | 0 | 15 |
 
-**Forecast.** 20 items were finished in the first seven days (2026-12-13 to 12-19), about 2.9 per day for the team. The remaining 18 items over the next 12 days need 1.5 per day, so the plan fits with some buffer for the holiday period. Critical path: CD-28 admin view → CD-29 acceptance tests → CD-39 release. The largest risk to the plan is review waiting time.
+**Forecast.** 20 items were finished in the first seven days (2026-12-13 to 12-19), about 2.9 per day for the team. The remaining 20 items over the next 12 days need about 1.7 per day, so the plan fits with some buffer for the holiday period. Critical path: CD-28 admin view → CD-29 acceptance tests → CD-39 release. The largest risk to the plan is review waiting time.
 
 **Deferred** (unchanged from the proposal): SSO, notifications, recurring bookings, waiting list, mobile app, check-in.
