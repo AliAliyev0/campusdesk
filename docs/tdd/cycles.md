@@ -75,6 +75,25 @@ The three rejection cases failed (3 of 16) and CI was red.
 
 **Refactor.** None needed: the change is one injected dependency and one call. The duration check runs before the overlap query, so an invalid request never reaches the database.
 
+## Concurrent booking — CD-17 (SR-7, NFR-3)
+
+| Phase | Commit | Observed result |
+|---|---|---|
+| Red | `22dfeb5` | Both requests for the same room and time could complete. The test held the first PostgreSQL transaction open until the second completed or was blocked by PostgreSQL. |
+| Green | `7350bf2` | Take a pessimistic write lock on the room inside the booking transaction. The second request waits, then sees the first committed reservation and is rejected. All 21 focused tests passed. |
+| Refactor | `CD-17: Refactor - simplify the room lock and exercise NFR-3` | Use one derived repository method. Repeat the 100-request test ten times, checking the result of every request and the final database row count. |
+
+The lock is scoped to a room and lasts through commit or rollback. With
+PostgreSQL's read-committed isolation, the overlap query after lock acquisition
+sees earlier committed bookings. Adjacent slots are still accepted and
+bookings for different rooms acquire different row locks.
+
+To repeat both concurrent checks against PostgreSQL 16 with Docker running:
+
+```sh
+mvn -B -ntp -Dtest=ConcurrentBookingTest test
+```
+
 ## Cycle 4 — Opening hours (CD-12)
 
 A reservation must start and end within the 08:00–22:00 window (SR-5).
