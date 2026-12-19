@@ -2,7 +2,10 @@ package com.campusdesk.integration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -30,10 +33,9 @@ import com.campusdesk.reservation.Room;
 import com.campusdesk.reservation.RoomRepository;
 
 /**
- * CD-24: booking and conflict against a real PostgreSQL 16 database (Testcontainers).
+ * CD-24: booking, conflict and cancellation against a real PostgreSQL 16 database (Testcontainers).
  * The schema comes from the Flyway migrations, exactly as in production; each test commits
  * its data, and the assertions read the tables with plain SQL so nothing is served from the JPA cache.
- * The cancellation test is added when the cancellation flow exists (CD-19).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -108,6 +110,27 @@ class ReservationPostgresIntegrationTest {
     }
 
     @Test
+    void cancellationIsStoredInPostgresAndTheSlotCanBeBookedAgain() throws Exception {
+        Long cancelledId = booking.reserve(room, "aylin", DATE, LocalTime.of(10, 0), LocalTime.of(11, 0)).getId();
+
+        mvc.perform(post("/api/reservations/{id}/cancel", cancelledId)
+                        .with(csrf()).with(user("aylin").roles("STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("Cancelled"));
+
+        assertThat(statusInDatabase(cancelledId)).isEqualTo("Cancelled");
+        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", DATE.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slots.length()").value(1))
+                .andExpect(jsonPath("$.slots[0].booked").value(false));
+
+        Long rebookedId = booking.reserve(room, "mehmet", DATE, LocalTime.of(10, 0), LocalTime.of(11, 0)).getId();
+
+        assertThat(statusInDatabase(rebookedId)).isEqualTo("Confirmed");
+        assertThat(statusInDatabase(cancelledId)).as("the cancelled record is kept").isEqualTo("Cancelled");
+    }
+
+    @Test
     void databaseRejectsAStatusOutsideTheFourSrsStatuses() {
         Long roomId = room.getId();
 
@@ -115,5 +138,9 @@ class ReservationPostgresIntegrationTest {
                 "INSERT INTO reservations (room_id, student_username, reservation_date, start_time, end_time, status)"
                         + " VALUES (?, 'aylin', ?, '10:00', '11:00', 'Pending')", roomId, DATE))
                 .hasMessageContaining("reservations_status_check");
+    }
+
+    private String statusInDatabase(Long reservationId) {
+        return jdbc.queryForObject("SELECT status FROM reservations WHERE id = ?", String.class, reservationId);
     }
 }
