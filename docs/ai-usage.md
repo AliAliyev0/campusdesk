@@ -2,9 +2,14 @@
 
 | Date | Who | Tool | Purpose | Output adopted | Verified / corrected |
 |---|---|---|---|---|---|
+| 2026-12-15 | Jalil | Codex | CD-16 student reservation flow | Booking API, availability form, demo sign-in, rule feedback, and API tests | Maven verification passed (67 tests); checked public availability, demo sign-in, booking ownership, persistence, and rule failures |
+| 2026-12-18 | Jalil | Codex | CD-19 cancellation and rebooking flow | Student reservation list, cancellation API, authorization integration and PostgreSQL tests | 90 Maven tests passed; verified login, cancellation, availability and rebooking against PostgreSQL in Compose |
 | 2026-12-13 | Jalil | Codex | CD-12 inclusive opening hours TDD | Opening-hours rule, booking guard, and TDD tests | Replayed Red and Green; 47 tests passed after refactoring |
 | 2026-12-13 | Jalil | Codex | CD-10 confirmed-reservation overlap TDD | Booking service, overlap query, integration tests, and cycle log | Red and Green reproduced before Refactor; 31 tests passed and all 12 overlap scenarios were verified on PostgreSQL |
+| 2026-12-15 | Jalil | Codex | CD-17 concurrent booking TDD | PostgreSQL regression, room lock and NFR-3 stress test | Reproduced double booking in Red and verified one confirmed booking in each concurrent test |
 | 2026-12-13 | Jalil | Codex | CD-9 reservation model, transition tests, and migration | Room and reservation JPA mappings, state transitions, Flyway V1 | 19 Maven tests passed; PostgreSQL migration and data round trip verified in Compose |
+| 2026-12-15 | Jalil | Codex | CD-20 booking design diagrams | Class diagram and successful and overlapping booking sequences | Checked against the SRS, domain classes, and CD-16 implementation; all three diagrams rendered |
+| 2026-12-18 | Jalil | Codex | CD-23 daily student quota TDD | Business rule, database locking, migration and regression tests | Red reproduced quota violations; Green rejected them across rooms and concurrent transactions; 85 tests passed after refactoring |
 | 2026-12-13 | Ali | Claude Code | Initial repository layout, Kanban policy draft, Linear backlog breakdown | README, docs/process/kanban-policy.md, Linear issues | Reviewed by team |
 | 2026-12-13 | Ali | Claude Code | Draft of the project proposal (CD-2) | docs/proposal.md | Reviewed by Ali and Jalil before submission |
 | 2026-12-13 | Ali | Claude Code | Draft of SRS v1 (CD-14) | docs/requirements/srs.md | Reviewed by Ali and Jalil |
@@ -17,3 +22,5 @@
 | 2026-12-13 | Ali | Claude Code | Duration rule wired into the booking service (CD-11 review follow-up) | ReservationBookingService, service tests, docs/tdd/cycles.md | Red failed and Green passed in CI |
 | 2026-12-13 | Jalil | Codex | CD-13 room and day availability API and screen | Availability API, web page, demo seed, and acceptance tests | Maven verification passed; checked PostgreSQL data, room/date selection, and canceled slots in the browser |
 | 2026-12-15 | Ali | Claude Code | Flow metrics from Linear history and improvement #1 baseline (CD-26) | docs/process/flow-metrics.md, docs/process/improvements.md | Numbers derived from Linear state history; action agreed by the team |
+| 2026-12-15 | Ali | Claude Code | TDD cycle for cancellation authority (CD-18) | CancellationRule, Actor, tests, docs/tdd/cycles.md | Red failed and Green/Refactor passed in CI |
+| 2026-12-15 | Ali | Claude Code | Draft of change request CR-1 and SRS v1.1 (CD-22) | docs/requirements/change-log.md, docs/requirements/srs.md | Quota value decided by Ali as PO |
