@@ -21,3 +21,4 @@
 | 2026-12-13 | Ali | Claude Code | Duration rule wired into the booking service (CD-11 review follow-up) | ReservationBookingService, service tests, docs/tdd/cycles.md | Red failed and Green passed in CI |
 | 2026-12-13 | Jalil | Codex | CD-13 room and day availability API and screen | Availability API, web page, demo seed, and acceptance tests | Maven verification passed; checked PostgreSQL data, room/date selection, and canceled slots in the browser |
 | 2026-12-15 | Ali | Claude Code | TDD cycle for cancellation authority (CD-18) | CancellationRule, Actor, tests, docs/tdd/cycles.md | Red failed and Green/Refactor passed in CI |
+| 2026-12-15 | Ali | Claude Code | Draft of change request CR-1 and SRS v1.1 (CD-22) | docs/requirements/change-log.md, docs/requirements/srs.md | Quota value decided by Ali as PO |
