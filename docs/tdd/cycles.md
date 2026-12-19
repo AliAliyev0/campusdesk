@@ -8,6 +8,7 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 | 2 | CD-10 | Overlap: confirmed slots of the same room and date may not overlap; adjacent allowed (SR-6) | Jalil | `58ff90d` — 5 of 12 tests failed (replayed locally) | `a25158f` — 12 of 12 passed (replayed locally) | `3e978c3` — CI green, 31 tests |
 | 3 | CD-11 (review follow-up) | Booking service applies the duration rule before saving (SR-3, SR-4, SR-8) | Ali | `f75a62c` — CI failed (3 of 16 tests) | `dd8eab3` — CI green, 40 tests | none needed (see notes) |
 | 4 | CD-12 | Opening hours: 08:00–22:00 inclusive (SR-5) | Jalil | `7a45487` — 6 of 23 tests failed | `de8e574` — 23 of 23 passed | CD-12 Refactor — full 47-test suite passed |
+| 5 | CD-18 | Cancellation authority: owner until 1 h before start, admin always, others never (SR-9, SR-10, SR-11, DT-1) | Ali | `f86c82c` — CI failed (3 of 6 tests) | `d530edd` — CI green | `549e52c` — CI green, 63 tests |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -74,6 +75,48 @@ The three rejection cases failed (3 of 16) and CI was red.
 
 **Refactor.** None needed: the change is one injected dependency and one call. The duration check runs before the overlap query, so an invalid request never reaches the database.
 
+## Concurrent booking — CD-17 (SR-7, NFR-3)
+
+| Phase | Commit | Observed result |
+|---|---|---|
+| Red | `22dfeb5` | Both requests for the same room and time could complete. The test held the first PostgreSQL transaction open until the second completed or was blocked by PostgreSQL. |
+| Green | `7350bf2` | Take a pessimistic write lock on the room inside the booking transaction. The second request waits, then sees the first committed reservation and is rejected. All 21 focused tests passed. |
+| Refactor | `CD-17: Refactor - simplify the room lock and exercise NFR-3` | Use one derived repository method. Repeat the 100-request test ten times, checking the result of every request and the final database row count. |
+
+The lock is scoped to a room and lasts through commit or rollback. With
+PostgreSQL's read-committed isolation, the overlap query after lock acquisition
+sees earlier committed bookings. Adjacent slots are still accepted and
+bookings for different rooms acquire different row locks.
+
+To repeat both concurrent checks against PostgreSQL 16 with Docker running:
+
+```sh
+mvn -B -ntp -Dtest=ConcurrentBookingTest test
+```
+
+## Daily student quota — CD-23 (CR-1, SR-19)
+
+Acceptance cases:
+
+- Two confirmed reservations for a student and date are accepted across rooms.
+- A third is rejected with "Daily booking limit reached (2 per day)" and no new record.
+- Cancelled and Completed reservations do not consume the quota.
+- Other students and dates have independent quotas.
+- Existing data above the new quota is retained and further requests are rejected.
+- Competing requests in different rooms cannot exceed a student's daily quota.
+
+| Phase | Commit | Observed result |
+|---|---|---|
+| Red | `5fe43e0` | Three of six focused tests failed because requests beyond the quota were accepted, including concurrent requests on PostgreSQL. |
+| Green | `2c1271a` | Added transaction-scoped student/date bucket locking and the confirmed-reservation count. All 37 focused tests passed. |
+| Refactor | `CD-23: Refactor - isolate the daily quota rule and document regression` | Named the quota rule and checked the API rejection message. All 85 tests passed. |
+
+Regression impact: the CD-17 NFR-3 repeated concurrency test previously reused the
+same student names on the same date in each round. Once the quota was active,
+later rounds could reject those students because of earlier wins. The fixtures
+now use distinct students for each round, preserving the same-room race scenario.
+All other existing booking fixtures retain their behavior.
+
 ## Cycle 4 — Opening hours (CD-12)
 
 A reservation must start and end within the 08:00–22:00 window (SR-5).
@@ -94,3 +137,25 @@ mvn -B -ntp clean verify
 ```
 
 After syncing the CD-11 follow-up, the booking service runs both validations before the overlap query. The combined booking tests retain the duration rejection cases and verify two-hour bookings at 08:00–10:00 and 20:00–22:00. Run the focused command above to reproduce them.
+
+## Cycle 5 — Cancellation authority (CD-18)
+
+**Red** (`f86c82c`). Six tests in `CancellationRuleTest`, one or more per rule of decision table DT-1:
+
+| DT-1 rule | Test | Input | Expected |
+|---|---|---|---|
+| R2 | ownerCanCancelWellBeforeStart | owner, 3 h before | Allowed |
+| R2 | ownerCanCancelExactlyOneHourBeforeStart | owner, exactly 1 h before | Allowed (boundary) |
+| R3 | ownerCannotCancelLessThanOneHourBeforeStart | owner, 59 min before | Rejected: "Cancellation is only possible until 1 hour before start" |
+| R3 | ownerCannotCancelAfterStart | owner, 5 min after start | Rejected: same message |
+| R4 | otherStudentCannotCancel | other student, 3 h before | Rejected: "You can only cancel your own reservations" |
+| R1 | adminCanCancelAnyReservationAtAnyTime | admin, 10 min before and 30 min after | Allowed |
+
+`CancellationRule.check` was an empty stub. The three rejection tests failed and CI was red.
+
+**Green** (`d530edd`). Admin returns early; a non-owner is rejected; the owner is rejected when `now` is after `start − 1 h`. All 6 tests pass, CI green.
+
+**Refactor** (`549e52c`). Deadline moved to the constant `STUDENT_DEADLINE`, rejection messages shared by code and tests, `isOwner` helper, DT-1 rule numbers in the Javadoc. `CancellationRule` is a Spring component so the cancellation flow (CD-19) can inject it, as the booking service does with `DurationRule`. Behaviour unchanged; full suite 63 tests green.
+
+**Notes.** The check order follows DT-1: a non-owner gets the ownership message even when it is also too late. The rule does not change the reservation status; CD-19 calls it and then moves the reservation from Confirmed to Cancelled.
+

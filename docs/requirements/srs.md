@@ -3,11 +3,12 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-12-13 | Ali Aliyev (PO) | First version (CD-14) |
+| 1.1 | 2026-12-15 | Ali Aliyev (PO) | CR-1: per-student daily booking quota — new SR-19, updated SR-8, S-1, §1.5 (CD-22) |
 
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document specifies the requirements for CampusDesk v1.0.0, a web system for reserving study rooms and laboratories. It is the reference for design, implementation, testing and acceptance.
+This document specifies the requirements for CampusDesk v1.0.0 (SRS version 1.1), a web system for reserving study rooms and laboratories. It is the reference for design, implementation, testing and acceptance.
 
 ### 1.2 Scope
 In scope: availability view, creating a reservation, cancelling a reservation and an admin view (list, cancel, close room). Out of scope for v1: see `docs/proposal.md` §6 (SSO, notifications, recurring bookings, waiting list, mobile app, check-in).
@@ -20,6 +21,7 @@ There is no external client. The team acts as the client; client decisions are m
 | TOPIC | Course project topic 1 (study room & lab reservation) |
 | PROP | Project proposal, `docs/proposal.md` |
 | PO-2026-12-13 | Product Owner decision of 2026-12-13 (this document) |
+| CR-1 | Change request CR-1, `change-log.md` (approved 2026-12-15) |
 
 ### 1.4 Glossary
 
@@ -44,6 +46,7 @@ There is no external client. The team acts as the client; client decisions are m
 | Admin cancellation | Always allowed |
 | Closed room | Accepts no new reservations; existing reservations are kept |
 | Reservations in the past | Not allowed |
+| Booking quota (CR-1, v1.1) | At most 2 Confirmed reservations per student per day |
 
 ### 1.6 Reservation statuses
 
@@ -80,7 +83,7 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 | SR-5 | The system shall reject a request that starts before 08:00 or ends after 22:00; a start at 08:00 and an end at 22:00 shall be accepted. | F | §1.5 | Rooms are only open during opening hours. | M | SR-2 | Approved | 1.0 | Unit test (TDD, CD-12) |
 | SR-6 | The system shall reject a request that overlaps a Confirmed reservation of the same room, where two slots overlap when `newStart < existingEnd` and `newEnd > existingStart`. Adjacent slots shall be accepted. | F | UR-2, PROP CR-2 | Prevents double bookings. | M | SR-2 | Approved | 1.0 | Unit test (TDD, CD-10), form spec FS-1 |
 | SR-7 | When two or more requests for overlapping slots of the same room arrive at the same time, at most one shall be stored as Confirmed; this shall be enforced by the database (constraint or lock), not only by application code. | F | UR-2 | Application checks alone allow a race condition. | M | SR-6 | Approved | 1.0 | Concurrent integration test (CD-17) |
-| SR-8 | When a request is rejected, the system shall return a message that names the violated rule, and no reservation shall be stored. | F | UR-3 | The student needs the reason; rejected data must not hold a slot. | M | SR-3…SR-7, SR-14, SR-18 | Approved | 1.0 | Unit + acceptance test (AT-2) |
+| SR-8 | When a request is rejected, the system shall return a message that names the violated rule, and no reservation shall be stored. | F | UR-3 | The student needs the reason; rejected data must not hold a slot. | M | SR-3…SR-7, SR-14, SR-18, SR-19 | Approved | 1.1 | Unit + acceptance test (AT-2) |
 | SR-9 | The owner of a Confirmed reservation shall be able to cancel it until 1 hour before its start time. | F | UR-5, §1.5 | Gives others a fair chance to rebook. | M | SR-2 | Approved | 1.0 | Unit test (TDD, CD-18), form spec FS-2, DT-1 |
 | SR-10 | The system shall reject a cancellation by a student who is not the owner, and a cancellation by the owner later than 1 hour before the start time. | F | UR-5, §1.5 | Students must not cancel others' bookings; late cancellations waste the slot. | M | SR-9 | Approved | 1.0 | Unit test (TDD, CD-18), DT-1 |
 | SR-11 | An admin shall be able to cancel any Confirmed reservation at any time. | F | UR-7 | Admin resolves conflicts and misuse. | M | SR-16 | Approved | 1.0 | Unit test (TDD, CD-18), DT-1 |
@@ -91,6 +94,7 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 | SR-16 | The system shall authenticate users with a username and password and assign each user the role STUDENT or ADMIN; v1 uses seeded synthetic demo accounts. | F | PROP §6 | Ownership and admin rights need an identity; SSO is deferred. | M | — | Approved | 1.0 | Integration test |
 | SR-17 | The system shall only allow the status transitions defined in §1.6; any other transition shall be rejected. | F | §1.6 | Keeps reservation data consistent. | M | — | Approved | 1.0 | Unit test (CD-9) |
 | SR-18 | The system shall reject a request whose start time is in the past. | F | PO-2026-12-13 | Past slots cannot be used. | S | SR-2 | Approved | 1.0 | Unit test |
+| SR-19 | The system shall reject a request when the student already holds 2 Confirmed reservations on the same date (any room). Cancelled and Completed reservations do not count. | F | CR-1 | A few students booked most popular slots; the quota keeps rooms available to more students. | M | SR-2, SR-12 | Approved | 1.1 | Unit test (TDD, CD-23) + regression suite |
 
 ## 4. Non-functional requirements
 
@@ -118,6 +122,7 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 - **Alternative / failure flows:**
   - 3a. Aylin selects 10:30–11:30 → rejected with "Room is already booked 10:00–11:00"; nothing is stored (SR-6, SR-8).
   - 3b. Aylin selects 12:00–14:30 → rejected with "Maximum duration is 2 hours" (SR-4).
+  - 3c. Aylin already holds 2 Confirmed reservations tomorrow → rejected with "Daily booking limit reached (2 per day)"; nothing is stored (SR-19, SR-8).
   - 4a. Another student books 11:00–12:00 at the same moment → only one of the two is Confirmed; the other receives the overlap message (SR-7).
 - **Postcondition:** At most one Confirmed reservation holds any part of a slot.
 

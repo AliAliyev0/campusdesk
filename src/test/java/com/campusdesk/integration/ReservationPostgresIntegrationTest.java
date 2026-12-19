@@ -44,7 +44,7 @@ class ReservationPostgresIntegrationTest {
     @ServiceConnection
     static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
 
-    private static final LocalDate DATE = LocalDate.of(2026, 12, 28);
+    private static final LocalDate DATE = LocalDate.now().plusDays(1);
 
     @Autowired
     private ReservationBookingService booking;
