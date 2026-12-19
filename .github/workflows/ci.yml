@@ -52,3 +52,52 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: warn
           retention-days: 14
+
+  deploy-test:
+    name: deploy-test
+    needs: build            # runs only when build and all tests are green
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write       # push the versioned image to GHCR (dev/main only)
+    env:
+      IMAGE_LOCAL: campusdesk:${{ github.sha }}
+      IMAGE_REMOTE: ghcr.io/alialiyev0/campusdesk
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build image tagged with the commit SHA
+        run: |
+          docker build \
+            --label org.opencontainers.image.revision=${{ github.sha }} \
+            --label org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }} \
+            -t "$IMAGE_LOCAL" -t "$IMAGE_REMOTE:${{ github.sha }}" .
+
+      - name: Deploy to test environment and check health
+        run: scripts/deploy-test.sh "$IMAGE_LOCAL"
+
+      # Runs only when the health check above passed, so GHCR never holds an unhealthy version.
+      - name: Push image to GHCR
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          branch="${GITHUB_REF#refs/heads/}"
+          docker tag "$IMAGE_REMOTE:${{ github.sha }}" "$IMAGE_REMOTE:$branch"
+          docker push "$IMAGE_REMOTE:${{ github.sha }}"
+          docker push "$IMAGE_REMOTE:$branch"
+
+      - name: Record deployed version
+        run: |
+          {
+            echo "### Test deployment"
+            echo "| Image | Health |"
+            echo "|---|---|"
+            echo "| \`$IMAGE_LOCAL\` | $(curl -fsS http://127.0.0.1:8081/actuator/health) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tear down test environment
+        if: always()
+        run: docker compose -p campusdesk-test down -v
