@@ -12,8 +12,8 @@ Each improvement starts from a problem seen in the flow metrics (`flow-metrics.m
 |---|---|
 | Share of cycle time spent waiting in Review | 78 % per item on average; 99 % of total cycle time |
 | Longest Review wait | 41 h (CD-12, CD-13: opened Sunday evening, reviewed Tuesday afternoon) |
-| Items merged without the other member's approval | 6 of 13 (46 %) |
-| Days with a Review WIP breach | 1 of 3 (2026-12-15: 4 > 3) |
+| Items merged without the other member's approval | 7 of 13 (54 %) |
+| Days with a Review WIP breach | 1 of 3 (2026-12-15: 7 > 3) |
 
 Implementation work is fast (median 12 min of active time per item); items then wait for the other member. When the reviewer is not online, items wait for days; when the author is in a hurry, the review step is skipped with an admin merge. Both undermine the Definition of Done (item 3: "the other member reviewed and approved the PR").
 
@@ -30,7 +30,7 @@ Implementation work is fast (median 12 min of active time per item); items then 
 |---|---|---|
 | Median Review wait | 11 min (but 41 h when the reviewer is offline) | |
 | Maximum Review wait | 41 h 18 min | |
-| Items merged with approval | 7 of 13 (54 %) | |
+| Items merged with approval | 6 of 13 (46 %) | |
 | Days with a Review WIP breach | 1 of 3 | |
 
 The "after" column is filled from the Linear history on 2026-12-21; the result and the decision (keep, adjust or drop the action) are recorded below.

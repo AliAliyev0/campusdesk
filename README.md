@@ -79,6 +79,16 @@ The page uses `GET /api/reservations/mine` and
 ## Continuous integration
 GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for every push and for every pull request to `dev` or `main`. The JUnit report is published as the **Test report** check and uploaded as the `surefire-reports` artifact, also when tests fail. The `build` check is required on `dev` and `main`, so a failing test blocks the merge.
 
+## Versioned image and test deployment
+After `build` is green, the CI job `deploy-test` builds a Docker image tagged with the commit SHA (`campusdesk:<sha>`), deploys it to a separate test environment (Compose project `campusdesk-test`, port 8081) and fails unless `/actuator/health` reports `UP`. On pushes to `dev` and `main`, only after this health check passes, the image is pushed to GHCR as `ghcr.io/alialiyev0/campusdesk:<sha>` and `:<branch>`.
+
+Deploy a version locally the same way:
+
+```sh
+scripts/deploy-test.sh ghcr.io/alialiyev0/campusdesk:<sha>   # or a local tag, e.g. campusdesk:local
+docker compose -p campusdesk-test down                       # stop the test environment
+```
+
 ## Repository layout
 | Path | Content |
 |---|---|

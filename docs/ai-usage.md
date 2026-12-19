@@ -4,6 +4,7 @@
 |---|---|---|---|---|---|
 | 2026-12-15 | Jalil | Codex | CD-16 student reservation flow | Booking API, availability form, demo sign-in, rule feedback, and API tests | Maven verification passed (67 tests); checked public availability, demo sign-in, booking ownership, persistence, and rule failures |
 | 2026-12-18 | Jalil | Codex | CD-19 cancellation and rebooking flow | Student reservation list, cancellation API, authorization integration and PostgreSQL tests | 90 Maven tests passed; verified login, cancellation, availability and rebooking against PostgreSQL in Compose |
+| 2026-12-15 | Ali | Claude Code | PostgreSQL integration tests for booking, conflict and cancellation (CD-24) | Testcontainers setup, ReservationPostgresIntegrationTest | Run locally and in CI against PostgreSQL 16 |
 | 2026-12-13 | Jalil | Codex | CD-12 inclusive opening hours TDD | Opening-hours rule, booking guard, and TDD tests | Replayed Red and Green; 47 tests passed after refactoring |
 | 2026-12-13 | Jalil | Codex | CD-10 confirmed-reservation overlap TDD | Booking service, overlap query, integration tests, and cycle log | Red and Green reproduced before Refactor; 31 tests passed and all 12 overlap scenarios were verified on PostgreSQL |
 | 2026-12-15 | Jalil | Codex | CD-17 concurrent booking TDD | PostgreSQL regression, room lock and NFR-3 stress test | Reproduced double booking in Red and verified one confirmed booking in each concurrent test |
@@ -22,5 +23,8 @@
 | 2026-12-13 | Ali | Claude Code | Duration rule wired into the booking service (CD-11 review follow-up) | ReservationBookingService, service tests, docs/tdd/cycles.md | Red failed and Green passed in CI |
 | 2026-12-13 | Jalil | Codex | CD-13 room and day availability API and screen | Availability API, web page, demo seed, and acceptance tests | Maven verification passed; checked PostgreSQL data, room/date selection, and canceled slots in the browser |
 | 2026-12-15 | Ali | Claude Code | Flow metrics from Linear history and improvement #1 baseline (CD-26) | docs/process/flow-metrics.md, docs/process/improvements.md | Numbers derived from Linear state history; action agreed by the team |
+| 2026-12-15 | Ali | Claude Code | Interim report draft and NFR-1 load test script (CD-21) | docs/reports/interim-report.md, scripts/nfr/availability_load.py | NFR-1 measured locally; figures refreshed on 2026-12-19; script exit codes checked with passing, failing, slow and unreachable servers |
+| 2026-12-15 | Ali | Claude Code | Versioned image and test deployment (CD-25) | .github/workflows/ci.yml, scripts/deploy-test.sh, compose.yaml, README | Deploy script run locally (health UP); CI run checked on the PR |
 | 2026-12-15 | Ali | Claude Code | TDD cycle for cancellation authority (CD-18) | CancellationRule, Actor, tests, docs/tdd/cycles.md | Red failed and Green/Refactor passed in CI |
 | 2026-12-15 | Ali | Claude Code | Draft of change request CR-1 and SRS v1.1 (CD-22) | docs/requirements/change-log.md, docs/requirements/srs.md | Quota value decided by Ali as PO |
+| 2026-12-19 | Ali | Claude Code | PO review #2 (CD-27) | docs/meetings/2026-12-19-po-review-2.md | Scenarios run in the browser and over HTTP on the Compose stack; decisions taken by Ali as PO |
