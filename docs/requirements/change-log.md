@@ -1,1 +1,38 @@
-# change-log
+# Requirement Change Log — CampusDesk
+
+Process: a change request (CR) is recorded here with an ID, requester, reason, affected requirements and impact. The Product Owner decides as the client (there is no external client; proposal §3). An approved change bumps the SRS version and is implemented test-first, followed by a full regression run.
+
+| ID | Date | Requester | Summary | Status | SRS version |
+|---|---|---|---|---|---|
+| CR-1 | 2026-12-15 | Product Owner, for the facilities office | Per-student daily booking quota | Approved | 1.0 → 1.1 |
+
+## CR-1 — Per-student daily booking quota
+
+| Field | Content |
+|---|---|
+| ID | CR-1 |
+| Date raised | 2026-12-15 |
+| Requester | Ali Aliyev, Product Owner, speaking for the facilities office (client role) |
+| Change | A student may hold at most **2 Confirmed reservations per day** (any room). A third request for the same day is rejected with "Daily booking limit reached (2 per day)". Cancelled and Completed reservations do not count. |
+| Reason | During the Sprint 1 demo the facilities view showed that nothing stops one student from booking several rooms, or the whole day, in advance. Popular rooms would then be blocked for other students, which conflicts with fair use (stakeholder analysis, student conflicts). |
+| Affected requirements | **New:** SR-19. **Updated:** SR-8 (rejection reasons include SR-19), scenario S-1 (new alternative flow 3c), §1.5 business rule values. **Unchanged but re-verified:** UR-2, SR-2, SR-6, SR-12. |
+| Impact — design | `ReservationBookingService.reserve()` gets one more check before saving: count the student's Confirmed reservations on that date. Needs a repository count query; no schema change. |
+| Impact — tests | New failing test first (CD-23). Existing booking tests that create several reservations for the same student on one day may hit the quota; they must be identified and updated (seed data uses different students). Full regression suite must stay green. |
+| Impact — effort / schedule | About 0.5 day (CD-23, Jalil), within Sprint 2 (target 2026-12-25). No effect on other Sprint 2 items. |
+| Impact — risk | Low. Rule is additive; the overlap, duration and opening-hours rules are not changed. |
+| Alternatives considered | Weekly quota (harder to explain to students); limit by total hours per day (more complex to test). Rejected in favour of a simple per-day count. |
+| Decision | **Approved** |
+| Approved by | Ali Aliyev, Product Owner (client role) |
+| Approval date | 2026-12-15 |
+| SRS version | 1.0 → **1.1** |
+| Implementation | CD-23 — booking quota rule with TDD and regression |
+
+### Implementation impact update (2026-12-18, CD-23)
+
+The concurrent PostgreSQL regression exposed a race between requests for the
+same student and date in different rooms. A simple count query is insufficient.
+Migration V2 adds a fixed table of 256 lock rows and an index for the count query.
+Each booking locks the row selected by its student/date hash before locking the
+room. Hash collisions serialize requests but do not combine their quota counts.
+This preserves existing reservations and enforces the approved limit across
+rooms, including concurrent requests, with the approved CR-1 rejection message.
