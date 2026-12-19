@@ -29,6 +29,8 @@ public class SecurityConfiguration {
                                 "/api/session", "/api/rooms", "/api/rooms/*/availability", "/actuator/health")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reservations").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/reservations/mine").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/reservations/*/cancel").hasAnyRole("STUDENT", "ADMIN")
                         .anyRequest().denyAll())
                 .exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),

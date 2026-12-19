@@ -3,14 +3,21 @@ package com.campusdesk.reservation;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
+import com.campusdesk.reservation.ReservationCancellationService.ReservationDetails;
+import com.campusdesk.reservation.rules.Actor;
+import com.campusdesk.reservation.rules.CancellationForbiddenException;
 import com.campusdesk.reservation.rules.ReservationRuleViolation;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,10 +28,13 @@ public class ReservationController {
 
     private final RoomRepository rooms;
     private final ReservationBookingService booking;
+    private final ReservationCancellationService cancellation;
 
-    public ReservationController(RoomRepository rooms, ReservationBookingService booking) {
+    public ReservationController(RoomRepository rooms, ReservationBookingService booking,
+            ReservationCancellationService cancellation) {
         this.rooms = rooms;
         this.booking = booking;
+        this.cancellation = cancellation;
     }
 
     @PostMapping("/api/reservations")
@@ -43,6 +53,25 @@ public class ReservationController {
         BookingResult result = new BookingResult(saved.getId(), room.getId(), saved.getDate(),
                 saved.getStartTime(), saved.getEndTime(), saved.getStatus());
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
+    }
+
+    @GetMapping("/api/reservations/mine")
+    List<ReservationDetails> ownReservations(Principal student) {
+        return cancellation.listOwnReservations(student.getName());
+    }
+
+    @PostMapping("/api/reservations/{id}/cancel")
+    ReservationDetails cancel(@PathVariable Long id, Authentication authentication) {
+        boolean admin = authentication.getAuthorities().stream()
+                .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN"));
+        Actor actor = new Actor(authentication.getName(), admin);
+        return cancellation.cancel(id, actor)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found."));
+    }
+
+    @ExceptionHandler(CancellationForbiddenException.class)
+    ProblemDetail forbiddenCancellation(CancellationForbiddenException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
     }
 
     @ExceptionHandler(ReservationOverlapException.class)
