@@ -27,7 +27,7 @@ public class CancellationRule {
             return;
         }
         if (!isOwner(actor, ownerUsername)) {
-            throw new ReservationRuleViolation(NOT_OWNER);
+            throw new CancellationForbiddenException(NOT_OWNER);
         }
         if (now.isAfter(start.minus(STUDENT_DEADLINE))) {
             throw new ReservationRuleViolation(TOO_LATE);

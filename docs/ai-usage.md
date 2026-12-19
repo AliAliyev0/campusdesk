@@ -3,6 +3,7 @@
 | Date | Who | Tool | Purpose | Output adopted | Verified / corrected |
 |---|---|---|---|---|---|
 | 2026-12-15 | Jalil | Codex | CD-16 student reservation flow | Booking API, availability form, demo sign-in, rule feedback, and API tests | Maven verification passed (67 tests); checked public availability, demo sign-in, booking ownership, persistence, and rule failures |
+| 2026-12-18 | Jalil | Codex | CD-19 cancellation and rebooking flow | Student reservation list, cancellation API, authorization integration and PostgreSQL tests | 90 Maven tests passed; verified login, cancellation, availability and rebooking against PostgreSQL in Compose |
 | 2026-12-13 | Jalil | Codex | CD-12 inclusive opening hours TDD | Opening-hours rule, booking guard, and TDD tests | Replayed Red and Green; 47 tests passed after refactoring |
 | 2026-12-13 | Jalil | Codex | CD-10 confirmed-reservation overlap TDD | Booking service, overlap query, integration tests, and cycle log | Red and Green reproduced before Refactor; 31 tests passed and all 12 overlap scenarios were verified on PostgreSQL |
 | 2026-12-15 | Jalil | Codex | CD-17 concurrent booking TDD | PostgreSQL regression, room lock and NFR-3 stress test | Reproduced double booking in Red and verified one confirmed booking in each concurrent test |

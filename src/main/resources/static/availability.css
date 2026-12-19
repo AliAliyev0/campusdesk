@@ -170,6 +170,15 @@ button[data-slot-start] {
 button:disabled { opacity: .6; cursor: default; }
 
 .booking { margin-top: 1.25rem; padding: 1.25rem; }
+.my-reservations { margin-top: 1.25rem; }
+.my-reservations .status-message:empty { display: none; }
+.my-reservations .slot { flex-wrap: wrap; }
+.reservation-detail { display: grid; gap: .2rem; }
+.reservation-date { color: #4e6070; font-size: .88rem; }
+.reservation-status[data-status="Cancelled"] { color: #4e6070; background: #eef1f3; }
+.cancel-booking { color: #962c25; border-color: #962c25; background: #fff; font-size: .9rem; }
+.my-reservations .status-message[data-state="error"] { color: #962c25; }
+.my-reservations .status-message[data-state="success"] { color: #165947; }
 #booking-selection { margin-top: .35rem; color: #4e6070; }
 .booking fieldset { min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
 .booking-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
