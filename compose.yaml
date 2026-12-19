@@ -7,6 +7,7 @@ services:
         condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      TZ: ${CAMPUSDESK_TIME_ZONE:-Europe/Istanbul}
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-campusdesk}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-campusdesk}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-campusdesk}

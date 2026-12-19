@@ -53,6 +53,29 @@ sample data when the room table is empty and keeps the data in the local databas
 The page uses `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
 The API returns a room's closure status alongside its schedule.
 
+## Try booking as a student
+
+With the same demo profile running, sign in using `aylin` or `mehmet` with password
+`campusdesk-demo`. These synthetic accounts are available only in the demo profile.
+Choose a future date, select a free interval in an open room, and confirm the start
+and end times. A confirmed booking appears in the same day's schedule. A rejected
+booking displays the rule that prevented it.
+
+The page sends `POST /api/reservations` with `roomId`, `date`, `start`, and `end`
+using the student session and the CSRF token from `GET /api/session`. The page and
+server use the same campus time zone. Compose defaults to `Europe/Istanbul`.
+Set `CAMPUSDESK_TIME_ZONE` to use a different IANA time zone in Compose.
+
+## Cancel and rebook
+
+Sign in as a student to see your own reservations. A confirmed reservation can
+be cancelled until one hour before its start, inclusive. The cancelled entry
+stays in your list, and the schedule is refreshed so another student can book
+the interval. The cancellation endpoint also accepts authenticated administrators.
+
+The page uses `GET /api/reservations/mine` and
+`POST /api/reservations/{id}/cancel` with the existing session and CSRF token.
+
 ## Continuous integration
 GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for every push and for every pull request to `dev` or `main`. The JUnit report is published as the **Test report** check and uploaded as the `surefire-reports` artifact, also when tests fail. The `build` check is required on `dev` and `main`, so a failing test blocks the merge.
 

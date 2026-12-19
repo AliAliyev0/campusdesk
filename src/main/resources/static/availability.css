@@ -22,6 +22,15 @@ body { margin: 0; }
     color: #fff;
 }
 
+.site-header-content, .account {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.site-header-content { justify-content: space-between; }
+.account a { color: inherit; }
+
 .brand {
     padding-block: 1rem;
     font-size: 1.05rem;
@@ -67,7 +76,7 @@ select, input {
     font: inherit;
 }
 
-select:focus-visible, input:focus-visible {
+:is(select, input, a, button):focus-visible {
     outline: 3px solid #2871a9;
     outline-offset: 2px;
 }
@@ -132,6 +141,51 @@ h2 { font-size: 1.3rem; line-height: 1.25; }
     color: #253e70;
     background: #e9effa;
 }
+
+.slot-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+button {
+    border: 1px solid #1b5478;
+    border-radius: .45rem;
+    padding: .5rem .8rem;
+    background: #1b5478;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+button[data-slot-start] {
+    background: #fff;
+    color: #1b5478;
+    font-size: .9rem;
+}
+
+button:disabled { opacity: .6; cursor: default; }
+
+.booking { margin-top: 1.25rem; padding: 1.25rem; }
+.my-reservations { margin-top: 1.25rem; }
+.my-reservations .status-message:empty { display: none; }
+.my-reservations .slot { flex-wrap: wrap; }
+.reservation-detail { display: grid; gap: .2rem; }
+.reservation-date { color: #4e6070; font-size: .88rem; }
+.reservation-status[data-status="Cancelled"] { color: #4e6070; background: #eef1f3; }
+.cancel-booking { color: #962c25; border-color: #962c25; background: #fff; font-size: .9rem; }
+.my-reservations .status-message[data-state="error"] { color: #962c25; }
+.my-reservations .status-message[data-state="success"] { color: #165947; }
+#booking-selection { margin-top: .35rem; color: #4e6070; }
+.booking fieldset { min-width: 0; margin: 1rem 0 0; padding: 0; border: 0; }
+.booking-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.booking button { margin-top: 1rem; }
+.booking-message:not(:empty) { margin-top: 1rem; }
+.booking-message[data-state="error"] { color: #962c25; }
+.booking-message[data-state="success"] { color: #165947; }
 
 @media (max-width: 34rem) {
     main { padding-top: 2rem; }
