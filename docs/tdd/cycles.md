@@ -8,6 +8,7 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 | 2 | CD-10 | Overlap: confirmed slots of the same room and date may not overlap; adjacent allowed (SR-6) | Jalil | `58ff90d` — 5 of 12 tests failed (replayed locally) | `a25158f` — 12 of 12 passed (replayed locally) | `3e978c3` — CI green, 31 tests |
 | 3 | CD-11 (review follow-up) | Booking service applies the duration rule before saving (SR-3, SR-4, SR-8) | Ali | `f75a62c` — CI failed (3 of 16 tests) | `dd8eab3` — CI green, 40 tests | none needed (see notes) |
 | 4 | CD-12 | Opening hours: 08:00–22:00 inclusive (SR-5) | Jalil | `7a45487` — 6 of 23 tests failed | `de8e574` — 23 of 23 passed | CD-12 Refactor — full 47-test suite passed |
+| 5 | CD-18 | Cancellation authority: owner until 1 h before start, admin always, others never (SR-9, SR-10, SR-11, DT-1) | Ali | `f86c82c` — CI failed (3 of 6 tests) | `d530edd` — CI green | `549e52c` — CI green, 63 tests |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -113,3 +114,25 @@ mvn -B -ntp clean verify
 ```
 
 After syncing the CD-11 follow-up, the booking service runs both validations before the overlap query. The combined booking tests retain the duration rejection cases and verify two-hour bookings at 08:00–10:00 and 20:00–22:00. Run the focused command above to reproduce them.
+
+## Cycle 5 — Cancellation authority (CD-18)
+
+**Red** (`f86c82c`). Six tests in `CancellationRuleTest`, one or more per rule of decision table DT-1:
+
+| DT-1 rule | Test | Input | Expected |
+|---|---|---|---|
+| R2 | ownerCanCancelWellBeforeStart | owner, 3 h before | Allowed |
+| R2 | ownerCanCancelExactlyOneHourBeforeStart | owner, exactly 1 h before | Allowed (boundary) |
+| R3 | ownerCannotCancelLessThanOneHourBeforeStart | owner, 59 min before | Rejected: "Cancellation is only possible until 1 hour before start" |
+| R3 | ownerCannotCancelAfterStart | owner, 5 min after start | Rejected: same message |
+| R4 | otherStudentCannotCancel | other student, 3 h before | Rejected: "You can only cancel your own reservations" |
+| R1 | adminCanCancelAnyReservationAtAnyTime | admin, 10 min before and 30 min after | Allowed |
+
+`CancellationRule.check` was an empty stub. The three rejection tests failed and CI was red.
+
+**Green** (`d530edd`). Admin returns early; a non-owner is rejected; the owner is rejected when `now` is after `start − 1 h`. All 6 tests pass, CI green.
+
+**Refactor** (`549e52c`). Deadline moved to the constant `STUDENT_DEADLINE`, rejection messages shared by code and tests, `isOwner` helper, DT-1 rule numbers in the Javadoc. `CancellationRule` is a Spring component so the cancellation flow (CD-19) can inject it, as the booking service does with `DurationRule`. Behaviour unchanged; full suite 63 tests green.
+
+**Notes.** The check order follows DT-1: a non-owner gets the ownership message even when it is also too late. The rule does not change the reservation status; CD-19 calls it and then moves the reservation from Confirmed to Cancelled.
+
