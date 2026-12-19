@@ -1,56 +1,88 @@
 # Flow Metrics — CampusDesk
 
-Definitions are in `kanban-policy.md` (Flow measures). The board is the Linear project *CampusDesk MVP*.
+Definitions are in [kanban-policy.md](kanban-policy.md). Source is the Linear CampusDesk MVP state history and the linked GitHub pull requests. The snapshot was captured on **2026-12-19 at 22:40 (UTC+3)**. Dates and times use the campus time zone.
 
-- **Cycle time** starts when an item enters *In Progress* and ends when it enters *Done*. Measured in calendar days, read from the Linear issue history.
-- **WIP** = items in In Progress + Review, recorded once per day.
-- **Throughput** = items moved to Done per week (Monday–Sunday).
-- **Work item age** = days since an item entered In Progress, for items not yet Done.
+- Cycle time begins on entry to In Progress and ends on entry to Done.
+- Review wait is the total time in Review. Times are rounded to the nearest minute for display.
+- WIP is the number of items in In Progress and Review. The Review limit is 3. The To do and In Progress limits are 15 and 3.
+- Throughput counts items entering Done during a calendar week (Monday–Sunday).
+- Work item age is measured since the item entered In Progress.
 
 ## Daily WIP log
 
-Recorded once a day (end of day) by Ali. Limits: To do 15, In Progress 3 (max 2 per person), Review 3.
+The December 13–18 rows are end-of-day reconstructions from Linear. December 19 is the stated observation-time snapshot, so it is excluded from the comparable end-of-day breach rate.
 
-| Date | To do | In Progress | Review | WIP (IP + Review) | Done (total) | Limit breach? | Note |
+| Date | To do | In Progress | Review | WIP | Done | Limit breach? |
+|---|---:|---:|---:|---:|---:|---|
+| 2026-12-13 | 0 | 0 | 2 | 2 | 11 | No |
+| 2026-12-14 | 0 | 0 | 2 | 2 | 11 | No |
+| 2026-12-15 | 3 | 2 | 7 | 9 | 13 | Yes — Review > 3 |
+| 2026-12-16 | 3 | 2 | 7 | 9 | 13 | Yes — Review > 3 |
+| 2026-12-17 | 3 | 2 | 4 | 6 | 16 | Yes — Review > 3 |
+| 2026-12-18 | 1 | 2 | 6 | 8 | 16 | Yes — Review > 3 |
+| 2026-12-19 22:40 (snapshot) | 0 | 1 | 0 | 1 | 24 | No |
+
+The original December 13 row was an earlier snapshot (To do 9, In Progress 1, Review 3, Done 0). The December 15 16:30 snapshot had To do 7, In Progress 1, Review 4, Done 13. The December 19 18:45 snapshot in PR #26 had To do 1, In Progress 2, Review 6, Done 16. These dated observations are retained here alongside the reconstructed daily counts.
+
+## Cycle time and review wait
+
+The table covers the 13 completed Sprint 1 items and 11 Sprint 2 items completed by the cutoff. CD-3 was cancelled.
+
+| Issue | Owner | Entered In Progress (MM-DD hh:mm) | Entered Review | Entered Done | Review wait | Cycle time | Peer approval on final or corrective PR |
 |---|---|---|---|---|---|---|---|
-| 2026-12-13 | 9 | 1 | 3 | 4 | 0 | No | Board set up; Sprint 1 pulled into To do; first documents (CD-2, CD-6, CD-14, CD-15) written. |
-| 2026-12-15 | 3 | 2 | 7 | 9 | 13 | **Yes — Review 7 > 3** | CD-12 and CD-13 moved to Done; CD-16, CD-17, CD-18, CD-20, CD-21, CD-22 and CD-25 moved to Review. |
-| 2026-12-17 | 3 | 2 | 4 | 6 | 16 | **Yes — Review 4 > 3** | CD-16, CD-17 and CD-20 moved to Done; no issue moved to Review. |
-| 2026-12-19 | 1 | 2 | 6 | 8 | 16 | **Yes — Review 6 > 3** | No issue moved to Done or Review today (CD-19 and CD-23 entered Review on 12-18). |
+| CD-2 | Ali | 12-13 21:31 | 12-13 21:32 | 12-13 21:43 | 12 min | 12 min | No ([#2](https://github.com/AliAliyev0/campusdesk/pull/2)) |
+| CD-4 | Jalil | 12-13 21:58 | 12-13 22:00 | 12-13 22:14 | 14 min | 16 min | Yes ([#7](https://github.com/AliAliyev0/campusdesk/pull/7), [#8](https://github.com/AliAliyev0/campusdesk/pull/8)) |
+| CD-5 | Ali | — (direct to Review) | 12-13 21:40 | 12-13 21:43 | 3 min | 3 min* | No ([#1](https://github.com/AliAliyev0/campusdesk/pull/1)) |
+| CD-6 | Ali | 12-13 21:34 | 12-13 21:34 | 12-13 21:45 | 11 min | 12 min | No ([#4](https://github.com/AliAliyev0/campusdesk/pull/4)) |
+| CD-7 | Jalil | 12-13 21:55 | 12-13 22:00 | 12-13 22:13 | 13 min | 17 min | Yes ([#6](https://github.com/AliAliyev0/campusdesk/pull/6)) |
+| CD-8 | Ali | 12-13 22:15 | 12-13 22:18 | 12-13 22:21 | 3 min | 5 min | No ([#9](https://github.com/AliAliyev0/campusdesk/pull/9)) |
+| CD-9 | Jalil | 12-13 22:15 | 12-13 22:18 | 12-13 22:25 | 8 min | 11 min | Yes ([#11](https://github.com/AliAliyev0/campusdesk/pull/11)) |
+| CD-10 | Jalil | 12-13 22:27 | 12-13 22:31 | 12-13 22:34 | 3 min | 7 min | Yes ([#12](https://github.com/AliAliyev0/campusdesk/pull/12)) |
+| CD-11 | Ali | 12-13 22:28 | 12-13 22:32 | 12-13 22:36 | 4 min | 8 min | Yes ([#13](https://github.com/AliAliyev0/campusdesk/pull/13), [#14](https://github.com/AliAliyev0/campusdesk/pull/14)) |
+| CD-12 | Jalil | 12-13 22:40 | 12-13 22:45 | 12-15 16:03 | 41 h 18 min | 41 h 23 min | Yes ([#15](https://github.com/AliAliyev0/campusdesk/pull/15)) |
+| CD-13 | Jalil | 12-13 22:44 | 12-13 22:48 | 12-15 16:04 | 41 h 15 min | 41 h 20 min | Yes ([#16](https://github.com/AliAliyev0/campusdesk/pull/16)) |
+| CD-14 | Ali | 12-13 21:31 | 12-13 21:33 | 12-13 21:44 | 11 min | 13 min | No ([#3](https://github.com/AliAliyev0/campusdesk/pull/3)) |
+| CD-15 | Ali | 12-13 21:34 | 12-13 21:40 | 12-13 21:48 | 7 min | 14 min | No ([#5](https://github.com/AliAliyev0/campusdesk/pull/5)) |
+| CD-16 | Jalil | 12-15 19:43 | 12-15 19:51 | 12-17 10:23 | 38 h 32 min | 38 h 40 min | Yes ([#23](https://github.com/AliAliyev0/campusdesk/pull/23)) |
+| CD-17 | Jalil | 12-15 20:00 | 12-15 20:06 | 12-17 10:23 | 38 h 17 min | 38 h 23 min | Yes ([#25](https://github.com/AliAliyev0/campusdesk/pull/25)) |
+| CD-18 | Ali | 12-15 16:15 | 12-15 16:19 | 12-19 21:42 | 101 h 23 min | 101 h 27 min | Yes ([#18](https://github.com/AliAliyev0/campusdesk/pull/18)) |
+| CD-19 | Jalil | 12-18 21:27 | 12-18 21:32 | 12-19 21:42 | 24 h 10 min | 24 h 15 min | Yes ([#27](https://github.com/AliAliyev0/campusdesk/pull/27)) |
+| CD-20 | Jalil | 12-15 20:00 | 12-15 20:05 | 12-17 10:23 | 38 h 18 min | 38 h 23 min | Yes ([#24](https://github.com/AliAliyev0/campusdesk/pull/24)) |
+| CD-21 | Ali | 12-15 16:22 | 12-15 16:24 | 12-19 22:39 | 102 h 16 min | 102 h 17 min | Yes ([#20](https://github.com/AliAliyev0/campusdesk/pull/20)) |
+| CD-22 | Ali | 12-15 16:14 | 12-15 16:15 | 12-19 21:42 | 101 h 27 min | 101 h 28 min | Yes ([#17](https://github.com/AliAliyev0/campusdesk/pull/17)) |
+| CD-23 | Jalil | 12-18 21:33 | 12-18 21:38 | 12-19 21:42 | 24 h 4 min | 24 h 9 min | Yes ([#28](https://github.com/AliAliyev0/campusdesk/pull/28)) |
+| CD-24 | Ali | 12-15 16:28 | 12-19 21:52 | 12-19 22:40 | 48 min | 102 h 12 min | Yes ([#21](https://github.com/AliAliyev0/campusdesk/pull/21)) |
+| CD-25 | Ali | 12-15 16:19 | 12-15 16:22 | 12-19 22:36 | 102 h 13 min | 102 h 17 min | Yes ([#19](https://github.com/AliAliyev0/campusdesk/pull/19)) |
+| CD-27 | Ali | 12-19 22:09 | 12-19 22:09 | 12-19 22:36 | 26 min | 27 min | Yes ([#29](https://github.com/AliAliyev0/campusdesk/pull/29)) |
 
-## Cycle time per item
+*CD-5 went directly from To do to Review. Its three-minute cycle time is a proxy using the first active state, because no In Progress interval was recorded. CD-11's initial PR #13 lacked peer approval. Its later corrective PR #14 was approved, so CD-11 counts as peer-reviewed at the issue level. The associated PRs are linked to make the counting choice explicit.*
 
-| Issue | Owner | Entered In Progress | Entered Review | Entered Done | Review wait | Cycle time (days) | Merged with other member's approval? |
-|---|---|---|---|---|---|---|---|
-| CD-12 | Jalil | 12-13 22:40 | 12-13 22:45 | 12-15 16:03 | 41 h 18 min | 1.7 | Yes (PR #15, approved by Ali) |
-| CD-13 | Jalil | 12-13 22:44 | 12-13 22:48 | 12-15 16:04 | 41 h 15 min | 1.7 | Yes (PR #16, approved by Ali) |
-| CD-16 | Jalil | 12-15 19:43 | 12-15 19:51 | 12-17 10:23 | 38 h 32 min | 1.6 | Yes (PR #23, approved by Ali) |
-| CD-17 | Jalil | 12-15 20:00 | 12-15 20:06 | 12-17 10:23 | 38 h 17 min | 1.6 | Yes (PR #25, approved by Ali) |
-| CD-20 | Jalil | 12-15 20:00 | 12-15 20:05 | 12-17 10:23 | 38 h 18 min | 1.6 | Yes (PR #24, approved by Ali) |
+## Summary
 
-Times are local (UTC+3), read from the Linear state history.
+| Measure | Sprint 1 (13 completed items) | Sprint 2 (11 completed items at the cutoff) |
+|---|---:|---:|
+| Median Review wait | 11 min | 38 h 18 min |
+| Maximum Review wait | 41 h 18 min | 102 h 16 min |
+| Share of total cycle time in Review | 99.2% | 84.9% |
+| Items with peer approval on final or corrective PR | 7/13 | 11/11 |
 
-**Summary**
-
-- Median cycle time: 1.6 days; mean cycle time: 1.7 days (5 items).
-- Review-wait share: 99.8 % of cycle time was spent waiting in Review.
-- Merged without the other member's approval: 0.
+The daily counts show that Review exceeded its limit on every completed day from December 16 to 18. At 22:40 on December 19, the review queue had been cleared. The remaining Sprint 2 item was CD-26.
 
 ## Weekly throughput
 
 | Week | Items Done | Note |
-|---|---|---|
-| 2026-12-14 – 2026-12-20 | 5 | CD-12, CD-13, CD-16, CD-17 and CD-20 (in progress, week not finished). |
+|---|---:|---|
+| 2026-12-07 – 2026-12-13 | 11 | Sprint 1 launch |
+| 2026-12-14 – 2026-12-20 | 13 so far | 2 on December 15, 3 on December 17 and 8 on December 19 through 22:40 |
 
-## Work item age (snapshot 2026-12-19 18:45)
+## Work item age at cutoff
 
-| Issue | Owner | Status | Entered In Progress | Age (days) |
+| Issue | Owner | Status | Entered In Progress | Age |
 |---|---|---|---|---|
-| CD-24 | Ali | In Progress | 12-15 16:28 | 4 |
-| CD-26 | Ali | In Progress | 12-15 16:33 | 4 |
-| CD-22 | Ali | Review | 12-15 16:14 | 4 |
-| CD-18 | Ali | Review | 12-15 16:15 | 4 |
-| CD-25 | Ali | Review | 12-15 16:19 | 4 |
-| CD-21 | Ali | Review | 12-15 16:22 | 4 |
-| CD-19 | Jalil | Review | 12-18 21:27 | 0 |
-| CD-23 | Jalil | Review | 12-18 21:33 | 0 |
+| [CD-26](https://linear.app/campusdesk/issue/CD-26/process-improvement-1-with-beforeafter-evidence) | Ali | In Progress | 12-15 16:33 | 4 calendar days |
+
+## Evidence
+
+- Linear issue state history provided the timestamps and daily board states.
+- GitHub PR #26 recorded the daily snapshots and five early cycle-time entries. PR approvals and final merge dates were checked against GitHub on December 19.
+- The comparison and action assessment are in [improvements.md](improvements.md).
