@@ -26,3 +26,13 @@ Process: a change request (CR) is recorded here with an ID, requester, reason, a
 | Approval date | 2026-12-15 |
 | SRS version | 1.0 → **1.1** |
 | Implementation | CD-23 — booking quota rule with TDD and regression |
+
+### Implementation impact update (2026-12-18, CD-23)
+
+The concurrent PostgreSQL regression exposed a race between requests for the
+same student and date in different rooms. A simple count query is insufficient.
+Migration V2 adds a fixed table of 256 lock rows and an index for the count query.
+Each booking locks the row selected by its student/date hash before locking the
+room. Hash collisions serialize requests but do not combine their quota counts.
+This preserves existing reservations and enforces the approved limit across
+rooms, including concurrent requests, with the approved CR-1 rejection message.

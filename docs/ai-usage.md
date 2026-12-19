@@ -9,6 +9,7 @@
 | 2026-12-15 | Jalil | Codex | CD-17 concurrent booking TDD | PostgreSQL regression, room lock and NFR-3 stress test | Reproduced double booking in Red and verified one confirmed booking in each concurrent test |
 | 2026-12-13 | Jalil | Codex | CD-9 reservation model, transition tests, and migration | Room and reservation JPA mappings, state transitions, Flyway V1 | 19 Maven tests passed; PostgreSQL migration and data round trip verified in Compose |
 | 2026-12-15 | Jalil | Codex | CD-20 booking design diagrams | Class diagram and successful and overlapping booking sequences | Checked against the SRS, domain classes, and CD-16 implementation; all three diagrams rendered |
+| 2026-12-18 | Jalil | Codex | CD-23 daily student quota TDD | Business rule, database locking, migration and regression tests | Red reproduced quota violations; Green rejected them across rooms and concurrent transactions; 85 tests passed after refactoring |
 | 2026-12-13 | Ali | Claude Code | Initial repository layout, Kanban policy draft, Linear backlog breakdown | README, docs/process/kanban-policy.md, Linear issues | Reviewed by team |
 | 2026-12-13 | Ali | Claude Code | Draft of the project proposal (CD-2) | docs/proposal.md | Reviewed by Ali and Jalil before submission |
 | 2026-12-13 | Ali | Claude Code | Draft of SRS v1 (CD-14) | docs/requirements/srs.md | Reviewed by Ali and Jalil |
