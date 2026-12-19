@@ -8,7 +8,7 @@ Each improvement starts from a problem observed in [flow-metrics.md](flow-metric
 
 ### Problem
 
-The Sprint 1 baseline identified long review waits and a high share of cycle time in Review. Two items (CD-12 and CD-13) waited for approximately 41 hours. Six of 13 items had no peer-approved final or corrective PR. The Review WIP limit of 3 was breached on December 15.
+The Sprint 1 baseline identified long review waits and a high share of cycle time in Review. Two items (CD-12 and CD-13) waited for approximately 41 hours. Seven of 13 items had no peer-approved initial PR. CD-11 subsequently received approval for its corrective PR #14. The Review WIP limit of 3 was breached on December 15.
 
 ### Action from December 16
 
@@ -28,6 +28,7 @@ The GitHub review history records the peer-approval practice. Reviewer assignmen
 | Completed items in the measured cohort | 13 | 11 |
 | Median Review wait | 11 min | 38 h 18 min |
 | Maximum Review wait | 41 h 18 min | 102 h 16 min |
+| Items with peer approval on initial PR | 6/13 (46%) | 11/11 (100%) |
 | Items with peer approval on final or corrective PR | 7/13 (54%) | 11/11 (100%) |
 | Share of total cycle time in Review | 99.2% | 84.9% |
 | End-of-day Review WIP breaches | 1 of 3 completed days | 3 of 3 completed days (Dec 16–18) |
@@ -36,7 +37,7 @@ December 19 had six items in Review at the 18:45 snapshot in PR #26. By 22:40, R
 
 ### Result and decision
 
-Peer-approved completion improved from 54% to 100%. The review queue still exceeded its limit, and both median and maximum review waiting times increased. The improvement therefore met the peer-review objective, with review speed and WIP still needing attention.
+Peer approval on initial merges improved from 46% to 100%. Counting the approved CD-11 corrective PR, the issue-level baseline is 54%. The review queue still exceeded its limit, and both median and maximum review waiting times increased. The improvement therefore met the peer-review objective, with review speed and WIP still needing attention.
 
 Keep the peer-review rule and reviewer notification. Adjust the team routine so that the reviewer prioritizes the oldest queued item and the author escalates a missed review slot in the team chat. Recheck the end-of-day WIP and review-wait measures at the originally planned December 21 follow-up. Record the next observation when it occurs.
 

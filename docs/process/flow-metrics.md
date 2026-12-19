@@ -28,7 +28,7 @@ The original December 13 row was an earlier snapshot (To do 9, In Progress 1, Re
 
 The table covers the 13 completed Sprint 1 items and 11 Sprint 2 items completed by the cutoff. CD-3 was cancelled.
 
-| Issue | Owner | Entered In Progress (MM-DD hh:mm) | Entered Review | Entered Done | Review wait | Cycle time | Peer approval on final or corrective PR |
+| Issue | Owner | Entered In Progress (MM-DD hh:mm) | Entered Review | Entered Done | Review wait | Cycle time | Peer approval on initial PR |
 |---|---|---|---|---|---|---|---|
 | CD-2 | Ali | 12-13 21:31 | 12-13 21:32 | 12-13 21:43 | 12 min | 12 min | No ([#2](https://github.com/AliAliyev0/campusdesk/pull/2)) |
 | CD-4 | Jalil | 12-13 21:58 | 12-13 22:00 | 12-13 22:14 | 14 min | 16 min | Yes ([#7](https://github.com/AliAliyev0/campusdesk/pull/7), [#8](https://github.com/AliAliyev0/campusdesk/pull/8)) |
@@ -38,7 +38,7 @@ The table covers the 13 completed Sprint 1 items and 11 Sprint 2 items completed
 | CD-8 | Ali | 12-13 22:15 | 12-13 22:18 | 12-13 22:21 | 3 min | 5 min | No ([#9](https://github.com/AliAliyev0/campusdesk/pull/9)) |
 | CD-9 | Jalil | 12-13 22:15 | 12-13 22:18 | 12-13 22:25 | 8 min | 11 min | Yes ([#11](https://github.com/AliAliyev0/campusdesk/pull/11)) |
 | CD-10 | Jalil | 12-13 22:27 | 12-13 22:31 | 12-13 22:34 | 3 min | 7 min | Yes ([#12](https://github.com/AliAliyev0/campusdesk/pull/12)) |
-| CD-11 | Ali | 12-13 22:28 | 12-13 22:32 | 12-13 22:36 | 4 min | 8 min | Yes ([#13](https://github.com/AliAliyev0/campusdesk/pull/13), [#14](https://github.com/AliAliyev0/campusdesk/pull/14)) |
+| CD-11 | Ali | 12-13 22:28 | 12-13 22:32 | 12-13 22:36 | 4 min | 8 min | No ([#13](https://github.com/AliAliyev0/campusdesk/pull/13), [#14](https://github.com/AliAliyev0/campusdesk/pull/14)) |
 | CD-12 | Jalil | 12-13 22:40 | 12-13 22:45 | 12-15 16:03 | 41 h 18 min | 41 h 23 min | Yes ([#15](https://github.com/AliAliyev0/campusdesk/pull/15)) |
 | CD-13 | Jalil | 12-13 22:44 | 12-13 22:48 | 12-15 16:04 | 41 h 15 min | 41 h 20 min | Yes ([#16](https://github.com/AliAliyev0/campusdesk/pull/16)) |
 | CD-14 | Ali | 12-13 21:31 | 12-13 21:33 | 12-13 21:44 | 11 min | 13 min | No ([#3](https://github.com/AliAliyev0/campusdesk/pull/3)) |
@@ -55,7 +55,7 @@ The table covers the 13 completed Sprint 1 items and 11 Sprint 2 items completed
 | CD-25 | Ali | 12-15 16:19 | 12-15 16:22 | 12-19 22:36 | 102 h 13 min | 102 h 17 min | Yes ([#19](https://github.com/AliAliyev0/campusdesk/pull/19)) |
 | CD-27 | Ali | 12-19 22:09 | 12-19 22:09 | 12-19 22:36 | 26 min | 27 min | Yes ([#29](https://github.com/AliAliyev0/campusdesk/pull/29)) |
 
-*CD-5 went directly from To do to Review. Its three-minute cycle time is a proxy using the first active state, because no In Progress interval was recorded. CD-11's initial PR #13 lacked peer approval. Its later corrective PR #14 was approved, so CD-11 counts as peer-reviewed at the issue level. The associated PRs are linked to make the counting choice explicit.*
+*CD-5 went directly from To do to Review. Its three-minute cycle time is a proxy using the first active state, because no In Progress interval was recorded. CD-11's initial PR #13 lacked peer approval. Its later corrective PR #14 was approved. The primary approval metric counts the initial merge, in agreement with Ali's updated baseline. A secondary measure including corrective PRs is also reported.*
 
 ## Summary
 
@@ -64,6 +64,7 @@ The table covers the 13 completed Sprint 1 items and 11 Sprint 2 items completed
 | Median Review wait | 11 min | 38 h 18 min |
 | Maximum Review wait | 41 h 18 min | 102 h 16 min |
 | Share of total cycle time in Review | 99.2% | 84.9% |
+| Items with peer approval on initial PR | 6/13 | 11/11 |
 | Items with peer approval on final or corrective PR | 7/13 | 11/11 |
 
 The daily counts show that Review exceeded its limit on every completed day from December 16 to 18. At 22:40 on December 19, the review queue had been cleared. The remaining Sprint 2 item was CD-26.
