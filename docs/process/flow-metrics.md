@@ -1,6 +1,6 @@
 # Flow Metrics — CampusDesk
 
-Definitions are in [kanban-policy.md](kanban-policy.md). Source is the Linear CampusDesk MVP state history and the linked GitHub pull requests. The snapshot was captured on **2026-12-21 at 00:15 (UTC+3)**. Dates and times use the campus time zone.
+Definitions are in [kanban-policy.md](kanban-policy.md). Source is the Linear CampusDesk MVP state history and the linked GitHub pull requests. The snapshot was captured on **2026-12-21 at 23:02 (UTC+3)**. Dates and times use the campus time zone.
 
 - Cycle time begins on entry to In Progress and ends on entry to Done.
 - Review wait is the total time in Review. Times are rounded to the nearest minute for display.
@@ -76,13 +76,13 @@ The daily counts show that Review exceeded its limit on every completed day from
 |---|---:|---|
 | 2026-12-07 – 2026-12-13 | 11 | Sprint 1 launch |
 | 2026-12-14 – 2026-12-20 | 13 so far | 2 on December 15, 3 on December 17 and 8 on December 19 through 22:40 |
-| 2026-12-21 – 2026-12-27 | 0 so far | No item entered Done by December 21 00:15 |
+| 2026-12-21 – 2026-12-27 | 0 so far | No item entered Done by December 21 23:02 |
 
 ## Work item age at cutoff
 
 | Issue | Owner | Status | Entered In Progress | Age |
 |---|---|---|---|---|
-| [CD-26](https://linear.app/campusdesk/issue/CD-26/process-improvement-1-with-beforeafter-evidence) | Ali | In Progress | 12-15 16:33 | 5 days |
+| [CD-26](https://linear.app/campusdesk/issue/CD-26/process-improvement-1-with-beforeafter-evidence) | Ali | In Progress | 12-15 16:33 | 6 days |
 
 ## Evidence
 
