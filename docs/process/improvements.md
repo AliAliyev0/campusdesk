@@ -4,7 +4,7 @@ Each improvement starts from a problem observed in [flow-metrics.md](flow-metric
 
 ## Improvement #1 — Review is the bottleneck (CD-26)
 
-**Assessment date:** 2026-12-19, 22:40 (UTC+3). The baseline covers December 13–15. The first after-measurement covers December 16–19 through the stated cutoff. The originally planned December 21 follow-up is retained to check whether review waiting time improves over a longer interval.
+**Assessment date:** 2026-12-19, 22:40 (UTC+3). The baseline covers December 13–15. The first after-measurement covers December 16–19 through the stated cutoff. The follow-up planned for December 21 checks whether review waiting time improves over a longer interval. It was carried out on December 25 and is recorded at the end of this section.
 
 ### Problem
 
@@ -39,6 +39,28 @@ December 19 had six items in Review at the 18:45 snapshot in PR #26. By 22:40, R
 
 Peer approval on initial merges improved from 46% to 100%. Counting the approved CD-11 corrective PR, the issue-level baseline is 54%. The review queue still exceeded its limit, and both median and maximum review waiting times increased. The improvement therefore met the peer-review objective, with review speed and WIP still needing attention.
 
-Keep the peer-review rule and reviewer notification. Adjust the team routine so that the reviewer prioritizes the oldest queued item and the author escalates a missed review slot in the team chat. Recheck the end-of-day WIP and review-wait measures at the originally planned December 21 follow-up. Record the next observation when it occurs.
+Keep the peer-review rule and reviewer notification. Adjust the team routine so that the reviewer prioritizes the oldest queued item and the author escalates a missed review slot in the team chat. The end-of-day WIP and review-wait measures were rechecked in the follow-up below.
+
+### Follow-up
+
+**Measured:** 2026-12-25, 20:45 (UTC+3), four days later than planned. It covers the period after the first after-measurement (December 19, 22:40). The daily counts are end-of-day states reconstructed from the Linear history.
+
+| Date | To do | In Progress | Review | WIP | Done | Limit breach? |
+|---|---:|---:|---:|---:|---:|---|
+| 2026-12-19 (end of day) | 0 | 0 | 1 | 1 | 24 | No |
+| 2026-12-20 to 2026-12-24 (each day) | 0 | 1 | 0 | 1 | 24 | No |
+
+| Pull request | Opened | Approved | Review wait |
+|---|---|---|---:|
+| [#30](https://github.com/AliAliyev0/campusdesk/pull/30) (CD-26) | 12-19 22:42 | 12-20 17:44 | 19 h 1 min |
+| [#31](https://github.com/AliAliyev0/campusdesk/pull/31) (CD-21 report correction) | 12-19 22:44 | Not yet | 142 h 0 min and still waiting |
+| [#32](https://github.com/AliAliyev0/campusdesk/pull/32) (daily WIP log) | 12-19 23:10 | Not yet | 141 h 34 min and still waiting |
+
+- **WIP:** no limit was breached on the six completed days (December 19–24), compared with three of three days before. This is not evidence of a faster review: no new item was started and no item reached Done in this period, so the queue had almost nothing in it.
+- **Review wait:** the only completed review took 19 h 1 min, which is shorter than the earlier median of 38 h 18 min. One review is too few to show a trend. Two other pull requests have waited longer than the previous maximum of 102 h 16 min.
+- **Peer approval:** the rule still holds. The only pull request reviewed and merged in this period (#30) was approved by the other member. It also contained the commits of #22.
+- **Hidden queue:** the board showed an empty Review column while two pull requests were waiting. #31 belongs to an item that is already Done, and #32 has no board item in Review.
+
+**Conclusion:** improvement #1 achieved its approval goal but did not make reviews faster. Review remains the bottleneck. Two points are proposed as input for improvement #2 (CD-37): keep a board item in Review for every open pull request, and agree on a maximum review wait for the final sprint.
 
 The underlying issue history, per-item review waits and peer-approved PR references are in [flow-metrics.md](flow-metrics.md).
