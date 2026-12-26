@@ -1,6 +1,6 @@
 # Flow Metrics — CampusDesk
 
-Definitions are in [kanban-policy.md](kanban-policy.md). Source is the Linear CampusDesk MVP state history and the linked GitHub pull requests. The snapshot was captured on **2026-12-21 at 23:02 (UTC+3)**. Dates and times use the campus time zone.
+Definitions are in [kanban-policy.md](kanban-policy.md). Source is the Linear CampusDesk MVP state history and the linked GitHub pull requests. The snapshot was captured on **2026-12-27 at 00:27 (UTC+3)**. Dates and times use the campus time zone.
 
 - Cycle time begins on entry to In Progress and ends on entry to Done.
 - Review wait is the total time in Review. Times are rounded to the nearest minute for display.
@@ -22,6 +22,7 @@ The December 13–18 rows are end-of-day reconstructions from Linear. December 1
 | 2026-12-18 | 1 | 2 | 6 | 8 | 16 | Yes — Review > 3 |
 | 2026-12-19 22:40 (snapshot) | 0 | 1 | 0 | 1 | 24 | No |
 | 2026-12-21 | 0 | 1 | 0 | 1 | 24 | No |
+| 2026-12-27 | 0 | 0 | 1 | 1 | 24 | No |
 
 The original December 13 row was an earlier snapshot (To do 9, In Progress 1, Review 3, Done 0). The December 15 16:30 snapshot had To do 7, In Progress 1, Review 4, Done 13. The December 19 18:45 snapshot in PR #26 had To do 1, In Progress 2, Review 6, Done 16. These dated observations are retained here alongside the reconstructed daily counts.
 
@@ -76,13 +77,13 @@ The daily counts show that Review exceeded its limit on every completed day from
 |---|---:|---|
 | 2026-12-07 – 2026-12-13 | 11 | Sprint 1 launch |
 | 2026-12-14 – 2026-12-20 | 13 so far | 2 on December 15, 3 on December 17 and 8 on December 19 through 22:40 |
-| 2026-12-21 – 2026-12-27 | 0 so far | No item entered Done by December 21 23:02 |
+| 2026-12-21 – 2026-12-27 | 0 so far | No item entered Done by December 27 00:27 |
 
 ## Work item age at cutoff
 
 | Issue | Owner | Status | Entered In Progress | Age |
 |---|---|---|---|---|
-| [CD-26](https://linear.app/campusdesk/issue/CD-26/process-improvement-1-with-beforeafter-evidence) | Ali | In Progress | 12-15 16:33 | 6 days |
+| [CD-26](https://linear.app/campusdesk/issue/CD-26/process-improvement-1-with-beforeafter-evidence) | Ali | Review | 12-15 16:33 | 11 days |
 
 ## Evidence
 
