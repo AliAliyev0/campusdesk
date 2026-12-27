@@ -23,7 +23,6 @@ Java 21 · Spring Boot · PostgreSQL · JUnit 5 · Maven · Docker Compose · Gi
 | `docs/tdd/` | Red–Green–Refactor evidence |
 | `docs/meetings/` | Client and team meeting notes |
 | `docs/defects/` | Defect log |
-| `docs/ai-usage.md` | Record of generative AI use |
 
 ## Git workflow
 - `main` = release, `dev` = integration. No direct pushes.
