@@ -4,17 +4,17 @@
 **Status date:** 2026-12-19 · **Due:** 2026-12-22 · **Final delivery:** 2026-12-31
 **Repository:** https://github.com/AliAliyev0/campusdesk · **Board:** Linear project *CampusDesk MVP*
 
-> Figures in this report are as of 2026-12-19 (board, pull requests, CI history, test and NFR results on `dev` at `78bd388`).
+> Figures in this report are as of 2026-12-19 (board, pull requests, CI history, test and NFR results on `dev` at `de585af`).
 
 ## 1. Summary
 
-Sprint 1 (*Launch & first increment*, target 2026-12-19) finished on 2026-12-15: all 13 active items are Done (1 canceled). Sprint 2 (*Integrated increment & change*, target 2026-12-25) has 9 of 12 items Done. A student can now sign in, see free and booked slots for a room and day, book a slot, list their own reservations and cancel one, after which the slot can be booked again. The booking service enforces the duration, opening-hours, overlap and daily-quota rules, and database locks keep them valid under simultaneous requests. The first requirement change (CR-1, booking quota) is approved, implemented test-first and merged. Every change goes through a pull request and a CI pipeline that blocks merges on failing tests.
+Sprint 1 (*Launch & first increment*, target 2026-12-19) finished on 2026-12-15: all 13 active items are Done (1 canceled). Sprint 2 (*Integrated increment & change*, target 2026-12-25) has 11 of 12 items Done. A student can now sign in, see free and booked slots for a room and day, book a slot, list their own reservations and cancel one, after which the slot can be booked again. The booking service enforces the duration, opening-hours, overlap and daily-quota rules, and database locks keep them valid under simultaneous requests. The first requirement change (CR-1, booking quota) is approved, implemented test-first and merged. Every change goes through a pull request and a CI pipeline that blocks merges on failing tests.
 
 ## 2. Feasibility — updated
 
 | Aspect | At proposal (2026-12-13) | Now (2026-12-19) | Assessment |
 |---|---|---|---|
-| Schedule | 3 sprints to 2026-12-31, holiday period | Sprint 1 Done 4 days early; Sprint 2 at 9 of 12 items, 6 days before its target | On track |
+| Schedule | 3 sprints to 2026-12-31, holiday period | Sprint 1 Done 4 days early; Sprint 2 at 11 of 12 items, 6 days before its target | On track |
 | Technical | Spring Boot + PostgreSQL + Docker untested | Booking and cancellation work end to end on PostgreSQL; CI and tests with Testcontainers working | Risk reduced |
 | Team capacity | One developer for most code (risk R-2) | Ali took TDD rule items (CD-11, CD-18) and the CI/CD work; Jalil finished all his Sprint 2 items | Mitigation working |
 | Concurrency (R-3) | Double booking possible | Room row lock (CD-17) and student/date lock (CD-23), both proven by concurrent tests on PostgreSQL | Risk reduced |
@@ -87,8 +87,8 @@ The test counts are those of each branch at that time. Cycles 6 and 7 are the se
 - **Pipeline** (`.github/workflows/ci.yml`): `mvn verify` on Java 21 for every push and every PR to `dev`/`main`; JUnit report published as a check and as an artifact even when tests fail.
 - **Merge protection:** the `build` check and 1 approving review are required on `dev` and `main`. Demonstrated with a deliberately failing test (PR #10): the merge was refused.
 - **Test deployment** (CD-25, PR #19): after a green build, CI builds `campusdesk:<commit-sha>`, deploys it to a separate test environment and requires `/actuator/health` = UP. Only then, on `dev`/`main`, is the image pushed to GHCR. The first push ran on 2026-12-19 after PR #19 was merged: the registry denied the first attempt, a re-run of the same commit succeeded, and the image is available under its commit SHA and `dev`.
-- **Numbers (2026-12-19):** 25 pull requests merged; 113 completed CI runs — 98 successful, 7 failed, 8 canceled. All 7 failures were intended: five TDD Red commits and the two runs of the merge-blocking demo. Canceled runs were replaced by a newer commit on the same branch. The only unintended failure on `dev` was the first image push described above; it passed on re-run and is counted as successful.
-- **Tests:** 97 automated tests on `dev` (unit, JPA, service, API, and concurrency and cancellation tests on PostgreSQL 16), all green in CI.
+- **Numbers (2026-12-19):** 27 pull requests merged; 120 completed CI runs — 104 successful, 7 failed, 9 canceled. All 7 failures were intended: five TDD Red commits and the two runs of the merge-blocking demo. Canceled runs were replaced by a newer commit on the same branch. The only unintended failure on `dev` was the first image push described above; it passed on re-run and is counted as successful.
+- **Tests:** 102 automated tests on `dev` (unit, JPA, service, API, and booking, conflict, cancellation and concurrency tests on PostgreSQL 16), all green in CI.
 
 ## 8. First NFR checks
 
@@ -106,16 +106,16 @@ The NFR-1 test ran on a developer laptop, not a dedicated server; it shows a lar
 
 - Workflow Backlog → To do → In Progress → Review → Done with WIP limits (To do 15, In Progress 3 / max 2 per person, Review 3) and a Definition of Done (`docs/process/kanban-policy.md`).
 - Daily WIP is logged in `docs/process/flow-metrics.md`; cycle time is measured from In Progress to Done.
-- Observation for the first process improvement (CD-26): in Sprint 1 the Review column reached its limit and 6 of 13 items were merged without the second member's approval. All Sprint 2 pull requests merged so far were approved by the other member, but waiting for review is still the bottleneck: those items took 1 to 4 days, nearly all of it in Review, and Review went above its limit of 3 again (7 items on 2026-12-15, 6 on 2026-12-19). The before/after effect is measured in CD-26.
+- Observation for the first process improvement (CD-26): in Sprint 1 the Review column reached its limit and 7 of 13 items were merged without the second member's approval. All Sprint 2 pull requests merged so far were approved by the other member, but waiting for review is still the bottleneck: most of those items took 1 to 4 days, nearly all of it in Review, and Review went above its limit of 3 again (7 items on 2026-12-15, 6 on 2026-12-19). The before/after effect is measured in CD-26.
 
 ## 10. Remaining scope and forecast
 
 | Milestone | Target | Items | Done | Remaining |
 |---|---|---|---|---|
 | Sprint 1 · Launch & first increment | 2026-12-19 | 13 (+1 canceled) | 13 | 0 |
-| Sprint 2 · Integrated increment & change | 2026-12-25 | 12 | 9 (2 in review, 1 in progress) | 3 |
+| Sprint 2 · Integrated increment & change | 2026-12-25 | 12 | 11 (CD-26 open until the after-measurement) | 1 |
 | Sprint 3 · Release & final | 2026-12-31 | 15 (2 added by PO review #2) | 0 | 15 |
 
-**Forecast.** 22 items were finished in the first seven days (2026-12-13 to 12-19), about 3.1 per day for the team. The remaining 18 items over the next 12 days need 1.5 per day, so the plan fits with some buffer for the holiday period. Critical path: CD-28 admin view → CD-29 acceptance tests → CD-39 release. The largest risk to the plan is review waiting time.
+**Forecast.** 24 items were finished in the first seven days (2026-12-13 to 12-19), about 3.4 per day for the team. The remaining 16 items over the next 12 days need about 1.3 per day, so the plan fits with buffer for the holiday period. Critical path: CD-28 admin view → CD-29 acceptance tests → CD-39 release. The largest risk to the plan is review waiting time.
 
 **Deferred** (unchanged from the proposal): SSO, notifications, recurring bookings, waiting list, mobile app, check-in.
