@@ -98,7 +98,6 @@ docker compose -p campusdesk-test down                       # stop the test env
 | `docs/tdd/` | Red–Green–Refactor evidence |
 | `docs/meetings/` | Client and team meeting notes |
 | `docs/defects/` | Defect log |
-| `docs/ai-usage.md` | Record of generative AI use |
 
 ## Git workflow
 - `main` = release, `dev` = integration. No direct pushes.
