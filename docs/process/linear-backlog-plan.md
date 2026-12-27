@@ -73,4 +73,4 @@ Feature · Requirements · TDD · Testing · CI/CD · Docs · Process
 | 36 | Process improvement #2 and bottleneck record | Ali | Process | Medium | Bottleneck observed + action; second improvement with before/after evidence. |
 | 37 | Client acceptance review | Ali | Requirements | High | Client walks through the release; acceptance or deferred items recorded. |
 | 38 | Release v1.0.0 and evidence index | Ali | CI/CD | Urgent | `v1.0.0` tag tied to a green CI run; evidence index links repo, board, SRS, diagrams, TDD, CI, defects, changes. |
-| 39 | Final report and 15-minute demo rehearsal | Ali | Docs | Urgent | Report covers scope, decisions, changes, testing, limitations, AI use; demo rehearsed once; both members can explain their contributions. |
+| 39 | Final report and 15-minute demo rehearsal | Ali | Docs | Urgent | Report covers scope, decisions, changes, testing, limitations; demo rehearsed once; both members can explain their contributions. |

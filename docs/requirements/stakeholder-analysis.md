@@ -23,4 +23,4 @@ CampusDesk gives students access to study rooms and laboratories while the facil
 | Is the admin closure flow adequate when a room already has confirmed bookings? | Product Owner acting as facilities office | Demo notes for SRS scenario S-3 |
 | What notice and room-level information do cleaning and security staff need? | Product Owner on behalf of staff | Assumption to be added to SRS §8 when decided |
 
-Drafted with Codex assistance and checked against the proposal and SRS. Contact arrangements updated to the team-as-client decision.
+Checked against the proposal and SRS. Contact arrangements updated to the team-as-client decision.
