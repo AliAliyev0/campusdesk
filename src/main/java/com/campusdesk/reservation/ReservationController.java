@@ -30,12 +30,14 @@ public class ReservationController {
     private final RoomRepository rooms;
     private final ReservationBookingService booking;
     private final ReservationCancellationService cancellation;
+    private final CheckInService checkIns;
 
     public ReservationController(RoomRepository rooms, ReservationBookingService booking,
-            ReservationCancellationService cancellation) {
+            ReservationCancellationService cancellation, CheckInService checkIns) {
         this.rooms = rooms;
         this.booking = booking;
         this.cancellation = cancellation;
+        this.checkIns = checkIns;
     }
 
     @PostMapping("/api/reservations")
@@ -73,8 +75,14 @@ public class ReservationController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found."));
     }
 
+    @PostMapping("/api/reservations/{id}/check-in")
+    ReservationDetails checkIn(@PathVariable Long id, Principal student) {
+        return checkIns.checkIn(id, student.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found."));
+    }
+
     @ExceptionHandler(NotOwnerException.class)
-    ProblemDetail forbiddenCancellation(NotOwnerException exception) {
+    ProblemDetail notOwner(NotOwnerException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
     }
 

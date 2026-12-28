@@ -10,6 +10,7 @@ import com.campusdesk.reservation.rules.Actor;
 import com.campusdesk.reservation.rules.CancellationReason;
 import com.campusdesk.reservation.rules.CancellationReasonRule;
 import com.campusdesk.reservation.rules.CancellationRule;
+import com.campusdesk.reservation.rules.CheckInRule;
 import com.campusdesk.reservation.rules.ReservationRuleViolation;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
@@ -40,7 +41,7 @@ public class ReservationCancellationService {
     @Transactional
     public Optional<ReservationDetails> cancel(Long reservationId, Actor actor, CancellationReason reason,
             String note) {
-        return reservations.findForCancellationById(reservationId).map(reservation -> {
+        return reservations.findForChangeById(reservationId).map(reservation -> {
             rule.check(actor, reservation.getStudentUsername(),
                     LocalDateTime.of(reservation.getDate(), reservation.getStartTime()), LocalDateTime.now());
             if (reservation.getStatus() != ReservationStatus.Confirmed) {
@@ -59,13 +60,18 @@ public class ReservationCancellationService {
 
     public record ReservationDetails(Long id, Long roomId, String roomName, LocalDate date,
             @JsonFormat(pattern = "HH:mm") LocalTime start, @JsonFormat(pattern = "HH:mm") LocalTime end,
-            ReservationStatus status, CancellationReason cancellationReason, String cancellationNote) {
+            ReservationStatus status, CancellationReason cancellationReason, String cancellationNote,
+            @JsonFormat(pattern = "HH:mm") LocalTime checkInFrom, @JsonFormat(pattern = "HH:mm") LocalTime checkInUntil,
+            @JsonFormat(pattern = "HH:mm") LocalDateTime checkedInAt, boolean missed) {
 
-        private static ReservationDetails from(Reservation reservation) {
+        static ReservationDetails from(Reservation reservation) {
             Room room = reservation.getRoom();
             return new ReservationDetails(reservation.getId(), room.getId(), room.getName(), reservation.getDate(),
                     reservation.getStartTime(), reservation.getEndTime(), reservation.getStatus(),
-                    reservation.getCancellationReason(), reservation.getCancellationNote());
+                    reservation.getCancellationReason(), reservation.getCancellationNote(),
+                    reservation.getStartTime().minus(CheckInRule.PERIOD),
+                    reservation.getStartTime().plus(CheckInRule.PERIOD),
+                    reservation.getCheckedInAt(), reservation.isMissed());
         }
     }
 }

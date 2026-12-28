@@ -1,6 +1,7 @@
 package com.campusdesk.reservation;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Objects;
 
@@ -58,6 +59,12 @@ public class Reservation {
     @Column(name = "cancellation_note", length = 200)
     private String cancellationNote;
 
+    @Column(name = "checked_in_at")
+    private LocalDateTime checkedInAt;
+
+    @Column(name = "missed_at")
+    private LocalDateTime missedAt;
+
     protected Reservation() {
     }
 
@@ -82,6 +89,16 @@ public class Reservation {
         transitionTo(ReservationStatus.Cancelled);
         cancellationReason = Objects.requireNonNull(reason, "reason");
         cancellationNote = reason == CancellationReason.Other ? note.strip() : null;
+    }
+
+    public void checkIn(LocalDateTime time) {
+        checkedInAt = Objects.requireNonNull(time, "time");
+    }
+
+    /** Cancels the reservation because nobody checked in. */
+    public void miss(LocalDateTime time) {
+        transitionTo(ReservationStatus.Cancelled);
+        missedAt = Objects.requireNonNull(time, "time");
     }
 
     public Long getId() {
@@ -119,5 +136,15 @@ public class Reservation {
 
     public String getCancellationNote() {
         return cancellationNote;
+    }
+
+    /** When the student checked in, or null. */
+    public LocalDateTime getCheckedInAt() {
+        return checkedInAt;
+    }
+
+    /** Whether it was cancelled because nobody checked in. */
+    public boolean isMissed() {
+        return missedAt != null;
     }
 }

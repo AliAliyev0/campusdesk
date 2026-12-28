@@ -3,6 +3,7 @@ import { byPlace, createScene, detailsOf, placeOf } from '/scene.js';
 
 const OPENING = 8 * 60;
 const CLOSING = 22 * 60;
+const CHECK_IN = 15;
 
 const form = $('#booking');
 const range = $('#start');
@@ -14,6 +15,7 @@ const stage = $('#stage');
 let date = '';
 let days = [];
 let bookings = [];
+let shownBookings = '';
 let labels = new Map();
 let selected = null;
 let start = null;
@@ -333,7 +335,8 @@ async function book() {
     const { room } = selected;
     const time = span(start, start + length);
     setBusy(true);
-    let result = [room.name + ' is booked for you, ' + time + '.', 'success'];
+    let result = [room.name + ' is booked for you, ' + time + '. Check in between '
+        + clock(start - CHECK_IN) + ' and ' + clock(start + CHECK_IN) + ', or the room is given away.', 'success'];
     try {
         await post('/api/reservations',
             { roomId: room.id, date, start: clock(start), end: clock(start + length) });
@@ -367,23 +370,82 @@ async function refresh() {
     }
 }
 
+/** What the student can do with a booking now, or what has happened to it. */
+function stateOf(booking) {
+    if (booking.missed) {
+        return 'missed';
+    }
+    if (cancellationReason(booking)) {
+        return 'cancelled by the admin';
+    }
+    const now = campusNow();
+    if (booking.status !== 'Confirmed' || booking.date !== now.date) {
+        return booking.status;
+    }
+    if (booking.checkedInAt) {
+        return 'checked in';
+    }
+    if (now.minute >= minutes(booking.checkInFrom)) {
+        return now.minute < minutes(booking.checkInUntil) ? 'check-in open' : 'late';
+    }
+    return now.minute > minutes(booking.start) - 60 ? 'soon' : booking.status;
+}
+
 function renderBooking(booking, current) {
     const row = element('li', current ? 'booking-row' : 'booking-row quiet');
     const actions = element('div', 'row-actions');
-    if (current && booking.status === 'Confirmed') {
-        actions.append(button('Cancel booking', () => cancelBooking(booking), {
-            className: 'danger',
-            label: 'Cancel booking of ' + booking.roomName + ', ' + dayName(booking.date) + ', ' + booking.start
-        }));
-    } else if (cancellationReason(booking)) {
-        actions.classList.add('cancelled');
-        actions.append(element('span', '', 'Cancelled by the admin'), element('small', '', cancellationReason(booking)));
-    } else {
+    const name = booking.roomName + ', ' + dayName(booking.date) + ', ' + booking.start;
+    const state = stateOf(booking);
+    const say = (text, detail = '') => {
+        actions.classList.add('told');
+        actions.append(element('span', '', text), element('small', '', detail));
+    };
+    if (state === 'missed') {
+        actions.classList.add('bad');
+        say('Cancelled', 'No check-in until ' + booking.checkInUntil);
+    } else if (state === 'cancelled by the admin') {
+        actions.classList.add('bad');
+        say('Cancelled by the admin', cancellationReason(booking));
+    } else if (state === 'checked in') {
+        say('You are checked in', 'Since ' + booking.checkedInAt);
+    } else if (!current) {
         actions.append(element('span', '', booking.status === 'Confirmed' ? 'Over' : booking.status));
+    } else if (state === 'check-in open') {
+        actions.append(button('I’m here', () => checkIn(booking), {
+            className: 'primary', label: 'I’m here: check in to ' + name
+        }));
+    } else if (state === 'Confirmed') {
+        actions.append(button('Cancel booking', () => cancelBooking(booking), {
+            className: 'danger', label: 'Cancel booking of ' + name
+        }));
+    }
+    const room = element(current ? 'strong' : 'span', '', booking.roomName);
+    if (current && booking.status === 'Confirmed' && !booking.checkedInAt) {
+        room.append(element('small', '', 'Check in ' + booking.checkInFrom + ' – ' + booking.checkInUntil));
     }
     row.append(element('span', '', dayName(booking.date)), element('span', '', booking.start + ' – ' + booking.end),
-        element(current ? 'strong' : 'span', '', booking.roomName), actions);
+        room, actions);
     return row;
+}
+
+/** Renders the bookings if they, or what can be done with them, have changed. Returns the bookings to come. */
+function renderBookings() {
+    const now = campusNow();
+    // A coming booking that was cancelled for the student stays in the list, so that the student notices it.
+    const isCurrent = booking => (booking.status === 'Confirmed' || booking.missed || cancellationReason(booking))
+        && (booking.date > now.date || (booking.date === now.date && minutes(booking.end) > now.minute));
+    const current = bookings.filter(isCurrent);
+    const key = JSON.stringify([bookings, current.map(stateOf), current.length]);
+    if (key === shownBookings) {
+        return current;
+    }
+    shownBookings = key;
+    const earlier = bookings.filter(booking => !isCurrent(booking)).reverse();
+    $('#upcoming').replaceChildren(...current.map(booking => renderBooking(booking, true)));
+    $('#earlier').hidden = !earlier.length;
+    $('#earlier summary').textContent = 'Past and cancelled (' + earlier.length + ')';
+    $('#earlier ol').replaceChildren(...earlier.map(booking => renderBooking(booking, false)));
+    return current;
 }
 
 async function loadBookings() {
@@ -398,17 +460,38 @@ async function loadBookings() {
         notify(bookingsNotice, 'Your bookings could not be loaded. ' + error.message, 'error');
         return;
     }
-    const now = campusNow();
-    // A coming booking that the admin cancelled stays in the list, so that the student notices it.
-    const isCurrent = booking => (booking.status === 'Confirmed' || cancellationReason(booking))
-        && (booking.date > now.date || (booking.date === now.date && minutes(booking.end) > now.minute));
-    const current = bookings.filter(isCurrent);
-    const earlier = bookings.filter(booking => !isCurrent(booking)).reverse();
-    $('#upcoming').replaceChildren(...current.map(booking => renderBooking(booking, true)));
-    $('#earlier').hidden = !earlier.length;
-    $('#earlier summary').textContent = 'Past and cancelled (' + earlier.length + ')';
-    $('#earlier ol').replaceChildren(...earlier.map(booking => renderBooking(booking, false)));
-    notify(bookingsNotice, current.some(booking => booking.status === 'Confirmed') ? '' : 'You have no upcoming bookings. Choose a lit room above to book it.');
+    const current = renderBookings();
+    notify(bookingsNotice, current.some(booking => booking.status === 'Confirmed') ? ''
+        : 'You have no upcoming bookings. Choose a lit room above to book it.');
+}
+
+/** Keeps an open page up to date: the check-in opens and closes, and the admin may cancel a booking. */
+async function updateBookings() {
+    if (!session?.student || busy || document.hidden) {
+        return;
+    }
+    const before = bookings;
+    const latest = await api('/api/reservations/mine').catch(() => null);
+    if (latest && !busy && bookings === before) {
+        bookings = latest;
+        renderBookings();
+    }
+}
+
+async function checkIn(booking) {
+    if (busy) {
+        return;
+    }
+    setBusy(true);
+    let result = ['You are checked in. ' + booking.roomName + ' is yours until ' + booking.end + '.', 'success'];
+    try {
+        await post('/api/reservations/' + booking.id + '/check-in');
+    } catch (error) {
+        result = [error.message, 'error'];
+    }
+    await loadBookings();
+    notify(bookingsNotice, ...result);
+    setBusy(false);
 }
 
 async function cancelBooking(booking) {
@@ -464,3 +547,4 @@ $('#book').hidden = !session?.student;
 $('#sign-in-to-book').hidden = Boolean(session?.username);
 await loadBookings();
 showDay(campusNow().date);
+setInterval(updateBookings, 30000);
