@@ -15,14 +15,18 @@ public class SessionController {
     SessionDetails session(@AuthenticationPrincipal UserDetails user, CsrfToken csrf) {
         String timeZone = ZoneId.systemDefault().getId();
         if (user == null) {
-            return new SessionDetails(null, false, null, null, timeZone);
+            return new SessionDetails(null, false, false, null, null, timeZone);
         }
 
-        boolean student = user.getAuthorities().stream()
-                .anyMatch(role -> role.getAuthority().equals("ROLE_STUDENT"));
-        return new SessionDetails(user.getUsername(), student, csrf.getHeaderName(), csrf.getToken(), timeZone);
+        return new SessionDetails(user.getUsername(), hasRole(user, "ROLE_STUDENT"), hasRole(user, "ROLE_ADMIN"),
+                csrf.getHeaderName(), csrf.getToken(), timeZone);
     }
 
-    record SessionDetails(String username, boolean student, String csrfHeader, String csrfToken, String timeZone) {
+    private static boolean hasRole(UserDetails user, String role) {
+        return user.getAuthorities().stream().anyMatch(authority -> authority.getAuthority().equals(role));
+    }
+
+    record SessionDetails(String username, boolean student, boolean admin, String csrfHeader, String csrfToken,
+            String timeZone) {
     }
 }

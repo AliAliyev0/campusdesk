@@ -32,7 +32,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * CD-29: the main workflow as a student uses it. The application runs on a real port with PostgreSQL 16,
+ * CD-29: the main workflow as students and the admin (CD-28) use it. The application runs on a real port with PostgreSQL 16,
  * and the tests only use HTTP: they sign in with the login form and call the API with that session.
  * Scenarios and their requirements: docs/requirements/acceptance-tests.md.
  */
@@ -62,7 +62,7 @@ class MainWorkflowAcceptanceTest {
     @Test
     @DisplayName("AT-1 A student finds a free slot and books it (UR-1, UR-2)")
     void studentBooksAFreeSlot() throws Exception {
-        Student aylin = new Student("aylin");
+        User aylin = new User("aylin");
         long room = aylin.roomId("Study Room A");
         assertThat(aylin.isBooked(room, "11:00")).as("free before the booking").isFalse();
 
@@ -78,8 +78,8 @@ class MainWorkflowAcceptanceTest {
     @Test
     @DisplayName("AT-2 A conflicting booking is rejected with the reason, and nothing is stored (UR-3, SR-6, SR-8)")
     void conflictingBookingIsRejectedWithTheReason() throws Exception {
-        Student aylin = new Student("aylin");
-        Student mehmet = new Student("mehmet");
+        User aylin = new User("aylin");
+        User mehmet = new User("mehmet");
         long room = aylin.roomId("Study Room A");
         assertThat(aylin.book(room, "10:00", "11:00").statusCode()).isEqualTo(201);
 
@@ -94,8 +94,8 @@ class MainWorkflowAcceptanceTest {
     @Test
     @DisplayName("AT-3 A cancelled slot can be booked by another student (UR-5, SR-9, SR-12)")
     void cancelledSlotCanBeBookedByAnotherStudent() throws Exception {
-        Student aylin = new Student("aylin");
-        Student mehmet = new Student("mehmet");
+        User aylin = new User("aylin");
+        User mehmet = new User("mehmet");
         long room = aylin.roomId("Study Room A");
         long reservation = json(aylin.book(room, "14:00", "15:00")).get("id").asLong();
         assertThat(mehmet.book(room, "14:00", "15:00").statusCode()).as("taken before the cancellation").isEqualTo(409);
@@ -109,12 +109,41 @@ class MainWorkflowAcceptanceTest {
         assertThat(mehmet.isBooked(room, "14:00")).isTrue();
     }
 
+    @Test
+    @DisplayName("AT-4 The admin cancels a room's bookings, closes it and reopens it (UR-6, UR-7, UR-8)")
+    void adminClosesARoomForMaintenance() throws Exception {
+        User admin = new User("facilities");
+        User aylin = new User("aylin");
+        User mehmet = new User("mehmet");
+        long lab = aylin.roomId("Computer Lab");
+        aylin.book(lab, "10:00", "11:00");
+        mehmet.book(lab, "13:00", "14:00");
+        mehmet.book(aylin.roomId("Study Room A"), "10:00", "11:00");
+        String confirmedInLab = "/api/admin/reservations?roomId=" + lab + "&date=" + TOMORROW + "&status=Confirmed";
+        assertThat(aylin.send(aylin.request(confirmedInLab).GET()).statusCode()).as("student").isEqualTo(403);
+
+        JsonNode bookings = admin.get(confirmedInLab);
+        assertThat(bookings).hasSize(2);
+        for (JsonNode booking : bookings) {
+            assertThat(admin.post("/api/reservations/" + booking.get("id").asLong() + "/cancel", "").statusCode())
+                    .isEqualTo(200);
+        }
+        assertThat(admin.get(confirmedInLab)).isEmpty();
+
+        assertThat(admin.post("/api/admin/rooms/" + lab + "/close", "").statusCode()).isEqualTo(200);
+        assertThat(aylin.book(lab, "15:00", "16:00").statusCode()).as("closed room").isEqualTo(422);
+        assertThat(admin.get(confirmedInLab)).isEmpty();
+
+        assertThat(admin.post("/api/admin/rooms/" + lab + "/reopen", "").statusCode()).isEqualTo(200);
+        assertThat(aylin.book(lab, "15:00", "16:00").statusCode()).as("reopened room").isEqualTo(201);
+    }
+
     private static JsonNode json(HttpResponse<String> response) throws IOException {
         return JSON.readTree(response.body());
     }
 
-    /** A student in their own browser session, signed in through the login form. */
-    private final class Student {
+    /** A user in their own browser session, signed in through the login form. */
+    private final class User {
 
         private static final Pattern CSRF_FIELD = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"");
 
@@ -122,7 +151,7 @@ class MainWorkflowAcceptanceTest {
                 .cookieHandler(new CookieManager()).followRedirects(HttpClient.Redirect.NORMAL).build();
         private final JsonNode session;
 
-        Student(String username) throws Exception {
+        User(String username) throws Exception {
             Matcher csrf = CSRF_FIELD.matcher(send(request("/login").GET()).body());
             assertThat(csrf.find()).as("CSRF field on the login page").isTrue();
             String form = "username=" + username + "&password=campusdesk-demo&_csrf="
