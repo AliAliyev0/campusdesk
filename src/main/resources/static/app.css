@@ -103,6 +103,9 @@ label { display: block; }
 #notifications :is(strong, span) { display: block; }
 #notifications strong { font-weight: 600; }
 #notifications [data-kind="Cancelled"] strong { color: var(--danger); }
+#notifications [data-kind="TimeFree"] strong { color: var(--success); }
+#notifications p { flex: 1; }
+#notifications li { gap: .5rem; }
 #notifications span { color: var(--muted); }
 
 /* Page title with the days of one week */
@@ -229,18 +232,28 @@ button.room-label:hover strong { border-color: var(--edge); }
 .lengths input:hover + span { background: #ffffff14; }
 .lengths :checked + span, .lengths input:checked:hover + span { background: var(--ink); color: var(--on-light); font-weight: 600; }
 .lengths :focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.series { margin-top: 1.25rem; padding: 1.1rem 1.25rem 1.25rem; border-radius: .45rem; background: var(--panel); }
+.series h2:focus { outline: none; }
+.series ul { margin-block: .6rem .5rem; }
+.series li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1.25rem; padding-block: .6rem; border-top: 1px solid var(--line); }
+.series strong { font-weight: 600; }
+.series li span { color: var(--success); }
+.series .bad span { color: var(--danger); }
+.series button { min-height: 3.1rem; margin: .5rem .5rem 0 0; }
 #load-notice { padding-block: 1rem 3rem; }
 #load-notice:empty { display: none; }
 
 /* Lists of reservations */
+.history .title-row { padding-block: 1.5rem 2rem; }
 .panel { flex: 1; padding-block: 2rem 3.5rem; background: var(--panel); }
 .panel-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 2rem; margin-bottom: 1.1rem; }
 .panel .notice { margin-block: .75rem; }
 .booking-row { display: grid; grid-template-columns: 9.5rem 9rem minmax(0, 1fr) auto; align-items: center; gap: .25rem 1.25rem; min-height: 3.75rem; padding-block: .5rem; border-top: 1px solid var(--line); }
 #upcoming { margin-top: 1rem; }
+#waiting { margin-top: 2.25rem; }
+#waiting h3 { margin: 0 0 .75rem; font-size: 1.1rem; font-weight: 600; }
+#past > :first-child { border: 0; }
 .booking-row strong { font-weight: 600; }
-.quiet { color: var(--muted); }
-summary { width: max-content; margin-top: .75rem; padding-block: .4rem; color: var(--muted); cursor: pointer; }
 .row-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
 .row-actions .danger, .row-action .danger { padding-inline: 0; border-color: transparent; }
 .row-actions .danger:hover, .row-action .danger:hover { text-decoration: underline; text-underline-offset: .25em; }
@@ -265,6 +278,19 @@ td small { display: block; max-width: 22rem; }
 .cancellation form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
 .cancellation input { flex: 1; min-width: 14rem; }
 tr[data-status="Cancelled"] td, tr[data-status="Completed"] td { color: var(--muted); }
+
+/* Closed days */
+.closing { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: 1rem; padding: 1rem 1.1rem; border-radius: .45rem; background: var(--panel); }
+.closing p { flex: 1 1 22rem; }
+.closures { margin-bottom: 3rem; }
+.closures .filters { flex-wrap: wrap; align-items: end; margin-top: 1rem; }
+.closures .filters span { display: block; color: var(--muted); font-size: .92rem; }
+.closures label:has([name="reason"]) { flex: 1; min-width: 16rem; }
+.closures :is(select, input) { width: 100%; }
+#closures { margin-top: 1rem; }
+#closures li { display: grid; grid-template-columns: 13rem 11rem minmax(0, 1fr) auto; align-items: center; gap: .25rem 1.25rem; min-height: 3.25rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#closures strong { font-weight: 600; }
+#closures .danger { padding-inline: 0; border-color: transparent; }
 
 /* Usage */
 .usage .title-row { align-items: end; padding-block: 1.5rem 2rem; }
@@ -360,6 +386,7 @@ tr[data-status="Cancelled"] td, tr[data-status="Completed"] td { color: var(--mu
     .controls .notice { flex-basis: 100%; }
     .lengths { flex: 1 1 100%; justify-content: space-between; }
     .controls .primary { flex: 1; }
+    .controls select { flex: 1 1 100%; }
 
     .booking-row { grid-template-columns: minmax(0, 1fr) auto; padding-block: .8rem; }
     .booking-row > :nth-child(2) { grid-row: 2; }
@@ -376,6 +403,11 @@ tr[data-status="Cancelled"] td, tr[data-status="Completed"] td { color: var(--mu
     td:nth-child(5) { grid-row: 3; grid-column: 2; }
     td:nth-child(6) { grid-row: 1 / span 3; grid-column: 3; align-self: center; }
 
+    .closures .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .closures .filters > :nth-child(4), .closures .filters button { grid-column: 1 / -1; min-width: 0; }
+    #closures li { grid-template-columns: minmax(0, 1fr) auto; padding-block: .8rem; }
+    #closures li > :not(button) { grid-column: 1; }
+    #closures button { grid-row: 1 / span 3; grid-column: 2; }
     tr.cancellation { display: block; padding-block: 0 .9rem; border: 0; }
     .cancellation form > :is(select, input) { flex: 1 1 100%; }
     .booking-row > .told { grid-row: 4; grid-column: 1 / -1; align-items: start; text-align: left; }

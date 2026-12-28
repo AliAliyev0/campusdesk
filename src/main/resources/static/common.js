@@ -49,8 +49,12 @@ export async function api(url, options) {
 }
 
 export function post(url, body) {
+    return send('POST', url, body);
+}
+
+export function send(method, url, body) {
     return api(url, {
-        method: 'POST',
+        method,
         headers: { [session.csrfHeader]: session.csrfToken, 'Content-Type': 'application/json' },
         body: body && JSON.stringify(body)
     });
@@ -65,6 +69,7 @@ export async function startSession() {
     $('#sign-out').hidden = !signedIn;
     $('#admin-link').hidden = !session.admin;
     $('#usage-link').hidden = !session.admin;
+    $('#history-link').hidden = !session.student;
     $('#sign-out').addEventListener('click', async () => {
         await fetch('/logout', { method: 'POST', headers: { [session.csrfHeader]: session.csrfToken } });
         location.assign('/');
@@ -99,6 +104,20 @@ export const CANCELLATION_REASONS = {
     RuleViolation: 'Reservation breaks the rules',
     Other: 'Other'
 };
+
+/** What became of a booking that was cancelled or is over: a short text and, where there is one, the reason. */
+export function outcome(booking) {
+    if (booking.missed) {
+        return ['Cancelled', 'No check-in until ' + booking.checkInUntil];
+    }
+    if (cancellationReason(booking)) {
+        return ['Cancelled by the admin', cancellationReason(booking)];
+    }
+    if (booking.status === 'Confirmed') {
+        return ['Over', booking.checkedInAt ? 'Checked in at ' + booking.checkedInAt : ''];
+    }
+    return [booking.status, ''];
+}
 
 /** Why an admin cancelled the reservation, or an empty text when no admin did. */
 export function cancellationReason({ cancellationReason: reason, cancellationNote: note }) {
