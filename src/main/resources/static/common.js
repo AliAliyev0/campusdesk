@@ -64,10 +64,25 @@ export async function startSession() {
     $('#sign-in').hidden = signedIn;
     $('#sign-out').hidden = !signedIn;
     $('#admin-link').hidden = !session.admin;
+    $('#usage-link').hidden = !session.admin;
     $('#sign-out').addEventListener('click', async () => {
         await fetch('/logout', { method: 'POST', headers: { [session.csrfHeader]: session.csrfToken } });
         location.assign('/');
     });
+}
+
+/** Today on campus and the minute of the day, which can differ from the visitor's own time zone. */
+export function campusNow() {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+        timeZone: session?.timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date()).map(part => [part.type, part.value]));
+    return { date: [parts.year, parts.month, parts.day].join('-'), minute: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+
+export function shiftDate(from, offset) {
+    const [year, month, day] = from.split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10);
 }
 
 /** "Tue 29 Dec" or, with long, "Tuesday 29 December". */

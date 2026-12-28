@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Room usage – CampusDesk</title>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/usage.js" type="module"></script>
+</head>
+<body class="usage">
+    <header class="site-header shell">
+        <a class="brand" href="/">CampusDesk</a>
+        <nav class="site-nav" aria-label="Pages">
+            <a href="/">Rooms</a>
+            <a id="admin-link" href="/admin.html">Admin</a>
+            <a id="usage-link" href="/usage.html" aria-current="page">Usage</a>
+        </nav>
+        <div class="account">
+            <span id="account-name" class="muted"></span>
+            <a id="sign-in" class="button" href="/login" hidden>Sign in</a>
+            <button id="sign-out" class="plain" type="button" hidden>Sign out</button>
+        </div>
+    </header>
+    <main>
+        <div class="title-row shell">
+            <div>
+                <h1>Room usage</h1>
+                <p id="period" class="muted"></p>
+            </div>
+            <form id="filters" class="filters" aria-label="Period">
+                <button type="button" data-period="week">This week</button>
+                <button type="button" data-period="month">This month</button>
+                <label><span>From</span><input id="from" name="from" type="date" required></label>
+                <label><span>To</span><input id="to" name="to" type="date" required></label>
+            </form>
+        </div>
+        <section class="panel" aria-label="Usage per room">
+            <div class="shell">
+                <p id="usage-notice" class="notice" role="status">Loading the figures…</p>
+                <dl id="summary" class="summary" hidden></dl>
+                <table id="usage" hidden>
+                    <thead>
+                        <tr><th>Room</th><th>Share of the opening hours</th><th>Booked</th><th>Confirmed</th><th>Completed</th><th>Cancelled</th><th>Checked in</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <section id="busiest" aria-labelledby="busiest-title" hidden>
+                    <h2 id="busiest-title">Busiest hours</h2>
+                    <p class="muted">Booked share of all rooms in each hour, in percent.</p>
+                    <table id="hours" role="table" aria-labelledby="busiest-title">
+                        <thead role="rowgroup"></thead>
+                        <tbody role="rowgroup"></tbody>
+                    </table>
+                    <ul class="scale" aria-label="Colours">
+                        <li><i data-level="0"></i>Free</li>
+                        <li><i data-level="1"></i>Up to 25</li>
+                        <li><i data-level="2"></i>Up to 50</li>
+                        <li><i data-level="3"></i>Up to 75</li>
+                        <li><i data-level="4"></i>Up to 100</li>
+                    </ul>
+                </section>
+                <div class="explanation muted">
+                    <p><strong>Booked</strong> is the time of confirmed and completed reservations in this period. Cancelled reservations do not count.</p>
+                    <p><strong>Share</strong> is the booked time divided by the opening hours, 08:00 to 22:00 on every day of the period. Days on which a room was closed are not deducted.</p>
+                    <p><strong>Cancelled</strong> includes reservations without a check-in. <strong>Checked in</strong> counts the reservations whose student confirmed the arrival.</p>
+                    <p><strong>Busiest hours</strong> adds up the same weekday of all weeks in the period. A reservation from 10:30 to 12:00 fills half of the first hour and all of the second.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
