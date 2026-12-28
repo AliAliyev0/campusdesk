@@ -1,6 +1,7 @@
 package com.campusdesk.admin;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -62,14 +63,15 @@ public class AdminService {
 
     public record AdminReservation(Long id, Long roomId, String roomName, String student, LocalDate date,
             @JsonFormat(pattern = "HH:mm") LocalTime start, @JsonFormat(pattern = "HH:mm") LocalTime end,
-            ReservationStatus status, CancellationReason cancellationReason, String cancellationNote) {
+            ReservationStatus status, CancellationReason cancellationReason, String cancellationNote,
+            @JsonFormat(pattern = "HH:mm") LocalDateTime checkedInAt, boolean missed) {
 
         private static AdminReservation from(Reservation reservation) {
             Room room = reservation.getRoom();
             return new AdminReservation(reservation.getId(), room.getId(), room.getName(),
                     reservation.getStudentUsername(), reservation.getDate(), reservation.getStartTime(),
                     reservation.getEndTime(), reservation.getStatus(), reservation.getCancellationReason(),
-                    reservation.getCancellationNote());
+                    reservation.getCancellationNote(), reservation.getCheckedInAt(), reservation.isMissed());
         }
     }
 

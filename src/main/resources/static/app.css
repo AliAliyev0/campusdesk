@@ -237,8 +237,10 @@ summary { width: max-content; margin-top: .75rem; padding-block: .4rem; color: v
 .row-actions .danger, .row-action .danger { padding-inline: 0; border-color: transparent; }
 .row-actions .danger:hover, .row-action .danger:hover { text-decoration: underline; text-underline-offset: .25em; }
 
-.row-actions.cancelled { flex-direction: column; align-items: end; gap: 0; max-width: 22rem; color: var(--danger); text-align: right; }
-.row-actions.cancelled small, td small { color: var(--muted); font-size: .92rem; }
+.row-actions.told { flex-direction: column; align-items: end; gap: 0; max-width: 22rem; text-align: right; }
+.row-actions.bad { color: var(--danger); }
+.booking-row strong small { display: block; font-weight: 400; }
+.booking-row small, td small { color: var(--muted); font-size: .92rem; }
 
 /* Admin */
 .admin .stage { --width: min(100vw, 74rem, max(46rem, (100vh - 21rem) * 2.045)); margin-bottom: 0; }
@@ -324,7 +326,7 @@ tr[data-status="Cancelled"] td, tr[data-status="Completed"] td { color: var(--mu
 
     tr.cancellation { display: block; padding-block: 0 .9rem; border: 0; }
     .cancellation form > :is(select, input) { flex: 1 1 100%; }
-    .booking-row > .cancelled { grid-row: 4; grid-column: 1 / -1; align-items: start; text-align: left; }
+    .booking-row > .told { grid-row: 4; grid-column: 1 / -1; align-items: start; text-align: left; }
 
     .sign-in { flex-direction: column-reverse; justify-content: flex-end; }
     .sign-in main { flex: none; width: calc(100% - 2.5rem); margin: 0; padding-top: 0; }

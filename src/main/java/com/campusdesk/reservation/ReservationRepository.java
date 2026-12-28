@@ -27,7 +27,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
     List<Reservation> findByStudentUsernameOrderByDateAscStartTimeAscIdAsc(String studentUsername);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<Reservation> findForCancellationById(Long id);
+    Optional<Reservation> findForChangeById(Long id);
 
     List<Reservation> findByRoomIdAndDateAndStatusOrderByStartTimeAsc(
             Long roomId, LocalDate date, ReservationStatus status);
@@ -47,6 +47,21 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
             @Param("start") LocalTime start,
             @Param("end") LocalTime end,
             Limit limit);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select booking from Reservation booking
+            where booking.status = com.campusdesk.reservation.ReservationStatus.Confirmed
+                and booking.checkedInAt is null
+                and booking.date = :date
+                and booking.startTime < :startedBefore
+                and booking.endTime > :now
+            order by booking.id
+            """)
+    List<Reservation> findRunningWithoutCheckIn(
+            @Param("date") LocalDate date,
+            @Param("startedBefore") LocalTime startedBefore,
+            @Param("now") LocalTime now);
 
     @Query(value = "select id from reservation_quota_locks where id = :id for update", nativeQuery = true)
     int lockQuotaBucket(@Param("id") int id);

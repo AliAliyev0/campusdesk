@@ -49,8 +49,8 @@ There is no external client. The team acts as the client; client decisions are m
 | Closed room | Accepts no new reservations; existing reservations are kept |
 | Reservations in the past | Not allowed |
 | Booking quota (CR-1, v1.1) | At most 2 Confirmed reservations per student per day |
-| Check-in period (CR-2, *proposed*) | From 15 minutes before until 15 minutes after the start |
-| No check-in (CR-2, *proposed*) | The reservation is cancelled with the reason "No check-in" and the room becomes free |
+| Check-in period (CR-2, confirmed 2026-12-28) | From 15 minutes before until 15 minutes after the start, both included |
+| No check-in (CR-2, confirmed 2026-12-28) | The reservation is cancelled with the reason "No check-in" and the room becomes free |
 | Reminder (CR-2, *proposed*) | 2 hours before the start, while the student can still cancel |
 | Weekly reservations (CR-2, *proposed*) | At most 4 weeks |
 | Waiting list (CR-2, *proposed*) | All waiting students are notified; the first to book gets the time |
@@ -61,7 +61,7 @@ There is no external client. The team acts as the client; client decisions are m
 |---|---|---|
 | Requested | Created, being validated | Confirmed (all rules pass) or rejected (not stored) |
 | Confirmed | Valid, holds the slot | Cancelled, Completed |
-| Cancelled | Cancelled by the student or an admin; frees the slot | — (final) |
+| Cancelled | Cancelled by the student, by an admin, or because nobody checked in (SR-21); frees the slot | — (final) |
 | Completed | End time has passed | — (final) |
 
 ## 2. User requirements
@@ -112,7 +112,7 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 | SR-18 | The system shall reject a request whose start time is in the past. | F | PO-2026-12-13 | Past slots cannot be used. | S | SR-2 | Approved | 1.0 | Unit test |
 | SR-19 | The system shall reject a request when the student already holds 2 Confirmed reservations on the same date (any room). Cancelled and Completed reservations do not count. | F | CR-1 | A few students booked most popular slots; the quota keeps rooms available to more students. | M | SR-2, SR-12 | Approved | 1.1 | Unit test (TDD, CD-23) + regression suite |
 | SR-20 | The system shall require a reason when an admin cancels a reservation: maintenance or defect, exam or event, rule violation, or other with a note. It shall show the owner that the admin cancelled the reservation, and the reason. | F | UR-9 | The reason must be recorded when it is known. | M | SR-11, SR-12 | Approved | 1.2 | Automated tests (CD-44) |
-| SR-21 | The system shall accept a check-in from the owner within the check-in period (§1.5) and show its time to the admin. A reservation without check-in shall be handled as stated in §1.5. | F | UR-10, §1.5 | Frees rooms that nobody uses. | S | SR-2, SR-17 | Proposed | 1.2 | Automated tests (CD-45) |
+| SR-21 | The system shall accept a check-in from the owner within the check-in period (§1.5) and show its time to the admin. A reservation without check-in shall be handled as stated in §1.5. | F | UR-10, §1.5 | Frees rooms that nobody uses. | S | SR-2, SR-17 | Approved | 1.2 | Automated tests (CD-45) |
 | SR-22 | The system shall show an admin, per room and period, the booked hours, their share of the opening hours, and the number of Confirmed, Completed and Cancelled reservations. All figures shall be calculated from stored reservations. | F | UR-11 | Estimated figures would mislead planning. | S | SR-13, SR-15 | Approved | 1.2 | Automated tests (CD-46) |
 | SR-23 | The system shall create a notification for the owner when an admin cancels a reservation and at the reminder time (§1.5). It shall show unread notifications after sign-in, only to their owner. | F | UR-12, §1.5 | Works without e-mail. | S | SR-20 | Proposed | 1.2 | Automated tests (CD-47) |
 | SR-24 | Before a room is closed the system shall show the admin the number of upcoming reservations in it. After closing it shall notify their owners. | F | UR-13 | The admin sees the effect before deciding. | S | SR-14, SR-23 | Approved | 1.2 | Automated tests (CD-48) |

@@ -10,6 +10,7 @@ const reservationsNotice = $('#reservations-notice');
 const scene = createScene($('#stage'));
 
 let listRequest;
+let shown = '';
 
 function renderRoom(room) {
     const item = element('li');
@@ -118,9 +119,10 @@ function renderReservation(reservation) {
     const row = element('tr');
     row.dataset.status = reservation.status;
     const status = element('td', '', reservation.status);
-    const reason = cancellationReason(reservation);
-    if (reason) {
-        status.append(element('small', '', reason));
+    const detail = cancellationReason(reservation) || (reservation.missed && 'No check-in')
+        || (reservation.checkedInAt && 'Checked in at ' + reservation.checkedInAt);
+    if (detail) {
+        status.append(element('small', '', detail));
     }
     const actions = element('td', 'row-action');
     if (reservation.status === 'Confirmed') {
@@ -130,6 +132,27 @@ function renderReservation(reservation) {
         element('td', '', reservation.start + ' – ' + reservation.end), element('td', '', reservation.roomName),
         element('td', '', reservation.student), status, actions);
     return row;
+}
+
+function showReservations(reservations) {
+    shown = JSON.stringify(reservations);
+    table.tBodies[0].replaceChildren(...reservations.map(renderReservation));
+    table.hidden = !reservations.length;
+}
+
+/** Shows new bookings and check-ins without a reload, but never replaces a list the admin is working in. */
+async function updateReservations() {
+    const working = () => document.hidden || $('.cancellation') || table.contains(document.activeElement);
+    const request = listRequest;
+    if (working()) {
+        return;
+    }
+    const query = new URLSearchParams(new FormData(filters));
+    const reservations = await api('/api/admin/reservations?' + query).catch(() => null);
+    if (reservations && request === listRequest && !working() && JSON.stringify(reservations) !== shown) {
+        showReservations(reservations);
+        notify(reservationsNotice, reservations.length ? '' : 'No reservations match these filters.');
+    }
 }
 
 async function loadReservations() {
@@ -142,8 +165,7 @@ async function loadReservations() {
         if (signal.aborted) {
             return;
         }
-        table.tBodies[0].replaceChildren(...reservations.map(renderReservation));
-        table.hidden = !reservations.length;
+        showReservations(reservations);
         notify(reservationsNotice, reservations.length ? '' : 'No reservations match these filters.');
     } catch (error) {
         if (!signal.aborted) {
@@ -171,6 +193,7 @@ filters.addEventListener('change', loadReservations);
 try {
     await startSession();
     await Promise.all([loadRooms(), loadReservations()]);
+    setInterval(updateReservations, 15000);
 } catch (error) {
     notify(roomsNotice, error.message, 'error');
 }

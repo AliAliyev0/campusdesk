@@ -9,7 +9,7 @@ stateDiagram-v2
     Requested --> Confirmed : all rules pass
     Requested --> [*] : rule violated, rejected (SR-8)
 
-    Confirmed --> Cancelled : owner (≥ 1 h before start) or admin cancels
+    Confirmed --> Cancelled : owner (≥ 1 h before start) or admin cancels, or no check-in
     Confirmed --> Completed : end time passed
 
     Cancelled --> [*]
@@ -34,6 +34,7 @@ stateDiagram-v2
 | Requested | Validation | A rule fails | (rejected, not stored) | SR-8 |
 | Confirmed | Owner cancels | Now ≤ start − 1 h | Cancelled | SR-9 |
 | Confirmed | Admin cancels | A reason is given | Cancelled | SR-11, SR-20 |
+| Confirmed | No check-in | Now > start + 15 min, not ended | Cancelled | SR-21 |
 | Confirmed | End time passes | — | Completed | A-5 |
 | Cancelled | any | — | (no transition, final) | SR-17 |
 | Completed | any | — | (no transition, final) | SR-17 |
