@@ -25,6 +25,7 @@ let start = null;
 let length = 60;
 let dayRequest;
 let busy = false;
+let series = [];
 
 const scene = createScene(stage, place => {
     const day = days.find(({ room }) => placeOf(room) === place);
@@ -220,7 +221,7 @@ function render() {
     const next = state === 'lit' ? null : nextFreeTime();
     $('#next-free').hidden = next === null;
     $('#next-free').textContent = next === null ? '' : 'Next free: ' + clock(next);
-    $('#book').textContent = 'Book ' + span(start, start + length);
+    $('#book').textContent = (Number($('#weeks').value) > 1 ? 'Check the weeks, ' : 'Book ') + span(start, start + length);
     $('#book').disabled = busy || state !== 'lit';
 }
 
@@ -260,7 +261,9 @@ function renderLabels() {
     $('#more-rooms').replaceChildren(...items(false));
 }
 
+/** Every change of the choice ends here: a list of weeks that was checked before no longer fits. */
 function showHint() {
+    $('#series').hidden = true;
     notify(notice, 'Drag the time. The lights show which rooms are free.');
 }
 
@@ -312,7 +315,7 @@ function showDay(value, keepFocus = false) {
 
 function setBusy(value) {
     busy = value;
-    form.querySelectorAll('button, input').forEach(control => { control.disabled = value; });
+    form.querySelectorAll('button, input, select').forEach(control => { control.disabled = value; });
     if (!value && selected) {
         render();
     }
@@ -343,6 +346,60 @@ async function book() {
     if (result[1] === 'success') {
         $('#schedule').querySelector('[data-start="' + clock(start) + '"]')?.classList.add('settle');
     }
+    notify(notice, ...result);
+    notice.focus({ preventScroll: true });
+}
+
+/** Shows which weeks can be booked. Nothing is booked before the student confirms. */
+async function checkSeries() {
+    if (busy || !session?.student || describe(selected).state !== 'lit') {
+        return;
+    }
+    const { room } = selected;
+    setBusy(true);
+    try {
+        const weeks = await post('/api/reservations/weekly/check', { roomId: room.id, date,
+            start: clock(start), end: clock(start + length), weeks: Number($('#weeks').value) });
+        series = weeks.filter(week => !week.problem).map(week => week.date);
+        $('#series-heading').textContent = room.name + ', ' + span(start, start + length);
+        $('#series ul').replaceChildren(...weeks.map(week => {
+            const item = element('li', week.problem ? 'bad' : '');
+            item.append(element('strong', '', dayName(week.date)), element('span', '', week.problem ?? 'Free'));
+            return item;
+        }));
+        $('#book-series').hidden = !series.length;
+        $('#book-series').textContent = series.length === weeks.length ? 'Book all ' + weeks.length + ' weeks'
+            : 'Book the ' + series.length + ' free ' + (series.length === 1 ? 'week' : 'weeks');
+        $('#series').hidden = false;
+        notify(notice, '');
+    } catch (error) {
+        notify(notice, error.message, 'error');
+    }
+    setBusy(false);
+    if (!$('#series').hidden) {
+        $('#series-heading').focus({ preventScroll: true });
+        $('#series').scrollIntoView({ block: 'nearest' });
+    }
+}
+
+async function bookSeries() {
+    if (busy) {
+        return;
+    }
+    const { room } = selected;
+    setBusy(true);
+    let result = [room.name + ' is booked for you, ' + span(start, start + length) + ', on '
+        + series.map(day => dayName(day)).join(', ') + '. You can cancel each day on its own.', 'success'];
+    try {
+        await post('/api/reservations/weekly',
+            { roomId: room.id, dates: series, start: clock(start), end: clock(start + length) });
+        $('#weeks').value = 1;
+    } catch (error) {
+        result = [error.message.replace(/\.$/, '') + '. Nothing was booked. Check the weeks again.', 'error'];
+    }
+    $('#series').hidden = true;
+    await refresh();
+    setBusy(false);
     notify(notice, ...result);
     notice.focus({ preventScroll: true });
 }
@@ -556,7 +613,11 @@ async function cancelBooking(booking) {
 
 form.addEventListener('submit', event => {
     event.preventDefault();
-    book();
+    if (Number($('#weeks').value) > 1) {
+        checkSeries();
+    } else {
+        book();
+    }
 });
 range.addEventListener('input', () => {
     start = Number(range.value);
@@ -568,6 +629,15 @@ form.querySelectorAll('[name="length"]').forEach(input => input.addEventListener
     showHint();
     render();
 }));
+$('#weeks').addEventListener('change', () => {
+    showHint();
+    render();
+});
+$('#book-series').addEventListener('click', bookSeries);
+$('#close-series').addEventListener('click', () => {
+    showHint();
+    $('#book').focus({ preventScroll: true });
+});
 $('#next-free').addEventListener('click', () => {
     const marker = $('#pick');
     marker.classList.add('gliding');
@@ -585,8 +655,10 @@ drawTicks();
 stage.classList.add('opening');
 setTimeout(() => stage.classList.remove('opening'), 1500);
 form.elements.namedItem('length').value = length;
+$('#weeks').value = 1;
 await startSession().catch(() => {});
 $('#book').hidden = !session?.student;
+$('#weeks').hidden = !session?.student;
 $('#sign-in-to-book').hidden = Boolean(session?.username);
 await Promise.all([loadBookings(), loadNotifications()]);
 showDay(campusNow().date);

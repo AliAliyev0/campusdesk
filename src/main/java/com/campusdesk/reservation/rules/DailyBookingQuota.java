@@ -1,6 +1,7 @@
 package com.campusdesk.reservation.rules;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Objects;
 
 import com.campusdesk.reservation.ReservationRepository;
@@ -23,10 +24,11 @@ public class DailyBookingQuota {
     /**
      * Take a transaction-scoped row lock before taking the room lock. Requests for
      * the same student and date always share a bucket, including across rooms.
+     * Several dates are locked in the order of their buckets, so that two requests never wait for each other.
      */
-    public void lock(String studentUsername, LocalDate date) {
-        int bucket = Math.floorMod(Objects.hash(studentUsername, date), LOCK_BUCKETS);
-        reservations.lockQuotaBucket(bucket);
+    public void lock(String studentUsername, Collection<LocalDate> dates) {
+        dates.stream().mapToInt(date -> Math.floorMod(Objects.hash(studentUsername, date), LOCK_BUCKETS))
+                .distinct().sorted().forEach(reservations::lockQuotaBucket);
     }
 
     public void check(String studentUsername, LocalDate date) {

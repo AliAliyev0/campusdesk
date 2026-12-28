@@ -3,8 +3,12 @@ package com.campusdesk.reservation;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
+import com.campusdesk.reservation.ReservationBookingService.Week;
 import com.campusdesk.reservation.ReservationCancellationService.ReservationDetails;
 import com.campusdesk.reservation.rules.Actor;
 import com.campusdesk.reservation.rules.NotOwnerException;
@@ -42,20 +46,47 @@ public class ReservationController {
 
     @PostMapping("/api/reservations")
     ResponseEntity<BookingResult> reserve(@RequestBody BookingRequest request, Principal student) {
-        if (request.roomId() == null || request.date() == null || request.start() == null || request.end() == null) {
+        requireValues(request.roomId(), request.date(), request.start(), request.end());
+        requireWholeMinutes(request.start(), request.end());
+        Room room = findRoom(request.roomId());
+        Reservation saved = booking.reserve(room, student.getName(), request.date(), request.start(), request.end());
+        return ResponseEntity.status(HttpStatus.CREATED).body(BookingResult.from(saved));
+    }
+
+    /** Shows which weeks of a series can be booked, before the student confirms it (SR-26). */
+    @PostMapping("/api/reservations/weekly/check")
+    List<Week> checkWeekly(@RequestBody WeeklyCheck request, Principal student) {
+        requireValues(request.roomId(), request.date(), request.start(), request.end(), request.weeks());
+        requireWholeMinutes(request.start(), request.end());
+        return booking.checkWeekly(findRoom(request.roomId()), student.getName(), request.date(), request.start(),
+                request.end(), request.weeks());
+    }
+
+    @PostMapping("/api/reservations/weekly")
+    ResponseEntity<List<BookingResult>> reserveWeekly(@RequestBody WeeklyRequest request, Principal student) {
+        requireValues(request.roomId(), request.dates(), request.start(), request.end());
+        requireValues(request.dates().toArray());
+        requireWholeMinutes(request.start(), request.end());
+        List<Reservation> saved = booking.reserveWeekly(findRoom(request.roomId()), student.getName(),
+                request.dates(), request.start(), request.end());
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved.stream().map(BookingResult::from).toList());
+    }
+
+    private static void requireValues(Object... values) {
+        if (Stream.of(values).anyMatch(Objects::isNull)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Room, date, start and end are required.");
         }
-        if (request.start().getSecond() != 0 || request.start().getNano() != 0
-                || request.end().getSecond() != 0 || request.end().getNano() != 0) {
+    }
+
+    private static void requireWholeMinutes(LocalTime... times) {
+        if (Stream.of(times).anyMatch(time -> !time.equals(time.truncatedTo(ChronoUnit.MINUTES)))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Start and end must use whole minutes.");
         }
+    }
 
-        Room room = rooms.findById(request.roomId())
+    private Room findRoom(Long id) {
+        return rooms.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found."));
-        Reservation saved = booking.reserve(room, student.getName(), request.date(), request.start(), request.end());
-        BookingResult result = new BookingResult(saved.getId(), room.getId(), saved.getDate(),
-                saved.getStartTime(), saved.getEndTime(), saved.getStatus());
-        return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
     @GetMapping("/api/reservations/mine")
@@ -114,10 +145,21 @@ public class ReservationController {
     record BookingRequest(Long roomId, LocalDate date, LocalTime start, LocalTime end) {
     }
 
+    record WeeklyCheck(Long roomId, LocalDate date, LocalTime start, LocalTime end, Integer weeks) {
+    }
+
+    record WeeklyRequest(Long roomId, List<LocalDate> dates, LocalTime start, LocalTime end) {
+    }
+
     record CancellationRequest(CancellationReason reason, String note) {
     }
 
     record BookingResult(Long id, Long roomId, LocalDate date, LocalTime start, LocalTime end,
             ReservationStatus status) {
+
+        private static BookingResult from(Reservation saved) {
+            return new BookingResult(saved.getId(), saved.getRoom().getId(), saved.getDate(), saved.getStartTime(),
+                    saved.getEndTime(), saved.getStatus());
+        }
     }
 }
