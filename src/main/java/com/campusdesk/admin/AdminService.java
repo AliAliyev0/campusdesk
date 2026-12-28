@@ -26,10 +26,12 @@ public class AdminService {
 
     private final ReservationRepository reservations;
     private final RoomRepository rooms;
+    private final ClosingEffectService effect;
 
-    public AdminService(ReservationRepository reservations, RoomRepository rooms) {
+    public AdminService(ReservationRepository reservations, RoomRepository rooms, ClosingEffectService effect) {
         this.reservations = reservations;
         this.rooms = rooms;
+        this.effect = effect;
     }
 
     /** All reservations that match the given filters; a filter that is null is not applied (SR-13). */
@@ -50,12 +52,15 @@ public class AdminService {
     }
 
     /**
-     * Opens or closes a room for new reservations; existing ones are kept (SR-14). It takes the same room lock as a
+     * Opens or closes a room for new reservations; existing ones are kept (SR-14) and their owners told. It takes the same room lock as a
      * booking, so a booking that is being saved finishes first and every later one sees the new state.
      */
     @Transactional
     public Optional<RoomState> setRoomOpen(Long roomId, boolean open) {
         return rooms.findForBookingById(roomId).map(room -> {
+            if (room.isOpen() && !open) {
+                effect.inform(roomId, null, null);
+            }
             room.setOpen(open);
             return new RoomState(room.getId(), room.getName(), room.isOpen());
         });

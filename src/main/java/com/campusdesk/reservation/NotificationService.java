@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Objects;
 
 import com.campusdesk.reservation.rules.CancellationReason;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -23,11 +24,14 @@ public class NotificationService {
 
     private final NotificationRepository notifications;
     private final ReservationRepository reservations;
+    private final RoomClosureRepository closures;
     private final Clock clock;
 
-    public NotificationService(NotificationRepository notifications, ReservationRepository reservations, Clock clock) {
+    public NotificationService(NotificationRepository notifications, ReservationRepository reservations,
+            RoomClosureRepository closures, Clock clock) {
         this.notifications = notifications;
         this.reservations = reservations;
+        this.closures = closures;
         this.clock = clock;
     }
 
@@ -35,6 +39,12 @@ public class NotificationService {
     @Transactional
     public void cancelledByAdmin(Reservation reservation) {
         notifications.save(new Notification(reservation, Notification.Kind.Cancelled, LocalDateTime.now(clock)));
+    }
+
+    /** Tells the owner that the room was closed. It is saved together with the closure. */
+    @Transactional
+    public void roomClosed(Reservation reservation) {
+        notifications.save(new Notification(reservation, Notification.Kind.RoomClosed, LocalDateTime.now(clock)));
     }
 
     /**
@@ -58,7 +68,20 @@ public class NotificationService {
     public List<UnreadNotification> listUnread(String username) {
         LocalDateTime now = LocalDateTime.now(clock);
         return notifications.findByReservationStudentUsernameAndReadAtIsNullOrderByIdDesc(username).stream()
-                .filter(notification -> notification.isRelevant(now)).map(UnreadNotification::from).toList();
+                .filter(notification -> notification.isRelevant(now)).map(this::describe)
+                .filter(Objects::nonNull).toList();
+    }
+
+    /** Returns null for the news of a closed room that takes reservations again. */
+    private UnreadNotification describe(Notification notification) {
+        if (notification.getKind() != Notification.Kind.RoomClosed) {
+            return UnreadNotification.of(notification, null);
+        }
+        Reservation reservation = notification.getReservation();
+        Room room = reservation.getRoom();
+        String reason = closures.findApplying(room.getId(), reservation.getDate()).stream()
+                .findFirst().map(RoomClosure::getReason).orElse(null);
+        return room.isOpen() && reason == null ? null : UnreadNotification.of(notification, reason);
     }
 
     /** Marks a notification as read and returns whether the student has such a notification. */
@@ -72,13 +95,14 @@ public class NotificationService {
 
     public record UnreadNotification(Long id, Notification.Kind kind, String roomName, LocalDate date,
             @JsonFormat(pattern = "HH:mm") LocalTime start, @JsonFormat(pattern = "HH:mm") LocalTime end,
-            CancellationReason cancellationReason, String cancellationNote) {
+            CancellationReason cancellationReason, String cancellationNote, String closedReason) {
 
-        private static UnreadNotification from(Notification notification) {
+        private static UnreadNotification of(Notification notification, String closedReason) {
             Reservation reservation = notification.getReservation();
             return new UnreadNotification(notification.getId(), notification.getKind(),
                     reservation.getRoom().getName(), reservation.getDate(), reservation.getStartTime(),
-                    reservation.getEndTime(), reservation.getCancellationReason(), reservation.getCancellationNote());
+                    reservation.getEndTime(), reservation.getCancellationReason(), reservation.getCancellationNote(),
+                    closedReason);
         }
     }
 }

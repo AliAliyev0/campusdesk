@@ -460,7 +460,7 @@ async function updateBookings() {
 }
 
 /** What a notification says: a short headline and the details. */
-function notificationText({ kind, roomName, date: day, start: from, end, ...reason }) {
+function notificationText({ kind, roomName, date: day, start: from, end, closedReason, ...reason }) {
     const time = from + ' – ' + end;
     if (kind === 'Reminder') {
         const lastCancellation = minutes(from) - CANCEL_BEFORE;
@@ -468,6 +468,10 @@ function notificationText({ kind, roomName, date: day, start: from, end, ...reas
             + clock(minutes(from) - CHECK_IN) + ' and ' + clock(minutes(from) + CHECK_IN) + '.'
             + (campusNow().minute < lastCancellation
                 ? ' If you cannot come, cancel it before ' + clock(lastCancellation) + '.' : '')];
+    }
+    if (kind === 'RoomClosed') {
+        return [roomName + ' is closed for new bookings', (closedReason ? 'Reason: ' + closedReason + '. ' : '')
+            + 'Your booking is still valid: ' + dayName(day, true) + ', ' + time + '.'];
     }
     return ['The admin cancelled your booking', roomName + ', ' + dayName(day, true) + ', ' + time + '. Reason: '
         + cancellationReason(reason)];

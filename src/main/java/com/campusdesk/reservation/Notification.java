@@ -27,7 +27,9 @@ public class Notification {
         /** An admin cancelled the reservation. */
         Cancelled,
         /** The reservation starts soon. */
-        Reminder
+        Reminder,
+        /** The room of the reservation was closed; the reservation is kept. */
+        RoomClosed
     }
 
     @Id
@@ -65,9 +67,9 @@ public class Notification {
         }
     }
 
-    /** A reminder is useless once the reservation is cancelled or over. */
+    /** Except for a cancellation, a notification is useless once the reservation is cancelled or over. */
     public boolean isRelevant(LocalDateTime now) {
-        return kind != Kind.Reminder || reservation.isUpcoming(now);
+        return kind == Kind.Cancelled || reservation.isUpcoming(now);
     }
 
     public Long getId() {

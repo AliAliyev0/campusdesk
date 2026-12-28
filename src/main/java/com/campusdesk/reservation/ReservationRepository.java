@@ -27,6 +27,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
 
     List<Reservation> findByDateBetween(LocalDate first, LocalDate last);
 
+    List<Reservation> findByStatusAndDateBetweenOrderById(ReservationStatus status, LocalDate first, LocalDate last);
+
     List<Reservation> findByStudentUsernameOrderByDateAscStartTimeAscIdAsc(String studentUsername);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

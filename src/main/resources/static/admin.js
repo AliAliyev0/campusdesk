@@ -5,6 +5,7 @@ const filters = $('#filters');
 const roomFilter = $('#room');
 const roomsNotice = $('#rooms-notice');
 const closureForm = $('#closure');
+const closing = $('#closing');
 const closuresNotice = $('#closures-notice');
 const table = $('#reservations');
 const reservationsNotice = $('#reservations-notice');
@@ -69,9 +70,41 @@ async function loadRooms() {
     $('#closures').replaceChildren(...closures.map(renderClosure));
 }
 
+/** "3 upcoming reservations of 2 students", or an empty text when there are none. */
+async function affected(query) {
+    const { reservations, students } = await api('/api/admin/affected?' + new URLSearchParams(query));
+    return reservations && reservations + ' upcoming reservation' + (reservations === 1 ? '' : 's') + ' of '
+        + students + ' student' + (students === 1 ? '' : 's');
+}
+
+let answer = () => {};
+
+/** Shows which reservations closing affects and asks whether to go on. */
+function confirmClosing(name, days, reservations) {
+    answer(false);
+    closing.querySelector('p').textContent = name + (days ? ', ' + days : '') + ': ' + reservations
+        + '. The reservations are kept, and the students are told that it is closed.';
+    closing.querySelector('[type="submit"]').textContent = 'Close and inform';
+    closing.hidden = false;
+    closing.querySelector('[type="button"]').focus();
+    closing.scrollIntoView({ block: 'nearest' });
+    return new Promise(resolve => {
+        answer = agreed => {
+            closing.hidden = true;
+            resolve(agreed);
+        };
+    });
+}
+
 async function changeRoom(room, control) {
     control.disabled = true;
     try {
+        const reservations = room.open && await affected({ roomId: room.id });
+        if (reservations && !await confirmClosing(room.name, '', reservations)) {
+            control.disabled = false;
+            control.focus({ preventScroll: true });
+            return;
+        }
         const changed = await post('/api/admin/rooms/' + room.id + (room.open ? '/close' : '/reopen'));
         await loadRooms();
         $('#' + control.id)?.focus({ preventScroll: true });
@@ -102,6 +135,13 @@ async function addClosure() {
     const submit = closureForm.querySelector('button');
     submit.disabled = true;
     try {
+        const reservations = days.firstDay <= days.lastDay && await affected({ from: days.firstDay, to: days.lastDay, ...(roomId && { roomId }) });
+        const name = closureForm.elements.roomId.selectedOptions[0].text;
+        if (reservations && !await confirmClosing(name, period(days), reservations)) {
+            submit.disabled = false;
+            submit.focus();
+            return;
+        }
         const closure = await post('/api/admin/closures', { roomId: roomId || null, ...days });
         closureForm.reset();
         await loadRooms();
@@ -251,6 +291,11 @@ async function cancelReservation(reservation, reason, control) {
     notify(reservationsNotice, ...result);
 }
 
+closing.addEventListener('submit', event => {
+    event.preventDefault();
+    answer(true);
+});
+closing.querySelector('[type="button"]').addEventListener('click', () => answer(false));
 closureForm.addEventListener('submit', event => {
     event.preventDefault();
     addClosure();
