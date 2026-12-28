@@ -1,4 +1,4 @@
-import { $, api, button, dayName, element, notify, post, startSession } from '/common.js';
+import { $, api, button, CANCELLATION_REASONS, cancellationReason, dayName, element, notify, post, startSession } from '/common.js';
 import { byPlace, createScene, placeOf } from '/scene.js';
 
 const filters = $('#filters');
@@ -59,35 +59,76 @@ async function changeRoom(room, control) {
     }
 }
 
-function renderActions(reservation) {
-    const actions = element('div', 'row-actions');
-    if (reservation.status !== 'Confirmed') {
-        return actions;
-    }
+/** The form below a reservation in which the admin says why it is cancelled. */
+function renderCancellation(reservation, name, close) {
+    const row = element('tr', 'cancellation');
+    const cell = element('td');
+    cell.colSpan = 6;
+    const form = element('form');
+    const reason = element('select');
+    reason.required = true;
+    reason.setAttribute('aria-label', 'Reason for cancelling the reservation of ' + name);
+    reason.append(new Option('Choose a reason', ''),
+        ...Object.entries(CANCELLATION_REASONS).map(([value, text]) => new Option(text, value)));
+    const note = element('input');
+    note.placeholder = 'What is the reason?';
+    note.maxLength = 200;
+    note.setAttribute('aria-label', 'Note for the student');
+    note.hidden = true;
+    reason.addEventListener('change', () => {
+        note.hidden = reason.value !== 'Other';
+        note.required = !note.hidden;
+        if (!note.hidden) {
+            note.focus();
+        }
+    });
+    const submit = element('button', 'solid-danger', 'Cancel reservation');
+    form.append(reason, note, submit, button('Keep', close, { label: 'Keep reservation of ' + name }));
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        cancelReservation(reservation, { reason: reason.value, note: note.value }, submit);
+    });
+    form.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            close();
+        }
+    });
+    cell.append(form);
+    row.append(cell);
+    return row;
+}
+
+function renderAction(reservation, row) {
     const name = reservation.student + ', ' + reservation.roomName + ', ' + dayName(reservation.date) + ', '
         + reservation.start;
     const ask = button('Cancel', () => {
-        const yes = button('Yes, cancel', () => cancelReservation(reservation, yes),
-            { className: 'solid-danger', label: 'Yes, cancel reservation of ' + name });
-        const keep = button('Keep', () => {
-            actions.replaceChildren(ask);
+        const cancellation = renderCancellation(reservation, name, () => {
+            cancellation.remove();
+            ask.hidden = false;
             ask.focus();
-        }, { label: 'Keep reservation of ' + name });
-        actions.replaceChildren(yes, keep);
-        keep.focus();
+        });
+        ask.hidden = true;
+        row.after(cancellation);
+        cancellation.querySelector('select').focus();
     }, { className: 'danger', label: 'Cancel reservation of ' + name });
-    actions.append(ask);
-    return actions;
+    return ask;
 }
 
 function renderReservation(reservation) {
     const row = element('tr');
     row.dataset.status = reservation.status;
-    const action = element('td');
-    action.append(renderActions(reservation));
+    const status = element('td', '', reservation.status);
+    const reason = cancellationReason(reservation);
+    if (reason) {
+        status.append(element('small', '', reason));
+    }
+    const actions = element('td', 'row-action');
+    if (reservation.status === 'Confirmed') {
+        actions.append(renderAction(reservation, row));
+    }
     row.append(element('td', '', dayName(reservation.date)),
         element('td', '', reservation.start + ' – ' + reservation.end), element('td', '', reservation.roomName),
-        element('td', '', reservation.student), element('td', '', reservation.status), action);
+        element('td', '', reservation.student), status, actions);
     return row;
 }
 
@@ -112,11 +153,11 @@ async function loadReservations() {
     }
 }
 
-async function cancelReservation(reservation, control) {
+async function cancelReservation(reservation, reason, control) {
     control.disabled = true;
     let result = ['The reservation of ' + reservation.student + ' is cancelled.', 'success'];
     try {
-        await post('/api/reservations/' + reservation.id + '/cancel');
+        await post('/api/reservations/' + reservation.id + '/cancel', reason);
     } catch (error) {
         result = [error.message, 'error'];
     }

@@ -111,10 +111,45 @@ class ReservationCancellationControllerTest {
                 .andExpect(jsonPath("$.detail").value("Cancellation is only possible until 1 hour before start"));
         assertThat(reservations.findById(id).orElseThrow().getStatus()).isEqualTo(ReservationStatus.Confirmed);
 
-        cancel(id, "facilities", "ADMIN")
+        cancelAsAdmin(id, "{\"reason\": \"Maintenance\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("Cancelled"));
         assertThat(reservations.findById(id).orElseThrow().getStatus()).isEqualTo(ReservationStatus.Cancelled);
+    }
+
+    @Test
+    void ownerSeesThatTheAdminCancelledAndWhy() throws Exception {
+        Long maintenance = createBooking("aylin");
+        Long other = seed("aylin", tomorrow.plusDays(1));
+
+        cancelAsAdmin(maintenance, "{\"reason\": \"Maintenance\", \"note\": \"not needed\"}").andExpect(status().isOk());
+        cancelAsAdmin(other, "{\"reason\": \"Other\", \"note\": \" Fire drill \"}").andExpect(status().isOk());
+
+        ownReservations()
+                .andExpect(jsonPath("$[0].cancellationReason").value("Maintenance"))
+                .andExpect(jsonPath("$[0].cancellationNote").isEmpty())
+                .andExpect(jsonPath("$[1].cancellationReason").value("Other"))
+                .andExpect(jsonPath("$[1].cancellationNote").value("Fire drill"));
+    }
+
+    @Test
+    void adminCannotCancelWithoutAReason() throws Exception {
+        Long id = createBooking("aylin");
+        for (String body : new String[] {"", "{}", "{\"reason\": \"Other\"}"}) {
+            cancelAsAdmin(id, body).andExpect(status().isUnprocessableEntity());
+        }
+        assertThat(reservations.findById(id).orElseThrow().getStatus()).isEqualTo(ReservationStatus.Confirmed);
+    }
+
+    @Test
+    void aStudentsOwnCancellationIsNotShownAsCancelledByTheAdmin() throws Exception {
+        Long id = createBooking("aylin");
+        mvc.perform(post("/api/reservations/{id}/cancel", id).with(csrf()).with(user("aylin").roles("STUDENT"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\": \"Maintenance\"}"))
+                .andExpect(status().isOk());
+        ownReservations()
+                .andExpect(jsonPath("$[0].status").value("Cancelled"))
+                .andExpect(jsonPath("$[0].cancellationReason").isEmpty());
     }
 
     @Test
@@ -159,6 +194,15 @@ class ReservationCancellationControllerTest {
 
     private ResultActions cancel(Long id, String actor, String role) throws Exception {
         return mvc.perform(post("/api/reservations/{id}/cancel", id).with(csrf()).with(user(actor).roles(role)));
+    }
+
+    private ResultActions cancelAsAdmin(Long id, String body) throws Exception {
+        return mvc.perform(post("/api/reservations/{id}/cancel", id).with(csrf()).with(user("facilities").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private ResultActions ownReservations() throws Exception {
+        return mvc.perform(get("/api/reservations/mine").with(user("aylin").roles("STUDENT")));
     }
 
     private ResultActions availability() throws Exception {

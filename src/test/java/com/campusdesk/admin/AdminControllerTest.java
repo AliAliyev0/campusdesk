@@ -83,6 +83,21 @@ class AdminControllerTest {
     }
 
     @Test
+    void adminSeesTheReasonOfACancellation() throws Exception {
+        Reservation reservation = seed(lab, "aylin", TOMORROW, 10, ReservationStatus.Confirmed);
+        seed(lab, "aylin", TOMORROW, 12, ReservationStatus.Cancelled);
+
+        mvc.perform(post("/api/reservations/{id}/cancel", reservation.getId())
+                .with(csrf()).with(user("facilities").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"reason\": \"Event\"}")).andExpect(status().isOk());
+
+        list("")
+                .andExpect(jsonPath("$[0].cancellationReason").value("Event"))
+                .andExpect(jsonPath("$[1].status").value("Cancelled"))
+                .andExpect(jsonPath("$[1].cancellationReason").isEmpty());
+    }
+
+    @Test
     void adminFiltersByRoomDateAndStatusAloneAndTogether() throws Exception {
         seed(lab, "aylin", TOMORROW, 10, ReservationStatus.Confirmed);
         seed(lab, "aylin", TOMORROW, 12, ReservationStatus.Cancelled);

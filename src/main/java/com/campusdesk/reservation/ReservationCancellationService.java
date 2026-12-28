@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Optional;
 
 import com.campusdesk.reservation.rules.Actor;
+import com.campusdesk.reservation.rules.CancellationReason;
+import com.campusdesk.reservation.rules.CancellationReasonRule;
 import com.campusdesk.reservation.rules.CancellationRule;
 import com.campusdesk.reservation.rules.ReservationRuleViolation;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -19,10 +21,13 @@ public class ReservationCancellationService {
 
     private final ReservationRepository reservations;
     private final CancellationRule rule;
+    private final CancellationReasonRule reasonRule;
 
-    public ReservationCancellationService(ReservationRepository reservations, CancellationRule rule) {
+    public ReservationCancellationService(ReservationRepository reservations, CancellationRule rule,
+            CancellationReasonRule reasonRule) {
         this.reservations = reservations;
         this.rule = rule;
+        this.reasonRule = reasonRule;
     }
 
     @Transactional(readOnly = true)
@@ -31,28 +36,36 @@ public class ReservationCancellationService {
                 .stream().map(ReservationDetails::from).toList();
     }
 
+    /** Cancels a reservation. The reason and note are for an admin; for a student they are ignored. */
     @Transactional
-    public Optional<ReservationDetails> cancel(Long reservationId, Actor actor) {
+    public Optional<ReservationDetails> cancel(Long reservationId, Actor actor, CancellationReason reason,
+            String note) {
         return reservations.findForCancellationById(reservationId).map(reservation -> {
             rule.check(actor, reservation.getStudentUsername(),
                     LocalDateTime.of(reservation.getDate(), reservation.getStartTime()), LocalDateTime.now());
             if (reservation.getStatus() != ReservationStatus.Confirmed) {
                 throw new ReservationRuleViolation("Only confirmed reservations can be cancelled.");
             }
+            reasonRule.check(actor, reason, note);
 
-            reservation.transitionTo(ReservationStatus.Cancelled);
+            if (actor.admin()) {
+                reservation.cancelByAdmin(reason, note);
+            } else {
+                reservation.transitionTo(ReservationStatus.Cancelled);
+            }
             return ReservationDetails.from(reservation);
         });
     }
 
     public record ReservationDetails(Long id, Long roomId, String roomName, LocalDate date,
             @JsonFormat(pattern = "HH:mm") LocalTime start, @JsonFormat(pattern = "HH:mm") LocalTime end,
-            ReservationStatus status) {
+            ReservationStatus status, CancellationReason cancellationReason, String cancellationNote) {
 
         private static ReservationDetails from(Reservation reservation) {
             Room room = reservation.getRoom();
             return new ReservationDetails(reservation.getId(), room.getId(), room.getName(), reservation.getDate(),
-                    reservation.getStartTime(), reservation.getEndTime(), reservation.getStatus());
+                    reservation.getStartTime(), reservation.getEndTime(), reservation.getStatus(),
+                    reservation.getCancellationReason(), reservation.getCancellationNote());
         }
     }
 }

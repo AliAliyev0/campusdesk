@@ -125,9 +125,11 @@ class MainWorkflowAcceptanceTest {
         JsonNode bookings = admin.get(confirmedInLab);
         assertThat(bookings).hasSize(2);
         for (JsonNode booking : bookings) {
-            assertThat(admin.post("/api/reservations/" + booking.get("id").asLong() + "/cancel", "").statusCode())
-                    .isEqualTo(200);
+            assertThat(admin.post("/api/reservations/" + booking.get("id").asLong() + "/cancel",
+                    "{\"reason\": \"Maintenance\"}").statusCode()).isEqualTo(200);
         }
+        assertThat(aylin.reservations().get(0).get("cancellationReason").asText()).as("the student sees the reason")
+                .isEqualTo("Maintenance");
         assertThat(admin.get(confirmedInLab)).isEmpty();
 
         assertThat(admin.post("/api/admin/rooms/" + lab + "/close", "").statusCode()).isEqualTo(200);

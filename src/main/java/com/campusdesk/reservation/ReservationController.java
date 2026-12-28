@@ -8,6 +8,7 @@ import java.util.List;
 import com.campusdesk.reservation.ReservationCancellationService.ReservationDetails;
 import com.campusdesk.reservation.rules.Actor;
 import com.campusdesk.reservation.rules.CancellationForbiddenException;
+import com.campusdesk.reservation.rules.CancellationReason;
 import com.campusdesk.reservation.rules.ReservationRuleViolation;
 
 import org.springframework.http.HttpStatus;
@@ -61,11 +62,14 @@ public class ReservationController {
     }
 
     @PostMapping("/api/reservations/{id}/cancel")
-    ReservationDetails cancel(@PathVariable Long id, Authentication authentication) {
+    ReservationDetails cancel(@PathVariable Long id, @RequestBody(required = false) CancellationRequest request,
+            Authentication authentication) {
         boolean admin = authentication.getAuthorities().stream()
                 .anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN"));
         Actor actor = new Actor(authentication.getName(), admin);
-        return cancellation.cancel(id, actor)
+        CancellationReason reason = request == null ? null : request.reason();
+        String note = request == null ? null : request.note();
+        return cancellation.cancel(id, actor, reason, note)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found."));
     }
 
@@ -86,7 +90,7 @@ public class ReservationController {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ProblemDetail malformedBooking() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Enter a valid room, date and time.");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "The request contains an invalid value.");
     }
 
     @ExceptionHandler(ResponseStatusException.class)
@@ -95,6 +99,9 @@ public class ReservationController {
     }
 
     record BookingRequest(Long roomId, LocalDate date, LocalTime start, LocalTime end) {
+    }
+
+    record CancellationRequest(CancellationReason reason, String note) {
     }
 
     record BookingResult(Long id, Long roomId, LocalDate date, LocalTime start, LocalTime end,
