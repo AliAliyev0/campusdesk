@@ -76,6 +76,17 @@ the interval. The cancellation endpoint also accepts authenticated administrator
 The page uses `GET /api/reservations/mine` and
 `POST /api/reservations/{id}/cancel` with the existing session and CSRF token.
 
+## Manage reservations and rooms as admin
+
+Sign in as `facilities` with the same demo password and open **Admin** in the header
+(`/admin.html`). The admin sees all reservations, filters them by room, date and status,
+cancels any confirmed reservation without a deadline, and closes or reopens a room.
+A closed room accepts no new bookings; existing reservations are kept.
+
+The page uses `GET /api/admin/reservations?roomId=&date=&status=`,
+`POST /api/admin/rooms/{id}/close` and `POST /api/admin/rooms/{id}/reopen`.
+Users without the ADMIN role get HTTP 403.
+
 ## Continuous integration
 GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for every push and for every pull request to `dev` or `main`. The JUnit report is published as the **Test report** check and uploaded as the `surefire-reports` artifact, also when tests fail. The `build` check is required on `dev` and `main`, so a failing test blocks the merge.
 

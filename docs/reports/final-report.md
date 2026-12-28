@@ -3,13 +3,13 @@
 **Course:** Software Engineering semester project · **Method:** Kanban · **Final delivery:** 2026-12-31
 **Repository:** https://github.com/AliAliyev0/campusdesk · **Evidence:** [evidence-index.md](../evidence-index.md)
 
-> **Draft, 2026-12-28.** It describes `dev` at `6557023`. Parts marked **To complete** depend on work that is not finished. Section 11 lists them.
+> **Draft, 2026-12-28.** It describes `dev` at `6557023` plus the admin view (CD-28). Parts marked **To complete** depend on work that is not finished. Section 11 lists them.
 
 ## 1. Summary
 
 CampusDesk lets students see which study rooms are free, book a room, and cancel so that others can use it. Booking rules are checked by the application, and database locks prevent double bookings when requests arrive at the same time.
 
-Three of the four planned features work. The fourth, the admin view, is not built yet (CD-28).
+All four planned features work: availability, reservation, cancellation and the admin view.
 
 ## 2. Scope
 
@@ -18,7 +18,7 @@ Three of the four planned features work. The fourth, the admin view, is not buil
 | 1. Availability of a room on a day | Done | CD-13, AT-1 |
 | 2. Reservation with rule checks and a clear reason on rejection | Done | CD-16, AT-1, AT-2 |
 | 3. Cancellation; the slot can be booked again | Done | CD-19, AT-3 |
-| 4. Admin view: all reservations, cancel any, close a room | **To complete** | CD-28 |
+| 4. Admin view: all reservations, cancel any, close a room | Done | CD-28, AT-4 |
 
 Deferred from the start: university sign-in, notifications, recurring bookings, waiting list, equipment search, mobile app, check-in (proposal §6).
 
@@ -45,8 +45,8 @@ Requests go through a REST API to a service that applies the rules in a fixed or
 
 | Level | What | Result |
 |---|---|---|
-| Unit, service, API and PostgreSQL integration tests | 102 tests | Pass in CI (105 with the acceptance tests) |
-| Acceptance tests over HTTP | 3 scenarios: book, conflict, cancel and rebook | Pass in CI |
+| Unit, service, API and PostgreSQL integration tests | 102 tests | Pass in CI (116 with the acceptance and admin tests) |
+| Acceptance tests over HTTP | 4 scenarios: book, conflict, cancel and rebook, admin closes a room | Pass in CI |
 | Concurrency | 100 simultaneous requests, 10 rounds | Exactly 1 booking each time |
 | Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (90 of 90) |
 | Fault injection | 3 faults in the cancellation rule | All 3 detected |
@@ -101,15 +101,14 @@ Known limitations:
 | Member | Role | Contribution so far |
 |---|---|---|
 | Jalil Guliyev | Developer | Application skeleton, domain model, overlap and opening-hours rules, availability view, reservation and cancellation flow, concurrency, quota, diagrams, reviews |
-| Ali Aliyev | Product Owner, QA, DevOps | Requirements, change request, duration and cancellation rules, CI/CD, integration and acceptance tests, NFR measurements, defect log, rollback |
-| Tahircan Sert | Joined 2026-12-27 | **To complete:** planned CD-33, CD-41, CD-42 |
-| Furkan Metin | Joined 2026-12-27 | **To complete:** planned CD-28 |
+| Ali Aliyev | Product Owner, QA, DevOps | Requirements, change request, duration and cancellation rules, CI/CD, admin view, integration and acceptance tests, NFR measurements, defect log, rollback |
+| Tahircan Sert | Joined 2026-12-27 | **To complete:** planned CD-33, CD-42 |
+| Furkan Metin | Joined 2026-12-27 | **To complete:** planned CD-41 |
 
 ## 11. To complete before delivery
 
 | Part | Depends on |
 |---|---|
-| Admin view in sections 1, 2 and 6 | CD-28 |
 | Usability result (NFR-4) | Three test users, CD-36 |
 | Setup time (NFR-6) | CD-33, CD-34 |
 | Release acceptance and version | CD-38, CD-39 |
@@ -125,7 +124,7 @@ Speakers are decided by the team. Each member explains their own part.
 |---|---|---|
 | 0:00 – 1:30 | Problem and scope | Proposal |
 | 1:30 – 5:30 | Live: see free slots, book, conflict with its reason, cancel, book again | Application, same steps as AT-1 to AT-3 |
-| 5:30 – 7:00 | Live: admin view | After CD-28 |
+| 5:30 – 7:00 | Live: admin view | Same steps as AT-4 |
 | 7:00 – 9:00 | One rule test-first, and 100 simultaneous requests | Commits, `ConcurrentBookingTest` |
 | 9:00 – 11:00 | CI, blocked merge, deployment and rollback | GitHub Actions, PR #10, rehearsal record |
 | 11:00 – 12:30 | Requirement change and one defect | CR-1, D-1 |

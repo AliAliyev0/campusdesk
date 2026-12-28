@@ -12,7 +12,7 @@
 | Diagrams | [diagrams/](diagrams/README.md) | Room lock missing in the booking diagrams |
 | TDD | [cycles.md](tdd/cycles.md); Red, Green and Refactor commits are kept, not squashed | Done |
 | Fault injection | [fault-injection.md](tdd/fault-injection.md) | Done |
-| Acceptance tests | [acceptance-tests.md](requirements/acceptance-tests.md) | AT-1 to AT-3; admin scenario open |
+| Acceptance tests | [acceptance-tests.md](requirements/acceptance-tests.md) | AT-1 to AT-4 |
 | Coverage | Artifact `coverage-report` and job summary of each CI run | 100 % of rule lines |
 | CI | [ci.yml](../.github/workflows/ci.yml), [runs](https://github.com/AliAliyev0/campusdesk/actions) | Available |
 | Merge blocked by a failing test | PR [#10](https://github.com/AliAliyev0/campusdesk/pull/10) | Done |
