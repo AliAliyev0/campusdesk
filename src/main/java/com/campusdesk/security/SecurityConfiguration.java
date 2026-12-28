@@ -42,6 +42,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/reservations/mine", "/api/reservations/past",
                                 "/history.html", "/history.js").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/api/notifications").hasRole("STUDENT")
+                        .requestMatchers("/api/waiting", "/api/waiting/*").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/notifications/*/read").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/reservations/*/cancel").hasAnyRole("STUDENT", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/reservations/*/check-in").hasRole("STUDENT")

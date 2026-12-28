@@ -23,7 +23,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest
-@Import({ReservationBookingService.class, DurationRule.class, DailyBookingQuota.class})
+@Import({ReservationBookingService.class, DurationRule.class, DailyBookingQuota.class,
+        WaitingListService.class, NotificationService.class})
 class ReservationBookingServiceTest {
 
     private static final LocalDate BOOKING_DATE = LocalDate.now().plusDays(1);

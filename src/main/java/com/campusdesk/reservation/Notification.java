@@ -18,7 +18,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/** A message to the owner of a reservation. */
+/** A message to a student about a reservation or, for TimeFree, about a time the student waits for. */
 @Entity
 @Table(name = "notifications")
 public class Notification {
@@ -29,16 +29,22 @@ public class Notification {
         /** The reservation starts soon. */
         Reminder,
         /** The room of the reservation was closed; the reservation is kept. */
-        RoomClosed
+        RoomClosed,
+        /** A time the student waits for is free. */
+        TimeFree
     }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "reservation_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reservation_id")
     private Reservation reservation;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "waiting_entry_id")
+    private WaitingEntry waitingEntry;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
@@ -60,6 +66,12 @@ public class Notification {
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
     }
 
+    public Notification(WaitingEntry waitingEntry, LocalDateTime createdAt) {
+        this.waitingEntry = Objects.requireNonNull(waitingEntry, "waitingEntry");
+        this.kind = Kind.TimeFree;
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
+    }
+
     /** Keeps the time of the first reading. */
     public void read(LocalDateTime time) {
         if (readAt == null) {
@@ -69,6 +81,9 @@ public class Notification {
 
     /** Except for a cancellation, a notification is useless once the reservation is cancelled or over. */
     public boolean isRelevant(LocalDateTime now) {
+        if (kind == Kind.TimeFree) {
+            return waitingEntry.isUpcoming(now);
+        }
         return kind == Kind.Cancelled || reservation.isUpcoming(now);
     }
 
@@ -78,6 +93,10 @@ public class Notification {
 
     public Reservation getReservation() {
         return reservation;
+    }
+
+    public WaitingEntry getWaitingEntry() {
+        return waitingEntry;
     }
 
     public Kind getKind() {
