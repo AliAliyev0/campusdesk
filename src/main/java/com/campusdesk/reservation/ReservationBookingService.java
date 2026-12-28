@@ -25,17 +25,20 @@ public class ReservationBookingService {
     private final RoomClosureRepository closures;
     private final DurationRule durationRule;
     private final DailyBookingQuota quota;
+    private final WaitingListService waitingList;
     private final Clock clock;
     private final OpeningHoursRule openingHours = new OpeningHoursRule();
     private final WeeklySeriesRule weeklySeries = new WeeklySeriesRule();
 
     public ReservationBookingService(ReservationRepository reservations, RoomRepository rooms,
-            RoomClosureRepository closures, DurationRule durationRule, DailyBookingQuota quota, Clock clock) {
+            RoomClosureRepository closures, DurationRule durationRule, DailyBookingQuota quota, WaitingListService waitingList,
+            Clock clock) {
         this.reservations = reservations;
         this.rooms = rooms;
         this.closures = closures;
         this.durationRule = durationRule;
         this.quota = quota;
+        this.waitingList = waitingList;
         this.clock = clock;
     }
 
@@ -78,7 +81,7 @@ public class ReservationBookingService {
         Room room = rooms.findForBookingById(requestedRoom.getId())
                 .orElseThrow(() -> new IllegalArgumentException("Room does not exist"));
         LocalDateTime now = LocalDateTime.now(clock);
-        return dates.stream().map(date -> {
+        List<Reservation> booked = dates.stream().map(date -> {
             checkDate(room, studentUsername, date, start, end, now);
             Reservation request = new Reservation(room, studentUsername, date, start, end);
             request.transitionTo(ReservationStatus.Confirmed);
@@ -88,6 +91,9 @@ public class ReservationBookingService {
             }
             return reservations.save(request);
         }).toList();
+        booked.forEach(waitingList::leaveFor);
+        waitingList.update(room);
+        return booked;
     }
 
     private void checkTime(LocalTime start, LocalTime end) {

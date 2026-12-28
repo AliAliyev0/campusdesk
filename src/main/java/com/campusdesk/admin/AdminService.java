@@ -11,6 +11,7 @@ import com.campusdesk.reservation.ReservationRepository;
 import com.campusdesk.reservation.ReservationStatus;
 import com.campusdesk.reservation.Room;
 import com.campusdesk.reservation.RoomRepository;
+import com.campusdesk.reservation.WaitingListService;
 import com.campusdesk.reservation.rules.CancellationReason;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
@@ -27,11 +28,14 @@ public class AdminService {
     private final ReservationRepository reservations;
     private final RoomRepository rooms;
     private final ClosingEffectService effect;
+    private final WaitingListService waitingList;
 
-    public AdminService(ReservationRepository reservations, RoomRepository rooms, ClosingEffectService effect) {
+    public AdminService(ReservationRepository reservations, RoomRepository rooms, ClosingEffectService effect,
+            WaitingListService waitingList) {
         this.reservations = reservations;
         this.rooms = rooms;
         this.effect = effect;
+        this.waitingList = waitingList;
     }
 
     /** All reservations that match the given filters; a filter that is null is not applied (SR-13). */
@@ -62,6 +66,7 @@ public class AdminService {
                 effect.inform(roomId, null, null);
             }
             room.setOpen(open);
+            waitingList.update(room);
             return new RoomState(room.getId(), room.getName(), room.isOpen());
         });
     }

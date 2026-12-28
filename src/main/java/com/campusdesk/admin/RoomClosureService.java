@@ -9,6 +9,7 @@ import com.campusdesk.reservation.Room;
 import com.campusdesk.reservation.RoomClosure;
 import com.campusdesk.reservation.RoomClosureRepository;
 import com.campusdesk.reservation.RoomRepository;
+import com.campusdesk.reservation.WaitingListService;
 import com.campusdesk.reservation.rules.ReservationRuleViolation;
 
 import org.springframework.stereotype.Service;
@@ -23,13 +24,15 @@ public class RoomClosureService {
     private final RoomClosureRepository closures;
     private final RoomRepository rooms;
     private final ClosingEffectService effect;
+    private final WaitingListService waitingList;
     private final Clock clock;
 
     public RoomClosureService(RoomClosureRepository closures, RoomRepository rooms, ClosingEffectService effect,
-            Clock clock) {
+            WaitingListService waitingList, Clock clock) {
         this.closures = closures;
         this.rooms = rooms;
         this.effect = effect;
+        this.waitingList = waitingList;
         this.clock = clock;
     }
 
@@ -47,18 +50,14 @@ public class RoomClosureService {
     @Transactional
     public Optional<ClosureDetails> close(Long roomId, LocalDate firstDay, LocalDate lastDay, String reason) {
         check(firstDay, lastDay, reason);
-        Room room = null;
-        if (roomId == null) {
-            rooms.findForChangeByOrderById();
-        } else {
-            Optional<Room> found = rooms.findForBookingById(roomId);
-            if (found.isEmpty()) {
-                return Optional.empty();
-            }
-            room = found.get();
+        List<Room> closed = lock(roomId);
+        if (roomId != null && closed.isEmpty()) {
+            return Optional.empty();
         }
+        Room room = roomId == null ? null : closed.getFirst();
         RoomClosure closure = closures.save(new RoomClosure(room, firstDay, lastDay, reason.strip()));
         effect.inform(roomId, firstDay, lastDay);
+        closed.forEach(waitingList::update);
         return Optional.of(ClosureDetails.from(closure));
     }
 
@@ -66,9 +65,17 @@ public class RoomClosureService {
     @Transactional
     public boolean remove(Long id) {
         return closures.findById(id).map(closure -> {
+            List<Room> reopened = lock(closure.getRoom() == null ? null : closure.getRoom().getId());
             closures.delete(closure);
+            reopened.forEach(waitingList::update);
             return true;
         }).orElse(false);
+    }
+
+    /** Locks the room, or all rooms when no room is given. */
+    private List<Room> lock(Long roomId) {
+        return roomId == null ? rooms.findForChangeByOrderById()
+                : rooms.findForBookingById(roomId).stream().toList();
     }
 
     private void check(LocalDate firstDay, LocalDate lastDay, String reason) {

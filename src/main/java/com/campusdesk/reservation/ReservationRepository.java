@@ -31,6 +31,18 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
 
     List<Reservation> findByStudentUsernameOrderByDateAscStartTimeAscIdAsc(String studentUsername);
 
+    /** The room of a reservation, to lock it before the reservation. */
+    @Query("select booking.room.id from Reservation booking where booking.id = :id")
+    Optional<Long> findRoomId(@Param("id") Long id);
+
+    /** The rooms with a confirmed reservation on a day, in the order in which rooms are locked. */
+    @Query("""
+            select distinct booking.room.id from Reservation booking
+            where booking.status = com.campusdesk.reservation.ReservationStatus.Confirmed and booking.date = :date
+            order by booking.room.id
+            """)
+    List<Long> findBookedRoomIds(@Param("date") LocalDate date);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Reservation> findForChangeById(Long id);
 

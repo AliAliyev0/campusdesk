@@ -1,4 +1,4 @@
-import { $, api, button, campusNow, cancellationReason, dayName, element, notify, outcome, post, session, shiftDate, startSession } from '/common.js';
+import { $, api, button, campusNow, cancellationReason, dayName, element, notify, outcome, post, send, session, shiftDate, startSession } from '/common.js';
 import { byPlace, createScene, detailsOf, placeOf } from '/scene.js';
 
 const OPENING = 8 * 60;
@@ -16,8 +16,10 @@ const stage = $('#stage');
 let date = '';
 let days = [];
 let bookings = [];
+let waits = [];
 let shownBookings = '';
 let shownNotifications = '[]';
+let shownWaits = '[]';
 const dismissed = new Set();
 let labels = new Map();
 let selected = null;
@@ -79,12 +81,12 @@ function describe({ room, slots, closedReason }, from = start) {
             taken.forEach(slot => { until = slot.from === until && !slot.own ? slot.to : until; });
         }
         return { state: 'dark', note: (next.own ? 'Yours until ' : 'Taken until ') + clock(until),
-            own: next.own,
+            own: next.own, taken: !next.own,
             sentence: room.name + (next.own ? ' is yours at ' : ' is taken at ') + clock(from) };
     }
     const until = clock(next?.from ?? CLOSING);
     if (next && next.from < to) {
-        return { state: 'dark', note: 'Free only until ' + until, sentence: room.name + ' is free only until ' + until };
+        return { state: 'dark', note: 'Free only until ' + until, taken: !next.own, sentence: room.name + ' is free only until ' + until };
     }
     return { state: 'lit', note: 'Free until ' + until, sentence: room.name + ' is free at ' + clock(from) };
 }
@@ -213,16 +215,108 @@ function render() {
     scene.focus(selected.room);
     scene.daylight(daylight(start + length / 2));
 
-    const { state, sentence, own } = describe(selected);
+    const { state, sentence, own, taken } = describe(selected);
     $('#headline').textContent = sentence;
     range.setAttribute('aria-valuetext', span(start, start + length) + ', ' + sentence);
     $('#pick').classList.toggle('blocked', state !== 'lit');
     $('#pick').classList.toggle('own', Boolean(own));
     const next = state === 'lit' ? null : nextFreeTime();
+    // Instead of booking a taken time, a student can wait for it.
+    const waitable = Boolean(taken && session?.student);
+    $('#wait').hidden = !waitable;
+    $('#book').hidden = waitable || !session?.student;
+    $('#weeks').hidden = $('#book').hidden;
+    $('#wait').disabled = busy || waits.some(isChosen);
+    $('#wait').textContent = waits.some(isChosen) ? 'You are on the waiting list' : 'Tell me when it is free';
     $('#next-free').hidden = next === null;
     $('#next-free').textContent = next === null ? '' : 'Next free: ' + clock(next);
     $('#book').textContent = (Number($('#weeks').value) > 1 ? 'Check the weeks, ' : 'Book ') + span(start, start + length);
     $('#book').disabled = busy || state !== 'lit';
+}
+
+/** Whether a waiting list entry is about the chosen room and time. */
+function isChosen(entry) {
+    return entry.roomId === selected.room.id && entry.date === date
+        && entry.start === clock(start) && entry.end === clock(start + length);
+}
+
+async function joinWaitingList() {
+    if (busy) {
+        return;
+    }
+    setBusy(true);
+    let result = ['You are on the waiting list. You get a notification here when it is free. The first to book gets it.', 'success'];
+    try {
+        await post('/api/waiting', { roomId: selected.room.id, date, start: clock(start), end: clock(start + length) });
+    } catch (error) {
+        result = [error.message.replace(/\.$/, '') + '.', 'error'];
+    }
+    await refresh();
+    setBusy(false);
+    notify(notice, ...result);
+    notice.focus({ preventScroll: true });
+}
+
+async function leaveWaitingList(entry) {
+    if (busy) {
+        return;
+    }
+    setBusy(true);
+    let result = ['You no longer wait for ' + entry.roomName + ', ' + entry.start + ' – ' + entry.end + '.', 'success'];
+    try {
+        await send('DELETE', '/api/waiting/' + entry.id);
+    } catch (error) {
+        result = [error.message, 'error'];
+    }
+    await loadBookings();
+    setBusy(false);
+    notify(bookingsNotice, ...result);
+    loadNotifications();
+}
+
+/** Loads the waiting list. When that fails, the list stays as it was. */
+async function loadWaits() {
+    waits = await api('/api/waiting').catch(() => waits);
+    const key = JSON.stringify(waits);
+    if (key === shownWaits) {
+        return;
+    }
+    shownWaits = key;
+    $('#waiting').hidden = !waits.length;
+    $('#waiting ol').replaceChildren(...waits.map(entry => {
+        const row = element('li', 'booking-row');
+        const actions = element('div', 'row-actions');
+        const name = entry.roomName + ', ' + dayName(entry.date) + ', ' + entry.start;
+        if (entry.free) {
+            actions.append(button('Show', () => showTime(entry), { label: 'Show ' + name }));
+        }
+        actions.append(button('Leave', () => leaveWaitingList(entry), {
+            className: 'danger', label: 'Leave the waiting list for ' + name
+        }));
+        const room = element('strong', '', entry.roomName);
+        room.append(element('small', '', entry.free ? 'Free now' : 'Still taken'));
+        row.append(element('span', '', dayName(entry.date)), element('span', '', entry.start + ' – ' + entry.end),
+            room, actions);
+        return row;
+    }));
+}
+
+/** Chooses the room, day and time of a waiting list entry. */
+async function showTime(entry) {
+    if (busy) {
+        return;
+    }
+    length = minutes(entry.end) - minutes(entry.start);
+    form.elements.namedItem('length').value = length;
+    $('#weeks').value = 1;
+    start = minutes(entry.start);
+    selected = { room: { id: entry.roomId } };
+    date = entry.date;
+    showHint();
+    renderWeek();
+    await loadDay();
+    form.scrollIntoView({ block: 'end' });
+    $('#book').focus({ preventScroll: true });
 }
 
 function choose(day) {
@@ -408,6 +502,7 @@ async function bookSeries() {
 async function refresh() {
     const kept = { start, id: selected?.room.id };
     await loadBookings();
+    loadNotifications();
     await loadDay();
     start = kept.start;
     selected = days.find(day => day.room.id === kept.id) ?? selected;
@@ -494,6 +589,7 @@ async function loadBookings() {
     $('#bookings-link').hidden = false;
     try {
         bookings = await api('/api/reservations/mine');
+        await loadWaits();
     } catch (error) {
         notify(bookingsNotice, 'Your bookings could not be loaded. ' + error.message, 'error');
         return;
@@ -509,6 +605,7 @@ async function updateBookings() {
         return;
     }
     const before = bookings;
+    await loadWaits();
     const latest = await api('/api/reservations/mine').catch(() => null);
     if (latest && !busy && bookings === before) {
         bookings = latest;
@@ -519,6 +616,9 @@ async function updateBookings() {
 /** What a notification says: a short headline and the details. */
 function notificationText({ kind, roomName, date: day, start: from, end, closedReason, ...reason }) {
     const time = from + ' – ' + end;
+    if (kind === 'TimeFree') {
+        return [roomName + ' is free', dayName(day, true) + ', ' + time + '. The first to book gets it.'];
+    }
     if (kind === 'Reminder') {
         const lastCancellation = minutes(from) - CANCEL_BEFORE;
         return ['Your booking starts at ' + from, roomName + ', ' + time + '. Check in between '
@@ -540,7 +640,11 @@ function renderNotification(notification) {
     row.dataset.kind = notification.kind;
     const text = element('p');
     text.append(element('strong', '', headline), element('span', '', details));
-    row.append(text, button('Got it', () => dismiss(notification, row), { label: 'Got it: ' + headline }));
+    row.append(text);
+    if (notification.kind === 'TimeFree') {
+        row.append(button('Show', () => showTime(notification), { label: 'Show ' + headline + ', ' + details }));
+    }
+    row.append(button('Got it', () => dismiss(notification, row), { label: 'Got it: ' + headline }));
     return row;
 }
 
@@ -563,7 +667,7 @@ async function loadNotifications() {
 }
 
 async function dismiss({ id }, row) {
-    const control = row.querySelector('button');
+    const control = row.querySelector('button:last-child');
     control.disabled = true;
     try {
         await post('/api/notifications/' + id + '/read');
@@ -629,6 +733,7 @@ form.querySelectorAll('[name="length"]').forEach(input => input.addEventListener
     showHint();
     render();
 }));
+$('#wait').addEventListener('click', joinWaitingList);
 $('#weeks').addEventListener('change', () => {
     showHint();
     render();
@@ -657,8 +762,6 @@ setTimeout(() => stage.classList.remove('opening'), 1500);
 form.elements.namedItem('length').value = length;
 $('#weeks').value = 1;
 await startSession().catch(() => {});
-$('#book').hidden = !session?.student;
-$('#weeks').hidden = !session?.student;
 $('#sign-in-to-book').hidden = Boolean(session?.username);
 await Promise.all([loadBookings(), loadNotifications()]);
 showDay(campusNow().date);

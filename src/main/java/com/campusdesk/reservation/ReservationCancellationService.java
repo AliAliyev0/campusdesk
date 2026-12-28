@@ -25,14 +25,19 @@ public class ReservationCancellationService {
     private final CancellationRule rule;
     private final CancellationReasonRule reasonRule;
     private final NotificationService notifications;
+    private final RoomRepository rooms;
+    private final WaitingListService waitingList;
     private final Clock clock;
 
     public ReservationCancellationService(ReservationRepository reservations, CancellationRule rule,
-            CancellationReasonRule reasonRule, NotificationService notifications, Clock clock) {
+            CancellationReasonRule reasonRule, NotificationService notifications,
+            RoomRepository rooms, WaitingListService waitingList, Clock clock) {
         this.reservations = reservations;
         this.rule = rule;
         this.reasonRule = reasonRule;
         this.notifications = notifications;
+        this.rooms = rooms;
+        this.waitingList = waitingList;
         this.clock = clock;
     }
 
@@ -52,10 +57,14 @@ public class ReservationCancellationService {
                 .map(ReservationDetails::from).toList();
     }
 
-    /** Cancels a reservation. The reason and note are for an admin; for a student they are ignored. */
+    /**
+     * Cancels a reservation. The reason and note are for an admin; for a student they are ignored. It
+     * locks the room first, like a booking, because waiting students are told about the free time.
+     */
     @Transactional
     public Optional<ReservationDetails> cancel(Long reservationId, Actor actor, CancellationReason reason,
             String note) {
+        reservations.findRoomId(reservationId).ifPresent(rooms::findForBookingById);
         return reservations.findForChangeById(reservationId).map(reservation -> {
             rule.check(actor, reservation.getStudentUsername(),
                     LocalDateTime.of(reservation.getDate(), reservation.getStartTime()), LocalDateTime.now(clock));
@@ -70,6 +79,7 @@ public class ReservationCancellationService {
             } else {
                 reservation.transitionTo(ReservationStatus.Cancelled);
             }
+            waitingList.update(reservation.getRoom());
             return ReservationDetails.from(reservation);
         });
     }
