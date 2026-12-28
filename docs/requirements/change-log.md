@@ -5,7 +5,7 @@ Process: a change request (CR) is recorded here with an ID, requester, reason, a
 | ID | Date | Requester | Summary | Status | SRS version |
 |---|---|---|---|---|---|
 | CR-1 | 2026-12-15 | Product Owner, for the facilities office | Per-student daily booking quota | Approved | 1.0 → 1.1 |
-| CR-2 | 2026-12-28 | Product Owner, for the facilities office | Nine more reservation features in v1.0.0 | Four implemented, five deferred | 1.1 → 1.2 |
+| CR-2 | 2026-12-28 | Product Owner, for the facilities office | Nine more reservation features in v1.0.0 | Implemented; two rule values to be confirmed | 1.1 → 1.2 |
 
 ## CR-1 — Per-student daily booking quota
 
@@ -54,7 +54,7 @@ rooms, including concurrent requests, with the approved CR-1 rejection message.
 | Impact — schedule | Three days are left until the delivery on 2026-12-31, and open Sprint 3 items remain. |
 | Impact — risk | **High.** Several features change booking and cancellation, which are already accepted. Order of work: CD-44, CD-45, CD-46, then the others. A feature that is not finished and tested in time is left out of the release and listed in the final report. |
 | Decision | Scope **approved**. Rule values marked *proposed* need the Product Owner's confirmation before they are implemented. Check-in values (CD-45) and the reminder time (CD-47) confirmed on 2026-12-28. |
-| Scope decision, 2026-12-28 | The first four features are in v1.0.0. The other five are **deferred**: the remaining days are needed for reviews, the usability test, the independent setup, acceptance and the release. No code of the deferred features is in the product. |
+| Scope decision, 2026-12-28 | The Product Owner first deferred CD-48 to CD-52 to keep time for reviews, tests with users and the release, and **reversed this on the same day**. All nine features are in v1.0.0. The maximum of 4 weeks (CD-50) and the order of the waiting list (CD-51) are implemented with the proposed values and still need a confirmation. |
 | Approved by | Ali Aliyev, Product Owner (client role) |
 | Approval date | 2026-12-28 |
 | SRS version | 1.1 → **1.2** |
@@ -65,8 +65,8 @@ rooms, including concurrent requests, with the approved CR-1 rejection message.
 | Check-in | UR-10, SR-21 | CD-45 | Yes |
 | Usage statistics | UR-11, SR-22 | CD-46 | Yes |
 | Notifications | UR-12, SR-23 | CD-47 | Yes |
-| Information about a closed room | UR-13, SR-24 | CD-48 | Deferred |
-| Closing rooms for a period | UR-14, SR-25 | CD-49 | Deferred |
-| Weekly reservations | UR-15, SR-26 | CD-50 | Deferred |
-| Waiting list | UR-16, SR-27 | CD-51 | Deferred |
-| Page with past reservations | UR-17, SR-28 | CD-52 | Deferred |
+| Information about a closed room | UR-13, SR-24 | CD-48 | Yes |
+| Closing rooms for a period | UR-14, SR-25 | CD-49 | Yes |
+| Weekly reservations | UR-15, SR-26 | CD-50 | Yes |
+| Waiting list | UR-16, SR-27 | CD-51 | Yes |
+| Page with past reservations | UR-17, SR-28 | CD-52 | Yes |

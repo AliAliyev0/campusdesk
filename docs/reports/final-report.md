@@ -20,7 +20,7 @@ All four planned features work: availability, reservation, cancellation and the 
 | 3. Cancellation; the slot can be booked again | Done | CD-19, AT-3 |
 | 4. Admin view: all reservations, cancel any, close a room | Done | CD-28, AT-4 |
 
-Deferred from the start: university sign-in, notifications, recurring bookings, waiting list, equipment search, mobile app, check-in (proposal §6). On 2026-12-28, CR-2 asked for nine more features. Four are in v1.0.0: the reason of an admin cancellation, check-in, usage statistics and notifications. Five were deferred on the same day, so that the remaining time goes into reviews, tests with users and the release: information about closed rooms, closing rooms for a period, weekly reservations, the waiting list and the page with past reservations.
+Deferred from the start: university sign-in, notifications, recurring bookings, waiting list, equipment search, mobile app, check-in (proposal §6). On 2026-12-28, CR-2 asked for nine more features. All nine are in v1.0.0: the reason of an admin cancellation, check-in, usage statistics, notifications, information about closed rooms, closing rooms for a period, weekly reservations, the waiting list and the page with past reservations. The last five were deferred for a few hours to keep time for reviews and tests with users, and taken back in on the same day.
 
 ## 3. Main decisions
 
@@ -37,7 +37,7 @@ Deferred from the start: university sign-in, notifications, recurring bookings, 
 
 CR-1 limits a student to 2 Confirmed reservations per day. It was approved on 2026-12-15, raised the SRS to v1.1 and was implemented test-first (CD-23). The estimate said "no schema change". Concurrent tests then showed that counting alone is not enough across rooms, so migration V2 adds lock rows.
 
-CR-2 asked for nine features (CD-44 to CD-52), was approved on 2026-12-28 and raised the SRS to v1.2. CD-44 to CD-47 are implemented, CD-48 to CD-52 are deferred. Record of both: [change-log.md](../requirements/change-log.md).
+CR-2 asked for nine features (CD-44 to CD-52), was approved on 2026-12-28 and raised the SRS to v1.2. All nine are implemented. Record of both: [change-log.md](../requirements/change-log.md).
 
 ## 5. Design
 
@@ -47,13 +47,13 @@ Requests go through a REST API to a service that applies the rules in a fixed or
 
 | Level | What | Result |
 |---|---|---|
-| Unit, service, API and PostgreSQL integration tests | 102 tests | Pass in CI (116 with the acceptance and admin tests) |
+| Unit, service, API, PostgreSQL integration and acceptance tests | 211 tests | Pass |
 | Acceptance tests over HTTP | 4 scenarios: book, conflict, cancel and rebook, admin closes a room | Pass in CI |
 | Concurrency | 100 simultaneous requests, 10 rounds | Exactly 1 booking each time |
-| Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (90 of 90) |
+| Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (422 of 422) |
 | Fault injection | 3 faults in the cancellation rule | All 3 detected |
 
-TDD: seven cycles with separate Red, Green and Refactor commits ([cycles.md](../tdd/cycles.md)).
+TDD: 15 cycles with separate Red, Green and Refactor commits ([cycles.md](../tdd/cycles.md)).
 
 ### Non-functional requirements
 

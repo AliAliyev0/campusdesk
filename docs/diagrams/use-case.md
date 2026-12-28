@@ -24,6 +24,10 @@ flowchart LR
         uc11(["View room usage"])
         uc12(["Read notifications"])
         uc13(["Remind of reservation"])
+        uc14(["Close rooms for a period"])
+        uc15(["Create weekly reservations"])
+        uc16(["Wait for a taken time"])
+        uc17(["View past reservations"])
         ucR(["Check business rules"])
     end
 
@@ -33,12 +37,16 @@ flowchart LR
     student --- uc4
     student --- uc9
     student --- uc12
+    student --- uc15
+    student --- uc16
+    student --- uc17
 
     admin --- uc1
     admin --- uc5
     admin --- uc6
     admin --- uc7
     admin --- uc11
+    admin --- uc14
 
     clock --- uc8
     clock --- uc10
@@ -54,6 +62,11 @@ flowchart LR
     uc7 -. "«include»" .-> uc0
     uc11 -. "«include»" .-> uc0
     uc12 -. "«include»" .-> uc0
+    uc14 -. "«include»" .-> uc0
+    uc15 -. "«include»" .-> ucR
+    uc15 -. "«include»" .-> uc0
+    uc16 -. "«include»" .-> uc0
+    uc17 -. "«include»" .-> uc0
 ```
 
 ## Actors
@@ -78,12 +91,16 @@ Cleaning and security staff are stakeholders affected by room use, but they do n
 | Cancel own reservation | Student | UR-5, SR-9, SR-10, SR-12; FS-2, DT-1 | S-2 |
 | View and filter all reservations | Admin | UR-6, SR-13, SR-15 | S-3 |
 | Cancel any reservation | Admin | UR-7, SR-11, SR-12; DT-1 | S-3 |
-| Close / reopen room | Admin | UR-8, SR-14, SR-15 | S-3 |
+| Close / reopen room | Admin | UR-8, UR-13, SR-14, SR-15, SR-24 | S-3 |
+| Close rooms for a period | Admin | UR-14, SR-24, SR-25 | — |
 | Mark reservation completed | Time | SR-17, A-5 | — |
 | Check in | Student | UR-10, SR-21 | — |
 | Release missed reservation | Time | SR-21 | — |
 | View room usage | Admin | UR-11, SR-22, SR-15 | — |
 | Read notifications | Student | UR-12, SR-23, SR-15 | — |
 | Remind of reservation | Time | SR-23 | — |
+| Create weekly reservations | Student | UR-15, SR-26 | — |
+| Wait for a taken time | Student | UR-16, SR-27 | — |
+| View past reservations | Student | UR-17, SR-28 | — |
 
 Viewing availability does not require login (no «include» Log in), so a student can check free rooms before signing in.

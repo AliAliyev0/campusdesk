@@ -40,7 +40,7 @@ The Definition of Done asks for an approval by another member. These pull reques
 | 2026-12-27 | #34 | Open |
 | 2026-12-28 | #36 to #49 | Open |
 
-On 2026-12-27 and 28 the merges did not wait for a reviewer because of the delivery on 2026-12-31. From #50 on, a pull request needs an approval again. Work on business rules is reviewed first: #44, #47, #48 and #49.
+On 2026-12-27 and 28 the merges did not wait for a reviewer because of the delivery on 2026-12-31. From #50 on, a pull request needs an approval again. Jalil is asked to review the open ones afterwards. Work on business rules comes first: #44, #47, #48 and #49.
 
 ## Roles
 - **Product Owner (Ali):** orders the backlog, talks to the client, approves requirement changes.
