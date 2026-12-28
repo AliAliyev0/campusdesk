@@ -41,10 +41,15 @@ public class NotificationService {
         notifications.save(new Notification(reservation, Notification.Kind.Cancelled, LocalDateTime.now(clock)));
     }
 
-    /** Tells the owner that the room was closed. It is saved together with the closure. */
+    /**
+     * Tells the owner that the room was closed. It is saved together with the closure. An unread message from an earlier
+     * closing is shown again, so there is no second one.
+     */
     @Transactional
     public void roomClosed(Reservation reservation) {
-        notifications.save(new Notification(reservation, Notification.Kind.RoomClosed, LocalDateTime.now(clock)));
+        if (!notifications.existsByReservationAndKindAndReadAtIsNull(reservation, Notification.Kind.RoomClosed)) {
+            notifications.save(new Notification(reservation, Notification.Kind.RoomClosed, LocalDateTime.now(clock)));
+        }
     }
 
     /** Tells a waiting student that the time is free. */

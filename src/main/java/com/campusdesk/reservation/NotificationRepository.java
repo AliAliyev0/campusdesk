@@ -27,5 +27,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             """)
     Optional<Notification> findOwn(@Param("id") Long id, @Param("student") String student);
 
+    boolean existsByReservationAndKindAndReadAtIsNull(Reservation reservation, Notification.Kind kind);
+
     List<Notification> findByWaitingEntry(WaitingEntry waitingEntry);
 }

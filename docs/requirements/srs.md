@@ -49,7 +49,7 @@ There is no external client. The team acts as the client; client decisions are m
 | Closed room | Accepts no new reservations; existing reservations are kept |
 | Reservations in the past | Not allowed |
 | Booking quota (CR-1, v1.1) | At most 2 Confirmed reservations per student per day |
-| Check-in period (CR-2, confirmed 2026-12-28) | From 15 minutes before until 15 minutes after the start, both included |
+| Check-in period (CR-2, confirmed 2026-12-28) | From 15 minutes before until 15 minutes after the start, both included. A shorter reservation can be checked in to until just before its end (CD-54) |
 | No check-in (CR-2, confirmed 2026-12-28) | The reservation is cancelled with the reason "No check-in" and the room becomes free |
 | Reminder (CR-2, confirmed 2026-12-28) | 2 hours before the start, while the student can still cancel |
 | Weekly reservations (CR-2, confirmed 2026-12-28) | At most 4 weeks; all chosen weeks are booked or none |

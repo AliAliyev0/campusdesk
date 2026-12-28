@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class CheckInRuleTest {
 
     private static final LocalDateTime START = LocalDateTime.of(2027, 1, 11, 10, 0);
+    private static final LocalDateTime END = START.plusHours(1);
 
     private final CheckInRule rule = new CheckInRule();
 
@@ -33,18 +34,27 @@ class CheckInRuleTest {
     }
 
     @Test
+    void checkInEndsBeforeTheEndOfAReservationOf15Minutes() {
+        LocalDateTime end = START.plusMinutes(15);
+        assertThatCode(() -> rule.check("aylin", "aylin", START, end, end.minusSeconds(1))).doesNotThrowAnyException();
+        assertThatThrownBy(() -> rule.check("aylin", "aylin", START, end, end))
+                .isInstanceOf(ReservationRuleViolation.class)
+                .hasMessage("Check-in was only possible until 10:15");
+    }
+
+    @Test
     void anotherStudentCannotCheckIn() {
-        assertThatThrownBy(() -> rule.check("mehmet", "aylin", START, START))
+        assertThatThrownBy(() -> rule.check("mehmet", "aylin", START, END, START))
                 .isInstanceOf(NotOwnerException.class)
                 .hasMessage("You can only check in to your own reservations");
     }
 
     private void assertAllowed(LocalDateTime now) {
-        assertThatCode(() -> rule.check("aylin", "aylin", START, now)).doesNotThrowAnyException();
+        assertThatCode(() -> rule.check("aylin", "aylin", START, END, now)).doesNotThrowAnyException();
     }
 
     private void assertRejected(LocalDateTime now, String message) {
-        assertThatThrownBy(() -> rule.check("aylin", "aylin", START, now))
+        assertThatThrownBy(() -> rule.check("aylin", "aylin", START, END, now))
                 .isInstanceOf(ReservationRuleViolation.class).hasMessage(message);
     }
 }

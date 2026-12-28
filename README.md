@@ -97,7 +97,7 @@ The page uses `GET` and `POST /api/waiting` and `DELETE /api/waiting/{id}`.
 
 ## Check in
 
-From 15 minutes before until 15 minutes after the start, *Your bookings* offers **I'm here**.
+From 15 minutes before until 15 minutes after the start, but not after the end, *Your bookings* offers **I'm here**.
 If nobody checks in, the reservation is cancelled with the reason *No check-in* and the room can be booked again.
 The admin sees the time of each check-in in the reservation list, which updates every 15 seconds.
 
