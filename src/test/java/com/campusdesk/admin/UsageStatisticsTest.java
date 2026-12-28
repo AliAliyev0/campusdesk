@@ -103,6 +103,33 @@ class UsageStatisticsTest {
     }
 
     @Test
+    void sharesTheBookedTimeOutToTheHoursOfEachWeekday() throws Exception {
+        save(confirmed(lab, MONDAY, "10:00", "12:00"));
+        save(confirmed(lab, MONDAY.plusDays(7), "10:30", "11:15"));
+        save(confirmed(study, MONDAY, "08:00", "09:00"));
+        save(confirmed(lab, SUNDAY, "20:30", "22:00"));
+        Reservation cancelled = confirmed(study, MONDAY, "10:00", "12:00");
+        cancelled.transitionTo(ReservationStatus.Cancelled);
+        save(cancelled);
+
+        // 8 days: two Mondays and one of every other weekday; each hour of a day has 60 min in each of the 2 rooms
+        usage(MONDAY, MONDAY.plusDays(7))
+                .andExpect(jsonPath("$.weekdays[*].day", contains("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY",
+                        "FRIDAY", "SATURDAY", "SUNDAY")))
+                .andExpect(jsonPath("$.weekdays[*].openingMinutesPerHour", contains(240, 120, 120, 120, 120, 120, 120)))
+                .andExpect(jsonPath("$.weekdays[0].bookedMinutes",
+                        contains(60, 0, 60 + 30, 60 + 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)))
+                .andExpect(jsonPath("$.weekdays[6].bookedMinutes",
+                        contains(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 60)));
+    }
+
+    @Test
+    void weekdaysOutsideThePeriodHaveNoOpeningTime() throws Exception {
+        usage(MONDAY, MONDAY)
+                .andExpect(jsonPath("$.weekdays[*].openingMinutesPerHour", contains(120, 0, 0, 0, 0, 0, 0)));
+    }
+
+    @Test
     void aFullyBookedDayIsExactlyAHundredPercent() throws Exception {
         for (int hour = 8; hour < 22; hour += 2) {
             save(confirmed(lab, MONDAY, LocalTime.of(hour, 0).toString(), LocalTime.of(hour + 2, 0).toString()));

@@ -2,6 +2,7 @@ package com.campusdesk.admin;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -45,10 +46,15 @@ public class UsageStatisticsService {
         List<RoomUsage> usage = allRooms.stream()
                 .map(room -> RoomUsage.of(room.getName(), byRoom.getOrDefault(room.getId(), List.of()), openingMinutes))
                 .toList();
-        return new Usage(from, to, usage, RoomUsage.of("All rooms", inPeriod, openingMinutes * allRooms.size()));
+        return new Usage(from, to, usage, RoomUsage.of("All rooms", inPeriod, openingMinutes * allRooms.size()), List.of());
     }
 
-    public record Usage(LocalDate from, LocalDate to, List<RoomUsage> rooms, RoomUsage total) {
+    public record Usage(LocalDate from, LocalDate to, List<RoomUsage> rooms, RoomUsage total,
+            List<WeekdayUsage> weekdays) {
+    }
+
+    /** The booked minutes of all rooms in each opening hour of a weekday, and how many minutes such an hour has. */
+    public record WeekdayUsage(DayOfWeek day, long openingMinutesPerHour, List<Long> bookedMinutes) {
     }
 
     /**
