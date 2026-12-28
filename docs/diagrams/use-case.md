@@ -1,6 +1,6 @@
 # Use Case Diagram — CampusDesk v1.0
 
-Source of the use cases: SRS v1.0 (`docs/requirements/srs.md`), user requirements UR-1 … UR-8.
+Source of the use cases: SRS v1.2 (`docs/requirements/srs.md`), user requirements UR-1 … UR-17.
 
 ```mermaid
 flowchart LR

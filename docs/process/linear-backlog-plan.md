@@ -24,6 +24,8 @@ Feature · Requirements · TDD · Testing · CI/CD · Docs · Process
 
 ## Issues
 
+The numbers below are those of this plan. The Linear ID is one higher: item 1 is CD-2.
+
 ### Sprint 1 · Launch & first increment
 | # | Title | Owner | Label | Priority | Acceptance criteria |
 |---|---|---|---|---|---|

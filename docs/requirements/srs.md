@@ -70,9 +70,9 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 
 | ID | Statement | Class | Source | Rationale | Priority | Depends on | Status | Version | Verification |
 |---|---|---|---|---|---|---|---|---|---|
-| UR-1 | A student shall be able to see which time slots of a selected room are free and which are booked on a selected day. | F | TOPIC, PROP CR-1 | Students cannot see availability today without walking to the room. | M | — | Approved | 1.0 | Acceptance test AT-1 |
+| UR-1 | A student shall be able to see which time slots of a selected room are free and which are booked on a selected day. | F | TOPIC, PROP REQ-1 | Students cannot see availability today without walking to the room. | M | — | Approved | 1.0 | Acceptance test AT-1 |
 | UR-2 | A student shall be able to reserve a free time slot in a room. | F | TOPIC | Core purpose of the system. | M | UR-1 | Approved | 1.0 | Acceptance test AT-1 |
-| UR-3 | A student shall be told why a reservation request was rejected. | F | PROP CR-2 | Without a reason the student cannot choose a valid slot. | M | UR-2 | Approved | 1.0 | Acceptance test AT-2 |
+| UR-3 | A student shall be told why a reservation request was rejected. | F | PROP REQ-2 | Without a reason the student cannot choose a valid slot. | M | UR-2 | Approved | 1.0 | Acceptance test AT-2 |
 | UR-4 | A student shall be able to see a list of their own reservations. | F | PO-2026-12-13 | Students need to find a reservation in order to cancel it. | S | UR-2 | Approved | 1.0 | Demo / UI test |
 | UR-5 | A student shall be able to cancel their own reservation so that others can use the room. | F | TOPIC | Reduces rooms that are booked but empty. | M | UR-2 | Approved | 1.0 | Acceptance test AT-3 |
 | UR-6 | An admin shall be able to see and filter all reservations. | F | TOPIC | Facilities office needs an overview. | M | UR-2 | Approved | 1.0 | Integration test, demo |
@@ -97,7 +97,7 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 | SR-3 | The system shall reject a request whose end time is before or equal to its start time. | F | UR-2, §1.5 | An empty or negative interval is meaningless. | M | SR-2 | Approved | 1.0 | Unit test (TDD, CD-11) |
 | SR-4 | The system shall reject a request longer than 2 hours; a request of exactly 2 hours shall be accepted. | F | §1.5 | Fair use of rooms. | M | SR-2 | Approved | 1.0 | Unit test (TDD, CD-11) |
 | SR-5 | The system shall reject a request that starts before 08:00 or ends after 22:00; a start at 08:00 and an end at 22:00 shall be accepted. | F | §1.5 | Rooms are only open during opening hours. | M | SR-2 | Approved | 1.0 | Unit test (TDD, CD-12) |
-| SR-6 | The system shall reject a request that overlaps a Confirmed reservation of the same room, where two slots overlap when `newStart < existingEnd` and `newEnd > existingStart`. Adjacent slots shall be accepted. | F | UR-2, PROP CR-2 | Prevents double bookings. | M | SR-2 | Approved | 1.0 | Unit test (TDD, CD-10), form spec FS-1 |
+| SR-6 | The system shall reject a request that overlaps a Confirmed reservation of the same room, where two slots overlap when `newStart < existingEnd` and `newEnd > existingStart`. Adjacent slots shall be accepted. | F | UR-2, PROP REQ-2 | Prevents double bookings. | M | SR-2 | Approved | 1.0 | Unit test (TDD, CD-10), form spec FS-1 |
 | SR-7 | When two or more requests for overlapping slots of the same room arrive at the same time, at most one shall be stored as Confirmed; this shall be enforced by the database (constraint or lock), not only by application code. | F | UR-2 | Application checks alone allow a race condition. | M | SR-6 | Approved | 1.0 | Concurrent integration test (CD-17) |
 | SR-8 | When a request is rejected, the system shall return a message that names the violated rule, and no reservation shall be stored. | F | UR-3 | The student needs the reason; rejected data must not hold a slot. | M | SR-3…SR-7, SR-14, SR-18, SR-19 | Approved | 1.1 | Unit + acceptance test (AT-2) |
 | SR-9 | The owner of a Confirmed reservation shall be able to cancel it until 1 hour before its start time. | F | UR-5, §1.5 | Gives others a fair chance to rebook. | M | SR-2 | Approved | 1.0 | Unit test (TDD, CD-18), form spec FS-2, DT-1 |
@@ -125,7 +125,7 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 
 | ID | Statement | Class | Source | Rationale | Priority | Depends on | Status | Version | Verification |
 |---|---|---|---|---|---|---|---|---|---|
-| NFR-1 | Performance: the availability request (SR-1) shall respond within 1 s for 95 % of requests with 50 concurrent users on the test environment. | NF | PROP CR-3 | Students check availability often. | S | SR-1 | Approved | 1.0 | Load test (CD-36) |
+| NFR-1 | Performance: the availability request (SR-1) shall respond within 1 s for 95 % of requests with 50 concurrent users on the test environment. | NF | PROP REQ-3 | Students check availability often. | S | SR-1 | Approved | 1.0 | Load test (CD-36) |
 | NFR-2 | Performance: a reservation request (SR-2) shall respond within 2 s for 95 % of requests with 20 concurrent users on the test environment. | NF | PO-2026-12-13 | Booking must feel immediate. | S | SR-2 | Approved | 1.0 | Load test (CD-36) |
 | NFR-3 | Integrity: in a test of 100 simultaneous requests for the same slot, exactly 1 reservation shall be Confirmed, in 10 out of 10 runs. | NF | UR-2 | Double booking is the main problem we solve. | M | SR-7 | Approved | 1.0 | Concurrent integration test (CD-17) |
 | NFR-4 | Usability: a first-time student shall complete a booking within 2 minutes without help; measured with at least 3 test users. | NF | PO-2026-12-13 | The system must be faster than walking to the room. | S | UR-2 | Approved | 1.0 | Usability check (CD-36) |

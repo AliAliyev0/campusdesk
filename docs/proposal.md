@@ -87,9 +87,11 @@ Java 21 · Spring Boot · Spring Data JPA · PostgreSQL · JUnit 5 · Testcontai
 
 ## 10. Three candidate requirements
 
-1. **CR-1 (functional):** A student can see, for a selected room and day, which time slots are free and which are booked.
-2. **CR-2 (functional):** The system shall reject a reservation that overlaps an existing confirmed reservation for the same room, and shall show the reason.
-3. **CR-3 (non-functional):** The availability view for one room and one day shall respond within 1 second for 95 % of requests with 50 concurrent users on the test environment.
+They were called CR-1 to CR-3 until 2026-12-28. CR now only means a change request in the [change log](requirements/change-log.md).
+
+1. **REQ-1 (functional):** A student can see, for a selected room and day, which time slots are free and which are booked.
+2. **REQ-2 (functional):** The system shall reject a reservation that overlaps an existing confirmed reservation for the same room, and shall show the reason.
+3. **REQ-3 (non-functional):** The availability view for one room and one day shall respond within 1 second for 95 % of requests with 50 concurrent users on the test environment.
 
 ## 11. Scenario — student books a study room
 
