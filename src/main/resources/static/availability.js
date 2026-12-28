@@ -1,4 +1,4 @@
-import { $, api, button, cancellationReason, dayName, element, notify, post, session, startSession } from '/common.js';
+import { $, api, button, campusNow, cancellationReason, dayName, element, notify, post, session, shiftDate, startSession } from '/common.js';
 import { byPlace, createScene, detailsOf, placeOf } from '/scene.js';
 
 const OPENING = 8 * 60;
@@ -41,20 +41,6 @@ function clock(total) {
 
 function span(start, end) {
     return clock(start) + ' – ' + clock(end);
-}
-
-/** Date and time on campus, which can differ from the visitor's own time zone. */
-function campusNow() {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-        timeZone: session?.timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    }).formatToParts(new Date()).map(part => [part.type, part.value]));
-    return { date: [parts.year, parts.month, parts.day].join('-'), minute: minutes(parts.hour + ':' + parts.minute) };
-}
-
-function shiftDate(from, offset) {
-    const [year, month, day] = from.split('-').map(Number);
-    return new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10);
 }
 
 /** The first minute of the chosen day that can still be booked, rounded up to a quarter of an hour. */

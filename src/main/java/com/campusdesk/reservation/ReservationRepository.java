@@ -24,6 +24,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
     @EntityGraph(attributePaths = "room")
     List<Reservation> findAll(Specification<Reservation> filter, Sort sort);
 
+    List<Reservation> findByDateBetween(LocalDate first, LocalDate last);
+
     List<Reservation> findByStudentUsernameOrderByDateAscStartTimeAscIdAsc(String studentUsername);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

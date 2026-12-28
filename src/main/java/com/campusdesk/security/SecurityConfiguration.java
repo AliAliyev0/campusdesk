@@ -33,7 +33,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/reservations/mine").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/reservations/*/cancel").hasAnyRole("STUDENT", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/reservations/*/check-in").hasRole("STUDENT")
-                        .requestMatchers("/admin.html", "/admin.js", "/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin.html", "/admin.js", "/usage.html", "/usage.js",
+                                "/api/admin/**").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
