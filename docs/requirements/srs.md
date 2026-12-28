@@ -52,8 +52,8 @@ There is no external client. The team acts as the client; client decisions are m
 | Check-in period (CR-2, confirmed 2026-12-28) | From 15 minutes before until 15 minutes after the start, both included |
 | No check-in (CR-2, confirmed 2026-12-28) | The reservation is cancelled with the reason "No check-in" and the room becomes free |
 | Reminder (CR-2, confirmed 2026-12-28) | 2 hours before the start, while the student can still cancel |
-| Weekly reservations (CR-2, *proposed*, implemented) | At most 4 weeks; all chosen weeks are booked or none |
-| Waiting list (CR-2, *proposed*, implemented) | All waiting students are notified; the first to book gets the time |
+| Weekly reservations (CR-2, confirmed 2026-12-28) | At most 4 weeks; all chosen weeks are booked or none |
+| Waiting list (CR-2, confirmed 2026-12-28) | All waiting students are notified; the first to book gets the time |
 
 ### 1.6 Reservation statuses
 
