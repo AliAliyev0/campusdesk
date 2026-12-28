@@ -78,7 +78,7 @@ The page uses `GET /api/reservations/mine` and
 
 ## Manage reservations and rooms as admin
 
-Sign in as `facilities` with the same demo password and open **Administration** in the header
+Sign in as `facilities` with the same demo password and open **Admin** in the header
 (`/admin.html`). The admin sees all reservations, filters them by room, date and status,
 cancels any confirmed reservation without a deadline, and closes or reopens a room.
 A closed room accepts no new bookings; existing reservations are kept.
