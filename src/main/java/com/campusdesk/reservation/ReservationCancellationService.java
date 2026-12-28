@@ -23,12 +23,14 @@ public class ReservationCancellationService {
     private final ReservationRepository reservations;
     private final CancellationRule rule;
     private final CancellationReasonRule reasonRule;
+    private final NotificationService notifications;
 
     public ReservationCancellationService(ReservationRepository reservations, CancellationRule rule,
-            CancellationReasonRule reasonRule) {
+            CancellationReasonRule reasonRule, NotificationService notifications) {
         this.reservations = reservations;
         this.rule = rule;
         this.reasonRule = reasonRule;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true)
@@ -51,6 +53,7 @@ public class ReservationCancellationService {
 
             if (actor.admin()) {
                 reservation.cancelByAdmin(reason, note);
+                notifications.cancelledByAdmin(reservation);
             } else {
                 reservation.transitionTo(ReservationStatus.Cancelled);
             }

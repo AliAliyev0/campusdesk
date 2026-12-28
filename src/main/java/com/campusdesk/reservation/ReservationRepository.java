@@ -1,6 +1,7 @@
 package com.campusdesk.reservation;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -64,6 +65,19 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
             @Param("date") LocalDate date,
             @Param("startedBefore") LocalTime startedBefore,
             @Param("now") LocalTime now);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select booking from Reservation booking
+            where booking.status = com.campusdesk.reservation.ReservationStatus.Confirmed
+                and booking.remindAt <= :now
+                and (booking.date > :today or (booking.date = :today and booking.startTime > :time))
+            order by booking.id
+            """)
+    List<Reservation> findToRemind(
+            @Param("now") LocalDateTime now,
+            @Param("today") LocalDate today,
+            @Param("time") LocalTime time);
 
     @Query(value = "select id from reservation_quota_locks where id = :id for update", nativeQuery = true)
     int lockQuotaBucket(@Param("id") int id);

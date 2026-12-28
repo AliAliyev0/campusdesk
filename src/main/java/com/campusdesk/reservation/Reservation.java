@@ -65,6 +65,9 @@ public class Reservation {
     @Column(name = "missed_at")
     private LocalDateTime missedAt;
 
+    @Column(name = "remind_at")
+    private LocalDateTime remindAt;
+
     protected Reservation() {
     }
 
@@ -99,6 +102,11 @@ public class Reservation {
     public void miss(LocalDateTime time) {
         transitionTo(ReservationStatus.Cancelled);
         missedAt = Objects.requireNonNull(time, "time");
+    }
+
+    /** Sets when the student is due to be reminded, or null for no reminder. */
+    public void remindAt(LocalDateTime time) {
+        remindAt = time;
     }
 
     public Long getId() {
