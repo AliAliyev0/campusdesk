@@ -27,6 +27,7 @@ One work item = one user-visible behaviour, rule, document section or pipeline c
 4. CI is green on the merged revision.
 5. Affected documentation (SRS, diagrams, setup guide) is updated.
 6. No unresolved critical defect blocks the intended use.
+7. A new check, test script or pipeline gate has been seen failing once, and the PR says how (lesson from the defect log, CD-32).
 
 ## Roles
 - **Product Owner (Ali):** orders the backlog, talks to the client, approves requirement changes.
