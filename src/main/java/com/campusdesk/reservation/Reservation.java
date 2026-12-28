@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
 
+import com.campusdesk.reservation.rules.CancellationReason;
+
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -48,6 +50,14 @@ public class Reservation {
     @Column(nullable = false, length = 16)
     private ReservationStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "cancellation_reason", length = 16)
+    private CancellationReason cancellationReason;
+
+    @Column(name = "cancellation_note", length = 200)
+    private String cancellationNote;
+
     protected Reservation() {
     }
 
@@ -65,6 +75,13 @@ public class Reservation {
             throw new IllegalStateException("Cannot transition reservation from " + status + " to " + next);
         }
         status = next;
+    }
+
+    /** Cancels the reservation for the facilities office. The note is kept only for the reason Other. */
+    public void cancelByAdmin(CancellationReason reason, String note) {
+        transitionTo(ReservationStatus.Cancelled);
+        cancellationReason = Objects.requireNonNull(reason, "reason");
+        cancellationNote = reason == CancellationReason.Other ? note.strip() : null;
     }
 
     public Long getId() {
@@ -93,5 +110,14 @@ public class Reservation {
 
     public ReservationStatus getStatus() {
         return status;
+    }
+
+    /** Why an admin cancelled the reservation, or null when no admin did. */
+    public CancellationReason getCancellationReason() {
+        return cancellationReason;
+    }
+
+    public String getCancellationNote() {
+        return cancellationNote;
     }
 }

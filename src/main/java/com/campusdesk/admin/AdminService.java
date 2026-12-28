@@ -10,6 +10,7 @@ import com.campusdesk.reservation.ReservationRepository;
 import com.campusdesk.reservation.ReservationStatus;
 import com.campusdesk.reservation.Room;
 import com.campusdesk.reservation.RoomRepository;
+import com.campusdesk.reservation.rules.CancellationReason;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import org.springframework.data.domain.Sort;
@@ -61,13 +62,14 @@ public class AdminService {
 
     public record AdminReservation(Long id, Long roomId, String roomName, String student, LocalDate date,
             @JsonFormat(pattern = "HH:mm") LocalTime start, @JsonFormat(pattern = "HH:mm") LocalTime end,
-            ReservationStatus status) {
+            ReservationStatus status, CancellationReason cancellationReason, String cancellationNote) {
 
         private static AdminReservation from(Reservation reservation) {
             Room room = reservation.getRoom();
             return new AdminReservation(reservation.getId(), room.getId(), room.getName(),
                     reservation.getStudentUsername(), reservation.getDate(), reservation.getStartTime(),
-                    reservation.getEndTime(), reservation.getStatus());
+                    reservation.getEndTime(), reservation.getStatus(), reservation.getCancellationReason(),
+                    reservation.getCancellationNote());
         }
     }
 

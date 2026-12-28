@@ -76,3 +76,16 @@ export function dayName(date, long = false) {
     return new Intl.DateTimeFormat('en-GB', { weekday: style, day: 'numeric', month: style })
         .format(new Date(date + 'T00:00:00')).replace(',', '');
 }
+
+/** The reasons an admin can choose for a cancellation. */
+export const CANCELLATION_REASONS = {
+    Maintenance: 'Room maintenance or defect',
+    Event: 'Room needed for an exam or event',
+    RuleViolation: 'Reservation breaks the rules',
+    Other: 'Other'
+};
+
+/** Why an admin cancelled the reservation, or an empty text when no admin did. */
+export function cancellationReason({ cancellationReason: reason, cancellationNote: note }) {
+    return note || (CANCELLATION_REASONS[reason] ?? '');
+}

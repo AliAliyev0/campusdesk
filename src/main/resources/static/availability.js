@@ -1,4 +1,4 @@
-import { $, api, button, dayName, element, notify, post, session, startSession } from '/common.js';
+import { $, api, button, cancellationReason, dayName, element, notify, post, session, startSession } from '/common.js';
 import { byPlace, createScene, detailsOf, placeOf } from '/scene.js';
 
 const OPENING = 8 * 60;
@@ -370,11 +370,14 @@ async function refresh() {
 function renderBooking(booking, current) {
     const row = element('li', current ? 'booking-row' : 'booking-row quiet');
     const actions = element('div', 'row-actions');
-    if (current) {
+    if (current && booking.status === 'Confirmed') {
         actions.append(button('Cancel booking', () => cancelBooking(booking), {
             className: 'danger',
             label: 'Cancel booking of ' + booking.roomName + ', ' + dayName(booking.date) + ', ' + booking.start
         }));
+    } else if (cancellationReason(booking)) {
+        actions.classList.add('cancelled');
+        actions.append(element('span', '', 'Cancelled by the admin'), element('small', '', cancellationReason(booking)));
     } else {
         actions.append(element('span', '', booking.status === 'Confirmed' ? 'Over' : booking.status));
     }
@@ -396,7 +399,8 @@ async function loadBookings() {
         return;
     }
     const now = campusNow();
-    const isCurrent = booking => booking.status === 'Confirmed'
+    // A coming booking that the admin cancelled stays in the list, so that the student notices it.
+    const isCurrent = booking => (booking.status === 'Confirmed' || cancellationReason(booking))
         && (booking.date > now.date || (booking.date === now.date && minutes(booking.end) > now.minute));
     const current = bookings.filter(isCurrent);
     const earlier = bookings.filter(booking => !isCurrent(booking)).reverse();
@@ -404,7 +408,7 @@ async function loadBookings() {
     $('#earlier').hidden = !earlier.length;
     $('#earlier summary').textContent = 'Past and cancelled (' + earlier.length + ')';
     $('#earlier ol').replaceChildren(...earlier.map(booking => renderBooking(booking, false)));
-    notify(bookingsNotice, current.length ? '' : 'You have no upcoming bookings. Choose a lit room above to book it.');
+    notify(bookingsNotice, current.some(booking => booking.status === 'Confirmed') ? '' : 'You have no upcoming bookings. Choose a lit room above to book it.');
 }
 
 async function cancelBooking(booking) {
