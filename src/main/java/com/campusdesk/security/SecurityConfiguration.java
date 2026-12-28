@@ -25,7 +25,8 @@ public class SecurityConfiguration {
         return http
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.css", "/common.js", "/availability.js",
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.css", "/common.js", "/scene.js",
+                                "/availability.js", "/scene/*", "/fonts/*",
                                 "/api/session", "/api/rooms", "/api/rooms/*/availability", "/actuator/health")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reservations").hasRole("STUDENT")

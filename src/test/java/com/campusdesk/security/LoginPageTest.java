@@ -53,7 +53,8 @@ class LoginPageTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/app.css", "/common.js", "/availability.js"})
+    @ValueSource(strings = {"/", "/app.css", "/common.js", "/scene.js", "/availability.js", "/scene/base.webp",
+            "/scene/lab-lit.webp", "/scene/study-b-closed.webp", "/fonts/instrument-sans-latin.woff2"})
     void pageFilesArePublic(String path) throws Exception {
         mvc.perform(get(path)).andExpect(status().isOk());
     }

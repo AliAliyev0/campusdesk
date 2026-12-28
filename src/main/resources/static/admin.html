@@ -3,62 +3,56 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Administration – CampusDesk</title>
+    <title>Admin – CampusDesk</title>
     <link rel="stylesheet" href="/app.css">
     <script src="/admin.js" type="module"></script>
 </head>
-<body>
-    <header class="site-header">
-        <div class="shell">
-            <a class="brand" href="/">CampusDesk</a>
-            <nav class="site-nav" aria-label="Pages">
-                <a href="/">Rooms</a>
-                <a id="admin-link" href="/admin.html" aria-current="page">Administration</a>
-            </nav>
-            <div class="account">
-                <span id="account-name" class="muted"></span>
-                <a id="sign-in" class="button" href="/login" hidden>Sign in</a>
-                <button id="sign-out" type="button" hidden>Sign out</button>
-            </div>
+<body class="admin">
+    <header class="site-header shell">
+        <a class="brand" href="/">CampusDesk</a>
+        <nav class="site-nav" aria-label="Pages">
+            <a href="/">Rooms</a>
+            <a id="admin-link" href="/admin.html" aria-current="page">Admin</a>
+        </nav>
+        <div class="account">
+            <span id="account-name" class="muted"></span>
+            <a id="sign-in" class="button" href="/login" hidden>Sign in</a>
+            <button id="sign-out" class="plain" type="button" hidden>Sign out</button>
         </div>
     </header>
-    <main class="shell">
-        <h1>Administration</h1>
+    <main>
+        <div class="title-row shell">
+            <h1 id="headline">Rooms</h1>
+            <p id="rooms-notice" class="notice" role="status"></p>
+        </div>
+        <div id="stage" class="stage">
+            <ul id="rooms" class="labels" aria-label="Rooms"></ul>
+        </div>
+        <ul id="more-rooms" class="more-rooms shell" aria-label="More rooms"></ul>
 
-        <section class="section" aria-labelledby="rooms-heading">
-            <h2 id="rooms-heading">Rooms</h2>
-            <ul id="rooms" class="room-list"></ul>
-            <p id="rooms-notice" class="notice" role="status">Loading rooms…</p>
-        </section>
-
-        <section class="section" aria-labelledby="reservations-heading">
-            <h2 id="reservations-heading">Reservations</h2>
-            <form id="filters" class="filters" aria-label="Filter reservations">
-                <div>
-                    <label for="room">Room</label>
-                    <select id="room" name="roomId"><option value="">All rooms</option></select>
+        <section class="panel" aria-labelledby="reservations-heading">
+            <div class="shell">
+                <div class="panel-title">
+                    <h2 id="reservations-heading">Reservations</h2>
+                    <form id="filters" class="filters" aria-label="Filter reservations">
+                        <select id="room" name="roomId" aria-label="Room"><option value="">All rooms</option></select>
+                        <input id="date" name="date" type="date" aria-label="Date">
+                        <select id="status" name="status" aria-label="Status">
+                            <option value="">Any status</option>
+                            <option>Confirmed</option>
+                            <option>Cancelled</option>
+                            <option>Completed</option>
+                        </select>
+                    </form>
                 </div>
-                <div>
-                    <label for="date">Date</label>
-                    <input id="date" name="date" type="date">
-                </div>
-                <div>
-                    <label for="status">Status</label>
-                    <select id="status" name="status">
-                        <option value="">Any status</option>
-                        <option>Confirmed</option>
-                        <option>Cancelled</option>
-                        <option>Completed</option>
-                    </select>
-                </div>
-            </form>
-            <p id="reservations-notice" class="notice" role="status">Loading reservations…</p>
-            <table id="reservations" hidden>
-                <thead>
-                    <tr><th>Day</th><th>Time</th><th>Room</th><th>Student</th><th>Status</th><th><span hidden>Action</span></th></tr>
-                </thead>
-                <tbody></tbody>
-            </table>
+                <p id="reservations-notice" class="notice" role="status">Loading reservations…</p>
+                <table id="reservations" hidden>
+                    <thead>
+                        <tr><th>Day</th><th>Time</th><th>Room</th><th>Student</th><th>Status</th><th><span hidden>Action</span></th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
         </section>
     </main>
 </body>

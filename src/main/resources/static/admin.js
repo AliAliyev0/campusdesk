@@ -1,4 +1,5 @@
 import { $, api, button, dayName, element, notify, post, startSession } from '/common.js';
+import { byPlace, createScene, placeOf } from '/scene.js';
 
 const filters = $('#filters');
 const roomFilter = $('#room');
@@ -6,26 +7,42 @@ const roomsNotice = $('#rooms-notice');
 const table = $('#reservations');
 const reservationsNotice = $('#reservations-notice');
 
+const scene = createScene($('#stage'));
+
 let listRequest;
 
 function renderRoom(room) {
-    const row = element('li');
-    const detail = element('div');
-    detail.append(element('div', 'room-name', room.name),
-        element('div', room.open ? 'room-note' : 'room-note closed', room.open ? 'Open' : 'Closed for booking'));
-    const action = room.open ? 'Close' : 'Reopen';
-    const change = button(action, () => changeRoom(room, change), { label: action + ' ' + room.name });
-    row.append(detail, change);
-    return row;
+    const item = element('li');
+    item.dataset.place = placeOf(room);
+    const label = element('div', 'room-label');
+    label.dataset.state = room.open ? 'lit' : 'closed';
+    label.append(element('strong', '', room.name), element('span', '', room.open ? 'Open' : 'Closed'));
+    const change = button('', () => changeRoom(room, change), { className: 'switch', label: room.name + ' open for booking' });
+    change.id = 'room-' + room.id;
+    change.setAttribute('role', 'switch');
+    change.setAttribute('aria-checked', room.open);
+    item.append(label, change);
+    return item;
+}
+
+function headline(rooms) {
+    const open = rooms.filter(room => room.open).length;
+    if (open === rooms.length) {
+        return 'All rooms are open';
+    }
+    const count = ['No', 'One', 'Two', 'Three', 'Four', 'Five'][open] ?? open;
+    return count + (open === 1 ? ' room is open' : ' rooms are open');
 }
 
 async function loadRooms() {
-    const rooms = await api('/api/rooms');
-    $('#rooms').replaceChildren(...rooms.map(renderRoom));
+    const rooms = (await api('/api/rooms')).sort(byPlace);
+    rooms.forEach(room => scene.show(room, room.open ? 'lit' : 'closed'));
+    $('#rooms').replaceChildren(...rooms.filter(room => placeOf(room) >= 0).map(renderRoom));
+    $('#more-rooms').replaceChildren(...rooms.filter(room => placeOf(room) < 0).map(renderRoom));
+    $('#headline').textContent = rooms.length ? headline(rooms) : 'There are no rooms yet';
     const selected = roomFilter.value;
     roomFilter.replaceChildren(new Option('All rooms', ''), ...rooms.map(room => new Option(room.name, room.id)));
     roomFilter.value = selected;
-    notify(roomsNotice, rooms.length ? '' : 'There are no rooms yet.');
 }
 
 async function changeRoom(room, control) {
@@ -33,6 +50,7 @@ async function changeRoom(room, control) {
     try {
         const changed = await post('/api/admin/rooms/' + room.id + (room.open ? '/close' : '/reopen'));
         await loadRooms();
+        $('#' + control.id)?.focus({ preventScroll: true });
         notify(roomsNotice, changed.name + (changed.open ? ' is open for booking again.'
             : ' is closed. Existing reservations are kept.'), 'success');
     } catch (error) {

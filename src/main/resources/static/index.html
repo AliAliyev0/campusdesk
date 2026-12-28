@@ -8,45 +8,71 @@
     <script src="/availability.js" type="module"></script>
 </head>
 <body>
-    <header class="site-header">
-        <div class="shell">
-            <a class="brand" href="/">CampusDesk</a>
-            <nav class="site-nav" aria-label="Pages">
-                <a href="/" aria-current="page">Rooms</a>
-                <a id="admin-link" href="/admin.html" hidden>Administration</a>
-            </nav>
-            <div class="account">
-                <span id="account-name" class="muted"></span>
-                <a id="sign-in" class="button" href="/login" hidden>Sign in</a>
-                <button id="sign-out" type="button" hidden>Sign out</button>
-            </div>
+    <header class="site-header shell">
+        <a class="brand" href="/">CampusDesk</a>
+        <nav class="site-nav" aria-label="Pages">
+            <a href="/" aria-current="page">Rooms</a>
+            <a id="bookings-link" href="#my-bookings" hidden>Your bookings</a>
+            <a id="admin-link" href="/admin.html" hidden>Admin</a>
+        </nav>
+        <div class="account">
+            <span id="account-name" class="muted"></span>
+            <a id="sign-in" class="button" href="/login" hidden>Sign in</a>
+            <button id="sign-out" class="plain" type="button" hidden>Sign out</button>
         </div>
     </header>
-    <main class="shell">
-        <div class="title-row">
-            <div>
-                <h1 id="day">Rooms</h1>
-                <p id="hint" class="muted"></p>
+    <main>
+        <div class="title-row shell">
+            <h1 id="headline">Rooms</h1>
+            <div class="week" role="group" aria-label="Day">
+                <div class="week-title">
+                    <span id="month" class="muted"></span>
+                    <button id="today" class="plain" type="button">Today</button>
+                </div>
+                <button id="previous-week" class="step" type="button" aria-label="Previous week">‹</button>
+                <div id="days" class="days"></div>
+                <button id="next-week" class="step" type="button" aria-label="Next week">›</button>
             </div>
-            <form id="date-form" class="date-controls" aria-label="Day">
-                <button id="previous-day" class="step" type="button" aria-label="Previous day">‹</button>
-                <input id="date" type="date" aria-label="Date" required>
-                <button id="next-day" class="step" type="button" aria-label="Next day">›</button>
-                <button id="today" type="button">Today</button>
-            </form>
         </div>
 
-        <p id="notice" class="notice" role="status" tabindex="-1"></p>
-        <div id="board" class="board" aria-busy="true"></div>
+        <div id="stage" class="stage" aria-busy="true">
+            <ul id="rooms" class="labels" aria-label="Rooms"></ul>
+        </div>
+        <ul id="more-rooms" class="more-rooms shell" aria-label="More rooms"></ul>
 
-        <section id="my-bookings" class="section" aria-labelledby="my-bookings-heading" hidden>
-            <h2 id="my-bookings-heading">Your bookings</h2>
-            <p id="my-bookings-notice" class="notice" role="status"></p>
-            <ol id="upcoming"></ol>
-            <details id="earlier" hidden>
-                <summary></summary>
-                <ol></ol>
-            </details>
+        <form id="booking" class="dock shell" hidden>
+            <p id="schedule-title" class="muted"></p>
+            <div class="timeline">
+                <ol id="schedule" aria-labelledby="schedule-title"></ol>
+                <div id="ticks" aria-hidden="true"></div>
+                <div id="pick" class="pick" aria-hidden="true"><span></span></div>
+                <input id="start" type="range" step="15" aria-label="Start time">
+            </div>
+            <div class="controls">
+                <p id="notice" class="notice" role="status" tabindex="-1"></p>
+                <fieldset class="lengths">
+                    <legend>For</legend>
+                    <label><input type="radio" name="length" value="30"><span>30 min</span></label>
+                    <label><input type="radio" name="length" value="60" checked><span>1 h</span></label>
+                    <label><input type="radio" name="length" value="90"><span>1.5 h</span></label>
+                    <label><input type="radio" name="length" value="120"><span>2 h</span></label>
+                </fieldset>
+                <button id="book" class="primary" type="submit" hidden></button>
+                <a id="sign-in-to-book" class="button primary" href="/login" hidden>Sign in to book</a>
+            </div>
+        </form>
+        <p id="load-notice" class="notice shell" role="status"></p>
+
+        <section id="my-bookings" class="panel" aria-labelledby="my-bookings-heading" hidden>
+            <div class="shell">
+                <h2 id="my-bookings-heading">Your bookings</h2>
+                <p id="my-bookings-notice" class="notice" role="status"></p>
+                <ol id="upcoming"></ol>
+                <details id="earlier" hidden>
+                    <summary></summary>
+                    <ol></ol>
+                </details>
+            </div>
         </section>
     </main>
 </body>
