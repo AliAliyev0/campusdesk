@@ -45,7 +45,7 @@ Requests go through a REST API to a service that applies the rules in a fixed or
 
 | Level | What | Result |
 |---|---|---|
-| Unit, service, API and PostgreSQL integration tests | 102 tests | Pass in CI |
+| Unit, service, API and PostgreSQL integration tests | 102 tests | Pass in CI (105 with the acceptance tests) |
 | Acceptance tests over HTTP | 3 scenarios: book, conflict, cancel and rebook | Pass in CI |
 | Concurrency | 100 simultaneous requests, 10 rounds | Exactly 1 booking each time |
 | Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (90 of 90) |
