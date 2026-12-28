@@ -5,6 +5,7 @@ Process: a change request (CR) is recorded here with an ID, requester, reason, a
 | ID | Date | Requester | Summary | Status | SRS version |
 |---|---|---|---|---|---|
 | CR-1 | 2026-12-15 | Product Owner, for the facilities office | Per-student daily booking quota | Approved | 1.0 → 1.1 |
+| CR-2 | 2026-12-28 | Product Owner, for the facilities office | Nine more reservation features in v1.0.0 | Scope approved, rule values proposed | 1.1 → 1.2 |
 
 ## CR-1 — Per-student daily booking quota
 
@@ -36,3 +37,35 @@ Each booking locks the row selected by its student/date hash before locking the
 room. Hash collisions serialize requests but do not combine their quota counts.
 This preserves existing reservations and enforces the approved limit across
 rooms, including concurrent requests, with the approved CR-1 rejection message.
+
+## CR-2 — More reservation features in v1.0.0
+
+| Field | Content |
+|---|---|
+| ID | CR-2 |
+| Date raised | 2026-12-28 |
+| Requester | Ali Aliyev, Product Owner (client role) |
+| Change | Nine features are added to v1.0.0; see the table below. |
+| Reason | While trying the student and admin pages, the Product Owner cancelled a student's reservation as admin. The student saw neither who cancelled it nor why. The other features came up in the same review. |
+| Earlier decision | The proposal (§6) deferred notifications, recurring reservations, the waiting list and check-in on purpose. CR-2 replaces that decision. |
+| Affected requirements | **New:** UR-9 to UR-17, SR-20 to SR-28. **Updated:** SRS §1.2, §1.5, A-5. **Unchanged but to be re-verified:** SR-1, SR-6, SR-7, SR-9 to SR-14, SR-19. |
+| Impact — design | New columns and tables through added migrations only. New endpoints for the student and the admin. |
+| Impact — tests | Each rule is developed test-first. The full regression suite must stay green. |
+| Impact — schedule | Three days are left until the delivery on 2026-12-31, and open Sprint 3 items remain. |
+| Impact — risk | **High.** Several features change booking and cancellation, which are already accepted. Order of work: CD-44, CD-45, CD-46, then the others. A feature that is not finished and tested in time is left out of the release and listed in the final report. |
+| Decision | Scope **approved**. Rule values marked *proposed* need the Product Owner's confirmation before they are implemented. |
+| Approved by | Ali Aliyev, Product Owner (client role) |
+| Approval date | 2026-12-28 |
+| SRS version | 1.1 → **1.2** |
+
+| Feature | Requirements | Issue |
+|---|---|---|
+| Reason for a cancellation by the admin | UR-9, SR-20 | CD-44 |
+| Check-in | UR-10, SR-21 | CD-45 |
+| Usage statistics | UR-11, SR-22 | CD-46 |
+| Notifications | UR-12, SR-23 | CD-47 |
+| Information about a closed room | UR-13, SR-24 | CD-48 |
+| Closing rooms for a period | UR-14, SR-25 | CD-49 |
+| Weekly reservations | UR-15, SR-26 | CD-50 |
+| Waiting list | UR-16, SR-27 | CD-51 |
+| Page with past reservations | UR-17, SR-28 | CD-52 |

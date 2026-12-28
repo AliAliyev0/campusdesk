@@ -20,7 +20,7 @@ All four planned features work: availability, reservation, cancellation and the 
 | 3. Cancellation; the slot can be booked again | Done | CD-19, AT-3 |
 | 4. Admin view: all reservations, cancel any, close a room | Done | CD-28, AT-4 |
 
-Deferred from the start: university sign-in, notifications, recurring bookings, waiting list, equipment search, mobile app, check-in (proposal §6).
+Deferred from the start: university sign-in, notifications, recurring bookings, waiting list, equipment search, mobile app, check-in (proposal §6). On 2026-12-28, CR-2 added nine features to v1.0.0, including four of these: notifications, recurring bookings, the waiting list and check-in. **To complete:** which of them are in the release.
 
 ## 3. Main decisions
 
@@ -33,9 +33,11 @@ Deferred from the start: university sign-in, notifications, recurring bookings, 
 | One class per business rule, developed test-first | Rules carry the most risk | Rules are testable alone; it also hid defect D-1 |
 | Migrations only add | An older version must still start after a rollback | Renaming or dropping takes two releases |
 
-## 4. Requirement change
+## 4. Requirement changes
 
-CR-1 limits a student to 2 Confirmed reservations per day. It was approved on 2026-12-15, raised the SRS to v1.1 and was implemented test-first (CD-23). The estimate said "no schema change". Concurrent tests then showed that counting alone is not enough across rooms, so migration V2 adds lock rows. Record: [change-log.md](../requirements/change-log.md).
+CR-1 limits a student to 2 Confirmed reservations per day. It was approved on 2026-12-15, raised the SRS to v1.1 and was implemented test-first (CD-23). The estimate said "no schema change". Concurrent tests then showed that counting alone is not enough across rooms, so migration V2 adds lock rows.
+
+CR-2 adds nine features to v1.0.0 (CD-44 to CD-52). Its scope was approved on 2026-12-28 and raised the SRS to v1.2. The main risk is the short time before the delivery. Record of both: [change-log.md](../requirements/change-log.md).
 
 ## 5. Design
 
