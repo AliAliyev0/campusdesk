@@ -42,7 +42,7 @@ Flyway only migrates forward: rolling back the application does **not** undo a m
 
 **Rule for new migrations:** only add. To rename or drop, add the new column first, and remove the old one in a later release, when no version that uses it can come back.
 
-Going back past the existing migrations: V2 only adds a table and an index, so a version from before V2 can start on it, but it does not enforce the daily quota.
+Going back past the existing migrations: V2 only adds a table and an index, so a version from before V2 can start on it, but it does not enforce the daily quota. V3 only adds two optional columns, so a version from before V3 can start on it, but its cancellations store no reason.
 
 ## 4. Rehearsal, 2026-12-28
 

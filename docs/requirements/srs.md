@@ -145,7 +145,7 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 - **Precondition:** Lab 2 is open and has two Confirmed reservations next Monday.
 - **Normal flow:**
   1. The admin filters reservations by room Lab 2 and next Monday (SR-13).
-  2. The admin cancels both reservations; no deadline applies to admins (SR-11).
+  2. The admin cancels both reservations with the reason "Room maintenance or defect" (SR-20); no deadline applies to admins (SR-11). Their owners see the reason.
   3. The admin closes Lab 2 (SR-14).
   4. A student tries to book Lab 2 → rejected with "Room is closed" (SR-14, SR-8).
   5. After maintenance the admin reopens Lab 2 and bookings are accepted again.
@@ -177,11 +177,11 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 |---|---|
 | Function | Cancel a reservation |
 | Description | Cancels a Confirmed reservation if the requesting user is allowed to. |
-| Inputs | Reservation ID, requesting user (ID and role), current time |
+| Inputs | Reservation ID, requesting user (ID and role), current time; for an admin also the reason and, for *other*, a note (SR-20) |
 | Source | Student's reservation list or admin view |
 | Outputs | Updated reservation with status Cancelled, or a rejection message |
 | Destination | Requesting user; availability view (SR-1) |
-| Action | Apply decision table DT-1. If allowed, set status to Cancelled and save. If not, return the matching rejection message. |
+| Action | Apply decision table DT-1. For an admin, check that a reason is given (SR-20). If allowed, set status to Cancelled and save it with the admin's reason. If not, return the matching rejection message. |
 | Requires | Reservation exists and is Confirmed |
 | Precondition | User is authenticated (SR-16) |
 | Postcondition | If allowed: status is Cancelled and the slot is free for new reservations (SR-12). If not: reservation unchanged. |

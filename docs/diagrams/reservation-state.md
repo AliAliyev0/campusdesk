@@ -33,7 +33,7 @@ stateDiagram-v2
 | Requested | Validation | All rules pass | Confirmed | SR-3 … SR-7, SR-14, SR-18 |
 | Requested | Validation | A rule fails | (rejected, not stored) | SR-8 |
 | Confirmed | Owner cancels | Now ≤ start − 1 h | Cancelled | SR-9 |
-| Confirmed | Admin cancels | — | Cancelled | SR-11 |
+| Confirmed | Admin cancels | A reason is given | Cancelled | SR-11, SR-20 |
 | Confirmed | End time passes | — | Completed | A-5 |
 | Cancelled | any | — | (no transition, final) | SR-17 |
 | Completed | any | — | (no transition, final) | SR-17 |

@@ -72,17 +72,23 @@ Set `CAMPUSDESK_TIME_ZONE` to use a different IANA time zone in Compose.
 Sign in as a student to see your own reservations. A confirmed reservation can
 be cancelled until one hour before its start, inclusive. The cancelled entry
 stays in your list, and the schedule is refreshed so another student can book
-the interval. The cancellation endpoint also accepts authenticated administrators.
+the interval. When an admin cancels a coming reservation, it stays in your list with
+*Cancelled by the admin* and the reason.
 
 The page uses `GET /api/reservations/mine` and
 `POST /api/reservations/{id}/cancel` with the existing session and CSRF token.
 
 ## Manage reservations and rooms as admin
 
-Sign in as `facilities` with the same demo password and open **Administration** in the header
+Sign in as `facilities` with the same demo password and open **Admin** in the header
 (`/admin.html`). The admin sees all reservations, filters them by room, date and status,
 cancels any confirmed reservation without a deadline, and closes or reopens a room.
 A closed room accepts no new bookings; existing reservations are kept.
+
+Cancelling needs a reason, which the student sees: room maintenance or defect, exam or event,
+reservation breaks the rules, or other with a note of up to 200 characters. The page sends
+`{"reason": "Maintenance"}` (or `Event`, `RuleViolation`, `Other` with `"note"`) to
+`POST /api/reservations/{id}/cancel`; without a valid reason the answer is HTTP 422.
 
 The page uses `GET /api/admin/reservations?roomId=&date=&status=`,
 `POST /api/admin/rooms/{id}/close` and `POST /api/admin/rooms/{id}/reopen`.

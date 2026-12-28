@@ -9,6 +9,7 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 | 3 | CD-11 (review follow-up) | Booking service applies the duration rule before saving (SR-3, SR-4, SR-8) | Ali | `f75a62c` — CI failed (3 of 16 tests) | `dd8eab3` — CI green, 40 tests | none needed (see notes) |
 | 4 | CD-12 | Opening hours: 08:00–22:00 inclusive (SR-5) | Jalil | `7a45487` — 6 of 23 tests failed | `de8e574` — 23 of 23 passed | CD-12 Refactor — full 47-test suite passed |
 | 5 | CD-18 | Cancellation authority: owner until 1 h before start, admin always, others never (SR-9, SR-10, SR-11, DT-1) | Ali | `f86c82c` — CI failed (3 of 6 tests) | `d530edd` — CI green | `549e52c` — CI green, 63 tests |
+| 6 | CD-44 | Reason of an admin cancellation: required, with a note for *other* (SR-20) | Ali | `330b6b0` — 10 of 33 selected tests failed (run locally) | `0009258` — 142 of 142 passed (run locally) | none needed |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -159,3 +160,18 @@ After syncing the CD-11 follow-up, the booking service runs both validations bef
 
 **Notes.** The check order follows DT-1: a non-owner gets the ownership message even when it is also too late. The rule does not change the reservation status; CD-19 calls it and then moves the reservation from Confirmed to Cancelled.
 
+## Cycle 6 — Reason of an admin cancellation (CD-44)
+
+**Red** (`330b6b0`). `CancellationReasonRule.check` was an empty stub, and the reason was neither stored nor returned.
+
+| Test | Input | Expected |
+|---|---|---|
+| adminMustChooseAReason | admin, no reason | Rejected: "Choose a reason for the cancellation" |
+| aNamedReasonNeedsNoNote | admin, each reason except *Other*, no note | Allowed |
+| otherNeedsANote | admin, *Other* with no, an empty or a blank note | Rejected: "Describe the reason in the note" |
+| aNoteCanHaveUpTo200Characters | admin, *Other* with 200 and 201 characters | Allowed (boundary) and rejected |
+| aStudentNeedsNoReason | student, no reason | Allowed |
+
+The API tests also check that a rejected request changes nothing, that the owner and the admin see the reason, that a student's own cancellation carries no reason even when the request contains one, and that a cancellation without a stored reason still loads.
+
+**Green** (`0009258`). The rule, migration V3 with two optional columns, the reason in both reservation lists, and the pages.
