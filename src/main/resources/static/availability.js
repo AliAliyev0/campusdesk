@@ -1,4 +1,4 @@
-import { $, api, button, campusNow, cancellationReason, dayName, element, notify, post, session, shiftDate, startSession } from '/common.js';
+import { $, api, button, campusNow, cancellationReason, dayName, element, notify, outcome, post, session, shiftDate, startSession } from '/common.js';
 import { byPlace, createScene, detailsOf, placeOf } from '/scene.js';
 
 const OPENING = 8 * 60;
@@ -380,25 +380,20 @@ function stateOf(booking) {
     return now.minute > minutes(booking.start) - CANCEL_BEFORE ? 'soon' : booking.status;
 }
 
-function renderBooking(booking, current) {
-    const row = element('li', current ? 'booking-row' : 'booking-row quiet');
+function renderBooking(booking) {
+    const row = element('li', 'booking-row');
     const actions = element('div', 'row-actions');
     const name = booking.roomName + ', ' + dayName(booking.date) + ', ' + booking.start;
     const state = stateOf(booking);
-    const say = (text, detail = '') => {
+    const say = (text, detail) => {
         actions.classList.add('told');
         actions.append(element('span', '', text), element('small', '', detail));
     };
-    if (state === 'missed') {
+    if (state === 'missed' || state === 'cancelled by the admin') {
         actions.classList.add('bad');
-        say('Cancelled', 'No check-in until ' + booking.checkInUntil);
-    } else if (state === 'cancelled by the admin') {
-        actions.classList.add('bad');
-        say('Cancelled by the admin', cancellationReason(booking));
+        say(...outcome(booking));
     } else if (state === 'checked in') {
         say('You are checked in', 'Since ' + booking.checkedInAt);
-    } else if (!current) {
-        actions.append(element('span', '', booking.status === 'Confirmed' ? 'Over' : booking.status));
     } else if (state === 'check-in open') {
         actions.append(button('I’m here', () => checkIn(booking), {
             className: 'primary', label: 'I’m here: check in to ' + name
@@ -408,8 +403,8 @@ function renderBooking(booking, current) {
             className: 'danger', label: 'Cancel booking of ' + name
         }));
     }
-    const room = element(current ? 'strong' : 'span', '', booking.roomName);
-    if (current && booking.status === 'Confirmed' && !booking.checkedInAt) {
+    const room = element('strong', '', booking.roomName);
+    if (booking.status === 'Confirmed' && !booking.checkedInAt) {
         room.append(element('small', '', 'Check in ' + booking.checkInFrom + ' – ' + booking.checkInUntil));
     }
     row.append(element('span', '', dayName(booking.date)), element('span', '', booking.start + ' – ' + booking.end),
@@ -429,11 +424,7 @@ function renderBookings() {
         return current;
     }
     shownBookings = key;
-    const earlier = bookings.filter(booking => !isCurrent(booking)).reverse();
-    $('#upcoming').replaceChildren(...current.map(booking => renderBooking(booking, true)));
-    $('#earlier').hidden = !earlier.length;
-    $('#earlier summary').textContent = 'Past and cancelled (' + earlier.length + ')';
-    $('#earlier ol').replaceChildren(...earlier.map(booking => renderBooking(booking, false)));
+    $('#upcoming').replaceChildren(...current.map(renderBooking));
     return current;
 }
 

@@ -67,8 +67,7 @@ public class Notification {
 
     /** A reminder is useless once the reservation is cancelled or over. */
     public boolean isRelevant(LocalDateTime now) {
-        return kind != Kind.Reminder || reservation.getStatus() == ReservationStatus.Confirmed
-                && now.isBefore(LocalDateTime.of(reservation.getDate(), reservation.getEndTime()));
+        return kind != Kind.Reminder || reservation.isUpcoming(now);
     }
 
     public Long getId() {

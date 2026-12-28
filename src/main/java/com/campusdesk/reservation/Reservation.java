@@ -109,6 +109,11 @@ public class Reservation {
         remindAt = time;
     }
 
+    /** Whether it holds its room now or later. */
+    public boolean isUpcoming(LocalDateTime now) {
+        return status == ReservationStatus.Confirmed && now.isBefore(LocalDateTime.of(date, endTime));
+    }
+
     public Long getId() {
         return id;
     }
