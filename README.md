@@ -112,6 +112,8 @@ As admin, open **Usage** in the header (`/usage.html`) and choose this week, thi
 - **Share** is the booked time divided by the opening hours (14 hours for each day of the period), rounded to one decimal.
   Days on which a room was closed are not deducted, because the application does not store when a room was closed.
 - **Cancelled** includes reservations without a check-in, which are also shown separately.
+- **Busiest hours** shows for each weekday and hour which share of all rooms' time is booked. The same weekday of all weeks
+  in the period is added up.
 
 All figures are calculated from the stored reservations. The page uses `GET /api/admin/usage?from=&to=`.
 
