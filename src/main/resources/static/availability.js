@@ -184,6 +184,7 @@ async function loadSession() {
             accountName.hidden = false;
             signIn.hidden = true;
             signOut.hidden = false;
+            document.querySelector('#admin-link').hidden = !session.admin;
         }
     } catch {
         session = null;
