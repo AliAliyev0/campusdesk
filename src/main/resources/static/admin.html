@@ -3,57 +3,62 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#182c40">
-    <title>Administration · CampusDesk</title>
-    <link rel="stylesheet" href="/availability.css">
-    <script src="/admin.js" defer></script>
+    <title>Administration – CampusDesk</title>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/admin.js" type="module"></script>
 </head>
 <body>
     <header class="site-header">
-        <div class="shell site-header-content">
-            <span class="brand">CampusDesk</span>
+        <div class="shell">
+            <a class="brand" href="/">CampusDesk</a>
+            <nav class="site-nav" aria-label="Pages">
+                <a href="/">Rooms</a>
+                <a id="admin-link" href="/admin.html" aria-current="page">Administration</a>
+            </nav>
             <div class="account">
-                <a href="/">Availability</a>
-                <span id="account-name"></span>
-                <a href="/logout">Sign out</a>
+                <span id="account-name" class="muted"></span>
+                <a id="sign-in" class="button" href="/login" hidden>Sign in</a>
+                <button id="sign-out" type="button" hidden>Sign out</button>
             </div>
         </div>
     </header>
     <main class="shell">
-        <div class="page-intro">
-            <h1>Administration</h1>
-            <p>See and cancel reservations, and close rooms for new bookings.</p>
-        </div>
+        <h1>Administration</h1>
 
-        <section class="schedule" aria-labelledby="rooms-heading">
-            <header class="schedule-header"><h2 id="rooms-heading">Rooms</h2></header>
-            <p id="rooms-message" class="status-message" role="status">Loading rooms…</p>
-            <ul id="rooms" class="slots" aria-label="Rooms"></ul>
+        <section class="section" aria-labelledby="rooms-heading">
+            <h2 id="rooms-heading">Rooms</h2>
+            <ul id="rooms" class="room-list"></ul>
+            <p id="rooms-notice" class="notice" role="status">Loading rooms…</p>
         </section>
 
-        <section class="schedule admin-section" aria-labelledby="reservations-heading">
-            <header class="schedule-header"><h2 id="reservations-heading">Reservations</h2></header>
-            <form id="filters" class="filters admin-filters" aria-label="Reservation filters">
-                <div class="field">
+        <section class="section" aria-labelledby="reservations-heading">
+            <h2 id="reservations-heading">Reservations</h2>
+            <form id="filters" class="filters" aria-label="Filter reservations">
+                <div>
                     <label for="room">Room</label>
                     <select id="room" name="roomId"><option value="">All rooms</option></select>
                 </div>
-                <div class="field">
+                <div>
                     <label for="date">Date</label>
                     <input id="date" name="date" type="date">
                 </div>
-                <div class="field">
+                <div>
                     <label for="status">Status</label>
                     <select id="status" name="status">
-                        <option value="">All statuses</option>
+                        <option value="">Any status</option>
                         <option>Confirmed</option>
                         <option>Cancelled</option>
                         <option>Completed</option>
                     </select>
                 </div>
             </form>
-            <p id="reservations-message" class="status-message" role="status">Loading reservations…</p>
-            <ol id="reservations" class="slots" aria-label="Reservations"></ol>
+            <p id="reservations-notice" class="notice" role="status">Loading reservations…</p>
+            <table id="reservations" hidden>
+                <thead>
+                    <tr><th>Day</th><th>Time</th><th>Room</th><th>Student</th><th>Status</th><th><span hidden>Action</span></th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
         </section>
     </main>
 </body>

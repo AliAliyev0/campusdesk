@@ -3,79 +3,50 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#182c40">
-    <title>Room availability · CampusDesk</title>
-    <link rel="stylesheet" href="/availability.css">
-    <script src="/availability.js" defer></script>
+    <title>Rooms – CampusDesk</title>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/availability.js" type="module"></script>
 </head>
 <body>
     <header class="site-header">
-        <div class="shell site-header-content">
-            <span class="brand">CampusDesk</span>
+        <div class="shell">
+            <a class="brand" href="/">CampusDesk</a>
+            <nav class="site-nav" aria-label="Pages">
+                <a href="/" aria-current="page">Rooms</a>
+                <a id="admin-link" href="/admin.html" hidden>Administration</a>
+            </nav>
             <div class="account">
-                <a id="admin-link" href="/admin.html" hidden>Admin</a>
-                <span id="account-name" hidden></span>
-                <a id="sign-in" href="/login">Sign in</a>
-                <a id="sign-out" href="/logout" hidden>Sign out</a>
+                <span id="account-name" class="muted"></span>
+                <a id="sign-in" class="button" href="/login" hidden>Sign in</a>
+                <button id="sign-out" type="button" hidden>Sign out</button>
             </div>
         </div>
     </header>
     <main class="shell">
-        <div class="page-intro">
-            <h1>Room availability</h1>
-            <p>Choose a room and date to see its schedule.</p>
+        <div class="title-row">
+            <div>
+                <h1 id="day">Rooms</h1>
+                <p id="hint" class="muted"></p>
+            </div>
+            <form id="date-form" class="date-controls" aria-label="Day">
+                <button id="previous-day" class="step" type="button" aria-label="Previous day">‹</button>
+                <input id="date" type="date" aria-label="Date" required>
+                <button id="next-day" class="step" type="button" aria-label="Next day">›</button>
+                <button id="today" type="button">Today</button>
+            </form>
         </div>
 
-        <form class="filters" aria-label="Availability filters">
-            <div class="field">
-                <label for="room">Room</label>
-                <select id="room" required disabled><option value="">Loading rooms…</option></select>
-            </div>
-            <div class="field">
-                <label for="date">Date</label>
-                <input id="date" type="date" required>
-            </div>
-        </form>
+        <p id="notice" class="notice" role="status" tabindex="-1"></p>
+        <div id="board" class="board" aria-busy="true"></div>
 
-        <section class="schedule" aria-labelledby="schedule-heading" aria-busy="true">
-            <header class="schedule-header">
-                <div>
-                    <h2 id="schedule-heading">Daily schedule</h2>
-                    <p id="schedule-date" hidden></p>
-                </div>
-                <span class="room-state" id="room-state" hidden></span>
-            </header>
-            <p class="status-message" id="status-message" role="status">Loading availability…</p>
-            <ol class="slots" id="slots" aria-label="Time slots" hidden></ol>
-        </section>
-
-        <section class="schedule booking" aria-labelledby="booking-heading" hidden>
-            <h2 id="booking-heading">Book a time</h2>
-            <p id="booking-selection"></p>
-            <form id="booking-form">
-                <fieldset id="booking-fields">
-                    <div class="booking-times">
-                        <div class="field">
-                            <label for="booking-start">Start</label>
-                            <input id="booking-start" type="time" required>
-                        </div>
-                        <div class="field">
-                            <label for="booking-end">End</label>
-                            <input id="booking-end" type="time" required>
-                        </div>
-                    </div>
-                    <button type="submit">Confirm booking</button>
-                </fieldset>
-            </form>
-            <p id="booking-message" class="booking-message" role="status"></p>
-        </section>
-
-        <section class="schedule my-reservations" aria-labelledby="my-reservations-heading" hidden>
-            <header class="schedule-header">
-                <h2 id="my-reservations-heading">My reservations</h2>
-            </header>
-            <p id="my-reservations-message" class="status-message" role="status"></p>
-            <ol id="my-reservations-list" class="slots" aria-label="My reservations"></ol>
+        <section id="my-bookings" class="section" aria-labelledby="my-bookings-heading" hidden>
+            <h2 id="my-bookings-heading">Your bookings</h2>
+            <p id="my-bookings-notice" class="notice" role="status"></p>
+            <ol id="upcoming"></ol>
+            <details id="earlier" hidden>
+                <summary></summary>
+                <ol></ol>
+            </details>
         </section>
     </main>
 </body>

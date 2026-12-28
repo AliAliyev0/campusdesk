@@ -1,353 +1,384 @@
-const roomSelect = document.querySelector('#room');
-const dateInput = document.querySelector('#date');
-const filters = document.querySelector('.filters');
-const schedule = document.querySelector('.schedule');
-const heading = document.querySelector('#schedule-heading');
-const scheduleDate = document.querySelector('#schedule-date');
-const roomState = document.querySelector('#room-state');
-const slots = document.querySelector('#slots');
-const statusMessage = document.querySelector('#status-message');
-const accountName = document.querySelector('#account-name');
-const signIn = document.querySelector('#sign-in');
-const signOut = document.querySelector('#sign-out');
-const booking = document.querySelector('.booking');
-const bookingSelection = document.querySelector('#booking-selection');
-const bookingForm = document.querySelector('#booking-form');
-const bookingFields = document.querySelector('#booking-fields');
-const bookingStart = document.querySelector('#booking-start');
-const bookingEnd = document.querySelector('#booking-end');
-const bookingMessage = document.querySelector('#booking-message');
-const myReservations = document.querySelector('.my-reservations');
-const myReservationsMessage = document.querySelector('#my-reservations-message');
-const myReservationsList = document.querySelector('#my-reservations-list');
+import { $, api, button, dayName, element, notify, post, session, startSession } from '/common.js';
 
-let request;
-let session;
-let submitting = false;
-let cancellationPending = false;
-let mineRequest;
+const OPENING = 8 * 60;
+const CLOSING = 22 * 60;
+const LENGTHS = [30, 60, 90, 120];
 
-function campusDateTime() {
-    const formatter = new Intl.DateTimeFormat('en-GB', {
-        timeZone: session?.timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    });
-    const parts = Object.fromEntries(formatter.formatToParts(new Date()).map(part => [part.type, part.value]));
-    return { date: [parts.year, parts.month, parts.day].join('-'), time: parts.hour + ':' + parts.minute };
-}
+const board = $('#board');
+const dateInput = $('#date');
+const notice = $('#notice');
+const bookingsNotice = $('#my-bookings-notice');
 
-async function readJson(url, signal) {
-    const response = await fetch(url, { signal });
-    if (!response.ok) {
-        throw new Error('The availability request failed');
-    }
-    return response.json();
-}
-
-function showMessage(message, busy = false) {
-    schedule.setAttribute('aria-busy', String(busy));
-    heading.textContent = 'Daily schedule';
-    scheduleDate.hidden = true;
-    roomState.hidden = true;
-    slots.hidden = true;
-    statusMessage.hidden = false;
-    statusMessage.textContent = message;
-}
+let days = [];
+let bookings = [];
+let selection = null;
+let boardRequest;
+let busy = false;
 
 function minutes(time) {
-    const [hours, minutes] = time.split(':').map(Number);
-    return hours * 60 + minutes;
+    const [hours, rest] = time.split(':').map(Number);
+    return hours * 60 + rest;
 }
 
-function clockTime(total) {
+function clock(total) {
     return [Math.floor(total / 60), total % 60].map(part => String(part).padStart(2, '0')).join(':');
 }
 
-function firstBookableMinute(date) {
-    const now = campusDateTime();
-    if (date < now.date) {
-        return 24 * 60;
+function span(start, end) {
+    return clock(start) + ' – ' + clock(end);
+}
+
+/** Date and time on campus, which can differ from the visitor's own time zone. */
+function campusNow() {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+        timeZone: session?.timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date()).map(part => [part.type, part.value]));
+    return { date: [parts.year, parts.month, parts.day].join('-'), minute: minutes(parts.hour + ':' + parts.minute) };
+}
+
+/** The first minute of the chosen day that can still be booked, rounded up to a quarter of an hour. */
+function firstBookable() {
+    const now = campusNow();
+    if (dateInput.value !== now.date) {
+        return dateInput.value < now.date ? CLOSING : OPENING;
     }
-    if (date > now.date) {
-        return 0;
+    return Math.max(OPENING, Math.ceil((now.minute + 1) / 15) * 15);
+}
+
+function place(node, start, end) {
+    const scale = 100 / (CLOSING - OPENING);
+    node.style.left = (start - OPENING) * scale + '%';
+    node.style.width = (end - start) * scale + '%';
+    return node;
+}
+
+/** A decorative line at one point in time. */
+function mark(tag, className, time, text = '') {
+    const node = place(element(tag, className, text), time, time);
+    node.style.width = '';
+    node.setAttribute('aria-hidden', 'true');
+    return node;
+}
+
+function startTimes({ from, to }) {
+    const times = [from];
+    for (let time = Math.floor(from / 30) * 30 + 30; time < to; time += 30) {
+        times.push(time);
     }
-    return minutes(now.time) + 1;
+    return times;
 }
 
-function selectInterval(room, date, start, end) {
-    bookingSelection.textContent = room.name + ' · ' + date;
-    bookingStart.value = clockTime(start);
-    bookingEnd.value = clockTime(Math.min(start + 60, end));
-    setBookingMessage('');
-    bookingForm.hidden = false;
-    booking.hidden = false;
-    bookingStart.focus();
-}
-
-function renderSlot({ start, end, booked }, room, date, firstMinuteOfDay) {
-    const row = document.createElement('li');
-    row.className = 'slot';
-    row.dataset.booked = String(booked);
-
-    const time = document.createElement('span');
-    time.className = 'slot-time';
-    time.textContent = start + ' – ' + end;
-
-    const status = document.createElement('span');
-    status.className = 'slot-status';
-    status.textContent = booked ? 'Booked' : 'Free';
-
-    const actions = document.createElement('div');
-    actions.className = 'slot-actions';
-    actions.append(status);
-
-    const firstMinute = Math.max(minutes(start), firstMinuteOfDay);
-    const lastMinute = minutes(end);
-    if (!booked && room.open && session?.student && firstMinute < lastMinute) {
-        const select = document.createElement('button');
-        select.type = 'button';
-        select.disabled = submitting;
-        select.dataset.slotStart = start;
-        select.textContent = 'Select';
-        select.setAttribute('aria-label', 'Select free interval ' + start + ' to ' + end);
-        select.addEventListener('click', () => selectInterval(room, date, firstMinute, lastMinute));
-        actions.append(select);
+function chooseStart(start) {
+    const left = selection.to - start;
+    selection.start = start;
+    selection.length = Math.min(selection.length, 120, left);
+    if (left >= 30 && !LENGTHS.includes(selection.length)) {
+        selection.length = LENGTHS.findLast(length => length <= left);
     }
-
-    row.append(time, actions);
-    return row;
 }
 
-function showAvailability({ room, date, slots: daySlots }) {
-    heading.textContent = room.name;
-    scheduleDate.textContent = new Intl.DateTimeFormat('en', { dateStyle: 'full' })
-        .format(new Date(date + 'T00:00:00'));
-    scheduleDate.hidden = false;
-    roomState.dataset.open = String(room.open);
-    roomState.textContent = room.open ? 'Open for booking' : 'Closed for booking';
-    roomState.hidden = false;
-    statusMessage.hidden = true;
-    const firstMinute = firstBookableMinute(date);
-    slots.replaceChildren(...daySlots.map(slot => renderSlot(slot, room, date, firstMinute)));
-    slots.hidden = false;
-    schedule.setAttribute('aria-busy', 'false');
-}
-
-async function loadAvailability() {
-    request?.abort();
-    if (!roomSelect.value || !dateInput.value) {
-        showMessage('Select a room and date to view availability.');
+function select(room, from, to, event) {
+    if (busy) {
         return;
     }
-
-    request = new AbortController();
-    const signal = request.signal;
-    const query = new URLSearchParams({ date: dateInput.value });
-    showMessage('Loading availability…', true);
-
-    try {
-        const url = '/api/rooms/' + encodeURIComponent(roomSelect.value) + '/availability?' + query;
-        const data = await readJson(url, signal);
-        if (!signal.aborted) {
-            showAvailability(data);
-        }
-    } catch (error) {
-        if (!signal.aborted) {
-            showMessage('Availability is unavailable right now. Change the room or date to try again.');
-        }
+    selection = { room, from, to, start: from, length: 60 };
+    let start = from;
+    if (event.detail) {
+        const box = event.currentTarget.getBoundingClientRect();
+        const clicked = from + (event.clientX - box.left) / box.width * (to - from);
+        start = startTimes(selection).findLast(time => time <= clicked) ?? from;
     }
+    chooseStart(start);
+    notify(notice, '');
+    renderBoard();
+    $('#start').focus({ preventScroll: true });
 }
 
-async function loadRooms() {
-    try {
-        const rooms = await readJson('/api/rooms');
-        if (!rooms.length) {
-            roomSelect.replaceChildren(new Option('No rooms available', ''));
-            showMessage('There are no rooms to display.');
-            return;
+function clearSelection() {
+    selection = null;
+    renderBoard();
+}
+
+function renderSlot(room, slot, bookable) {
+    const start = minutes(slot.start);
+    const end = minutes(slot.end);
+    if (slot.booked) {
+        const own = bookings.some(booking => booking.status === 'Confirmed' && booking.roomId === room.id
+            && booking.date === dateInput.value && booking.start === slot.start);
+        const block = place(element('li', own ? 'block own' : 'block'), start, end);
+        block.setAttribute('aria-label', (own ? 'Your booking, ' : 'Taken, ') + span(start, end));
+        block.append(element('span', '', own ? 'Yours' : 'Taken'));
+        block.title = span(start, end);
+        return [block];
+    }
+
+    const from = room.open ? Math.min(Math.max(start, bookable), end) : end;
+    const items = [];
+    if (start < from) {
+        const label = (room.open ? 'Over' : 'Closed') + ', ' + span(start, from);
+        const past = place(element('li', 'unavailable'), start, from);
+        past.setAttribute('aria-label', label);
+        items.push(past);
+    }
+    if (from < end) {
+        const free = place(element('li', 'free'), from, end);
+        const freeLabel = element('span', '', selection?.room.id === room.id ? '' : 'Free');
+        if (session?.student) {
+            const choose = button('', event => select(room, from, end, event),
+                { label: 'Book ' + room.name + ', free ' + span(from, end) });
+            choose.append(freeLabel);
+            free.append(choose);
+        } else {
+            free.append(freeLabel);
+            free.setAttribute('aria-label', 'Free, ' + span(from, end));
         }
-
-        roomSelect.replaceChildren(...rooms.map(room => new Option(room.name, String(room.id))));
-        roomSelect.disabled = false;
-        await loadAvailability();
-    } catch (error) {
-        roomSelect.replaceChildren(new Option('Rooms unavailable', ''));
-        showMessage('Rooms could not be loaded. Refresh the page to try again.');
+        items.push(free);
     }
+    return items;
 }
 
-async function loadSession() {
-    try {
-        session = await readJson('/api/session');
-        if (session.username) {
-            accountName.textContent = session.username;
-            accountName.hidden = false;
-            signIn.hidden = true;
-            signOut.hidden = false;
-            document.querySelector('#admin-link').hidden = !session.admin;
-        }
-    } catch {
-        session = null;
+function renderPicker() {
+    const form = element('form', 'picker');
+    const start = element('select');
+    start.id = 'start';
+    start.append(...startTimes(selection).map(time => new Option(clock(time), time)));
+    start.value = selection.start;
+    start.addEventListener('change', () => {
+        chooseStart(Number(start.value));
+        renderBoard();
+        $('#start').focus({ preventScroll: true });
+    });
+    const startLabel = element('label', '', 'Start');
+    startLabel.htmlFor = 'start';
+    const startField = element('div', 'start');
+    startField.append(startLabel, start);
+
+    const left = selection.to - selection.start;
+    const choices = left < 30 ? [left] : LENGTHS;
+    const lengths = element('div', 'lengths');
+    lengths.append(...choices.map(length => {
+        const input = element('input');
+        input.type = 'radio';
+        input.name = 'length';
+        input.value = length;
+        input.checked = length === selection.length;
+        input.disabled = length > left;
+        input.addEventListener('change', () => {
+            selection.length = length;
+            renderBoard();
+            $('.lengths input:checked').focus({ preventScroll: true });
+        });
+        const label = element('label');
+        label.append(input, element('span', '', length < 60 ? length + ' min' : length / 60 + ' h'));
+        return label;
+    }));
+    const lengthField = element('fieldset');
+    lengthField.append(element('legend', '', 'Length'), lengths);
+
+    const submit = element('button', 'primary', 'Book ' + span(selection.start, selection.start + selection.length));
+    const actions = element('div', 'picker-actions');
+    actions.append(submit, button('Discard', clearSelection));
+    const message = element('p', 'notice');
+    message.setAttribute('role', 'status');
+    form.append(startField, lengthField, actions, message);
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        book(form, message);
+    });
+    return form;
+}
+
+function renderRoom({ room, slots }, bookable, now) {
+    const row = element('section', 'room');
+    row.setAttribute('aria-label', room.name);
+    const heading = element('div', 'room-heading');
+    heading.append(element('div', 'room-name', room.name));
+    if (!room.open) {
+        heading.append(element('div', 'room-note', 'Closed for booking'));
     }
-}
 
-function setBookingMessage(message, state = '') {
-    bookingMessage.textContent = message;
-    bookingMessage.dataset.state = state;
-}
-
-function changeSchedule() {
-    booking.hidden = true;
-    setBookingMessage('');
-    loadAvailability();
-}
-
-function setMyReservationsMessage(message, state = '') {
-    myReservationsMessage.textContent = message;
-    myReservationsMessage.dataset.state = state;
-}
-
-function renderReservation(reservation) {
-    const row = document.createElement('li');
-    row.className = 'slot';
-    const detail = document.createElement('div');
-    detail.className = 'reservation-detail';
-    const name = document.createElement('strong');
-    name.textContent = reservation.roomName;
-    const date = document.createElement('span');
-    date.className = 'reservation-date';
-    date.textContent = reservation.date + ' · ' + reservation.start + ' – ' + reservation.end;
-    detail.append(name, date);
-
-    const actions = document.createElement('div');
-    actions.className = 'slot-actions';
-    const status = document.createElement('span');
-    status.className = 'slot-status reservation-status';
-    status.dataset.status = reservation.status;
-    status.textContent = reservation.status;
-    actions.append(status);
-
-    if (reservation.status === 'Confirmed') {
-        const cancel = document.createElement('button');
-        cancel.className = 'cancel-booking';
-        cancel.type = 'button';
-        cancel.textContent = 'Cancel booking';
-        cancel.setAttribute('aria-label', 'Cancel booking for ' + reservation.roomName + ', ' + reservation.date
-            + ', ' + reservation.start + ' to ' + reservation.end);
-        cancel.disabled = cancellationPending;
-        cancel.addEventListener('click', () => cancelReservation(reservation));
-        actions.append(cancel);
+    const track = element('ol', 'track');
+    for (let hour = OPENING; hour <= CLOSING; hour += 60) {
+        track.append(mark('li', 'hour', hour));
     }
-    row.append(detail, actions);
+    track.append(...slots.flatMap(slot => renderSlot(room, slot, bookable)));
+    if (dateInput.value === now.date && now.minute > OPENING && now.minute < CLOSING) {
+        track.append(mark('li', 'now', now.minute));
+    }
+    const line = element('div', 'board-line');
+    line.append(heading, track);
+    row.append(line);
+
+    if (selection?.room.id === room.id) {
+        const pick = place(element('li', 'pick'), selection.start, selection.start + selection.length);
+        pick.setAttribute('aria-hidden', 'true');
+        track.append(pick);
+        row.append(renderPicker());
+    }
     return row;
 }
 
-async function loadMyReservations() {
+function renderBoard() {
+    const axis = element('div', 'axis');
+    axis.setAttribute('aria-hidden', 'true');
+    for (let hour = OPENING; hour <= CLOSING; hour += 120) {
+        const label = mark('span', '', hour, clock(hour).slice(0, 2));
+        label.append(element('small', '', ':00'));
+        axis.append(label);
+    }
+    const line = element('div', 'board-line');
+    line.append(element('div'), axis);
+    const bookable = firstBookable();
+    const now = campusNow();
+    board.replaceChildren(line, ...days.map(day => renderRoom(day, bookable, now)));
+}
+
+async function loadBoard() {
+    boardRequest?.abort();
+    boardRequest = new AbortController();
+    const { signal } = boardRequest;
+    const date = dateInput.value;
+    board.setAttribute('aria-busy', 'true');
+    try {
+        const rooms = await api('/api/rooms', { signal });
+        const loaded = await Promise.all(rooms.map(room =>
+            api('/api/rooms/' + room.id + '/availability?date=' + date, { signal })));
+        if (signal.aborted) {
+            return;
+        }
+        days = loaded;
+        renderBoard();
+        board.hidden = !days.length;
+        if (!days.length) {
+            notify(notice, 'There are no rooms yet.');
+        }
+    } catch (error) {
+        if (signal.aborted) {
+            return;
+        }
+        board.hidden = true;
+        notify(notice, 'The rooms could not be loaded. ' + error.message, 'error');
+    }
+    board.setAttribute('aria-busy', 'false');
+}
+
+function showDay() {
+    if (!dateInput.value) {
+        return;
+    }
+    selection = null;
+    notify(notice, '');
+    $('#day').textContent = dayName(dateInput.value, true);
+    $('#today').disabled = dateInput.value === campusNow().date;
+    loadBoard();
+}
+
+function moveDay(offset) {
+    const [year, month, day] = (dateInput.value || campusNow().date).split('-').map(Number);
+    dateInput.value = new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10);
+    showDay();
+}
+
+async function book(form, message) {
+    if (busy) {
+        return;
+    }
+    const { room, start, length } = selection;
+    busy = true;
+    form.querySelectorAll('button, input, select').forEach(control => { control.disabled = true; });
+    try {
+        await post('/api/reservations',
+            { roomId: room.id, date: dateInput.value, start: clock(start), end: clock(start + length) });
+        selection = null;
+        await loadBookings();
+        await loadBoard();
+        notify(notice, room.name + ' is booked for you, ' + span(start, start + length) + '.', 'success');
+        notice.focus();
+    } catch (error) {
+        if (error.status === 409) {
+            selection = null;
+            await loadBoard();
+            notify(notice, error.message + '. Choose another time.', 'error');
+            notice.focus();
+        } else {
+            renderBoard();
+            notify(board.querySelector('.picker .notice') ?? message, error.message, 'error');
+        }
+    } finally {
+        busy = false;
+    }
+}
+
+function renderBooking(booking, current) {
+    const row = element('li', current ? 'booking-row' : 'booking-row quiet');
+    const actions = element('div', 'row-actions');
+    if (current) {
+        actions.append(button('Cancel booking', () => cancelBooking(booking), {
+            className: 'danger',
+            label: 'Cancel booking of ' + booking.roomName + ', ' + dayName(booking.date) + ', ' + booking.start
+        }));
+    } else {
+        actions.append(element('span', '', booking.status === 'Confirmed' ? 'Over' : booking.status));
+    }
+    row.append(element('span', '', dayName(booking.date)), element('span', '', booking.start + ' – ' + booking.end),
+        element(current ? 'strong' : 'span', '', booking.roomName), actions);
+    return row;
+}
+
+async function loadBookings() {
     if (!session?.student) {
         return;
     }
-    mineRequest?.abort();
-    mineRequest = new AbortController();
-    const signal = mineRequest.signal;
-    myReservations.hidden = false;
+    $('#my-bookings').hidden = false;
     try {
-        const reservations = await readJson('/api/reservations/mine', signal);
-        if (!signal.aborted) {
-            myReservationsList.replaceChildren(...reservations.map(renderReservation));
-            setMyReservationsMessage(reservations.length ? '' : 'You have no reservations yet.');
-        }
-    } catch {
-        if (!signal.aborted) {
-            setMyReservationsMessage('Your reservations could not be loaded.', 'error');
-        }
+        bookings = await api('/api/reservations/mine');
+    } catch (error) {
+        notify(bookingsNotice, 'Your bookings could not be loaded. ' + error.message, 'error');
+        return;
+    }
+    const now = campusNow();
+    const isCurrent = booking => booking.status === 'Confirmed'
+        && (booking.date > now.date || (booking.date === now.date && minutes(booking.end) > now.minute));
+    const current = bookings.filter(isCurrent);
+    const earlier = bookings.filter(booking => !isCurrent(booking)).reverse();
+    $('#upcoming').replaceChildren(...current.map(booking => renderBooking(booking, true)));
+    $('#earlier').hidden = !earlier.length;
+    $('#earlier summary').textContent = 'Past and cancelled (' + earlier.length + ')';
+    $('#earlier ol').replaceChildren(...earlier.map(booking => renderBooking(booking, false)));
+    notify(bookingsNotice, current.length ? '' : 'You have no upcoming bookings. Choose a free time above to book a room.');
+}
+
+async function cancelBooking(booking) {
+    if (busy) {
+        return;
+    }
+    busy = true;
+    try {
+        await post('/api/reservations/' + booking.id + '/cancel');
+        selection = null;
+        await loadBookings();
+        await loadBoard();
+        notify(bookingsNotice, booking.roomName + ', ' + booking.start + ' – ' + booking.end + ' is cancelled.', 'success');
+    } catch (error) {
+        notify(bookingsNotice, error.message, 'error');
+    } finally {
+        busy = false;
     }
 }
 
-async function cancelReservation(reservation) {
-    if (cancellationPending) {
-        return;
-    }
-    cancellationPending = true;
-    myReservationsList.querySelectorAll('button').forEach(button => { button.disabled = true; });
-    setMyReservationsMessage('Cancelling booking…');
-    try {
-        const response = await fetch('/api/reservations/' + reservation.id + '/cancel', {
-            method: 'POST',
-            headers: { [session.csrfHeader]: session.csrfToken }
-        });
-        if (!response.ok) {
-            const problem = await response.json().catch(() => ({}));
-            setMyReservationsMessage(problem.detail || 'The booking could not be cancelled.', 'error');
-            return;
-        }
-        await Promise.all([loadAvailability(), loadMyReservations()]);
-        setMyReservationsMessage('Booking cancelled.', 'success');
-    } catch {
-        setMyReservationsMessage('The booking could not be cancelled. Please try again.', 'error');
-    } finally {
-        cancellationPending = false;
-        myReservationsList.querySelectorAll('button').forEach(button => { button.disabled = false; });
-    }
-}
-
-bookingForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (submitting) {
-        return;
-    }
-
-    const start = bookingStart.value;
-    const end = bookingEnd.value;
-    submitting = true;
-    bookingFields.disabled = true;
-    roomSelect.disabled = true;
-    dateInput.disabled = true;
-    slots.querySelectorAll('button').forEach(button => { button.disabled = true; });
-    setBookingMessage('Confirming booking…');
-
-    try {
-        const response = await fetch('/api/reservations', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', [session.csrfHeader]: session.csrfToken },
-            body: JSON.stringify({
-                roomId: Number(roomSelect.value), date: dateInput.value, start, end
-            })
-        });
-        if (response.status === 401 || response.status === 403) {
-            signIn.hidden = false;
-            setBookingMessage('Sign in again with a student account to book this time.', 'error');
-            return;
-        }
-        if (!response.ok) {
-            const problem = await response.json();
-            setBookingMessage(problem.detail || 'The booking could not be confirmed.', 'error');
-            if (response.status === 409) {
-                await loadAvailability();
-            }
-            return;
-        }
-
-        const result = await response.json();
-        bookingForm.hidden = true;
-        setBookingMessage(result.status + ' · ' + start + ' – ' + end + ' · Booking #' + result.id, 'success');
-        await Promise.all([loadAvailability(), loadMyReservations()]);
-    } catch {
-        setBookingMessage('The booking could not be confirmed. Check the schedule and try again.', 'error');
-    } finally {
-        submitting = false;
-        bookingFields.disabled = false;
-        roomSelect.disabled = false;
-        dateInput.disabled = false;
-        slots.querySelectorAll('button').forEach(button => { button.disabled = false; });
-    }
+$('#date-form').addEventListener('submit', event => event.preventDefault());
+dateInput.addEventListener('change', showDay);
+$('#previous-day').addEventListener('click', () => moveDay(-1));
+$('#next-day').addEventListener('click', () => moveDay(1));
+$('#today').addEventListener('click', () => {
+    dateInput.value = campusNow().date;
+    showDay();
 });
 
-filters.addEventListener('submit', event => {
-    event.preventDefault();
-    changeSchedule();
-});
-filters.addEventListener('change', changeSchedule);
-loadSession().then(() => {
-    dateInput.value = campusDateTime().date;
-    return Promise.all([loadRooms(), loadMyReservations()]);
-});
+await startSession().catch(() => {});
+$('#hint').textContent = session?.student ? 'Choose a free time in a room to book it.'
+    : session?.username ? '' : 'Sign in to book a free time.';
+dateInput.value = campusNow().date;
+await loadBookings();
+showDay();
