@@ -104,6 +104,17 @@ The page uses `GET /api/admin/reservations?roomId=&date=&status=`,
 `POST /api/admin/rooms/{id}/close` and `POST /api/admin/rooms/{id}/reopen`.
 Users without the ADMIN role get HTTP 403.
 
+## See how much the rooms are used
+
+As admin, open **Usage** in the header (`/usage.html`) and choose this week, this month or any period of up to 366 days.
+
+- **Booked** is the time of Confirmed and Completed reservations from the first to the last day. Cancelled ones do not count.
+- **Share** is the booked time divided by the opening hours (14 hours for each day of the period), rounded to one decimal.
+  Days on which a room was closed are not deducted, because the application does not store when a room was closed.
+- **Cancelled** includes reservations without a check-in, which are also shown separately.
+
+All figures are calculated from the stored reservations. The page uses `GET /api/admin/usage?from=&to=`.
+
 ## Continuous integration
 GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for every push and for every pull request to `dev` or `main`. The JUnit report is published as the **Test report** check and uploaded as the `surefire-reports` artifact, also when tests fail. The `build` check is required on `dev` and `main`, so a failing test blocks the merge.
 
@@ -112,7 +123,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for eve
 
 | | Classes |
 |---|---|
-| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService`, `CheckInService` and `ReservationStatus`, which apply the rules and the status transitions |
+| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService`, `CheckInService`, `UsageStatisticsService` and `ReservationStatus`, which apply the rules and the status transitions |
 | Reported, but not in the limit | Controllers, security configuration, availability view, demo data, JPA entities and repositories: they hold no business rules and are covered by API and integration tests |
 
 The overlap condition (SR-6) is a database query in `ReservationRepository`, so JaCoCo cannot measure it. It is covered by the overlap cases in `ReservationBookingServiceTest` and by the PostgreSQL integration tests.
