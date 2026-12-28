@@ -2,9 +2,7 @@
     --ink: #1d2433;
     --muted: #596275;
     --line: #dfe3ea;
-    --ground: #f1f4f9;
-    --deep: #1e3a63;
-    --on-deep: #c9d5e8;
+    --ground: #f5f6f8;
     --surface: #fff;
     --taken: #ccd3df;
     --highlight: #f6d955;
@@ -30,28 +28,18 @@ h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); font-weight: 600; line-h
 h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
 h1:focus, .notice:focus { outline: none; }
 
-/* The header colour continues behind the page title; the board overlaps its lower edge. */
-.site-header { position: relative; background: var(--deep); }
-.site-header::after { content: ""; position: absolute; inset: 100% 0 auto; z-index: -1; height: 14rem; background: var(--deep); }
-.short-top .site-header::after { height: 7.75rem; }
-h1 { color: #fff; }
-
 .shell { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
 main { padding-block: 2.75rem 5rem; }
 .muted { color: var(--muted); }
 
 /* Header */
-.site-header { border-bottom: 1px solid #ffffff24; color: #fff; }
-.site-header .muted, .title-row .muted { color: var(--on-deep); }
-.site-header button, .site-header .button { border-color: #ffffff66; background: transparent; }
-.site-header button:hover, .site-header .button:hover { border-color: #fff; }
-.site-header :focus-visible, .title-row :focus-visible, .sign-in .brand:focus-visible { outline-color: var(--highlight); }
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
 .site-header .shell { display: flex; align-items: center; gap: 1.75rem; min-height: 4rem; }
 .brand { font-size: 1.125rem; font-weight: 700; letter-spacing: -.015em; color: inherit; text-decoration: none; }
 .site-nav { display: flex; gap: 1.25rem; }
-.site-nav a { padding-block: .25rem; border-bottom: 2px solid transparent; color: var(--on-deep); text-decoration: none; }
-.site-nav a:hover { color: #fff; }
-.site-nav a[aria-current] { color: #fff; border-color: var(--highlight); font-weight: 600; }
+.site-nav a { padding-block: .25rem; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none; }
+.site-nav a:hover { color: var(--ink); }
+.site-nav a[aria-current] { color: var(--ink); border-color: var(--ink); font-weight: 600; }
 .account { display: flex; align-items: center; gap: .9rem; margin-left: auto; }
 
 /* Controls */
@@ -76,8 +64,8 @@ button, .button {
 }
 button:hover, .button:hover { border-color: var(--ink); }
 button:disabled { opacity: .45; cursor: default; }
-.primary { border-color: var(--deep); background: var(--deep); color: #fff; }
-.primary:hover { background: #162c4d; }
+.primary { border-color: var(--ink); background: var(--ink); color: #fff; }
+.primary:hover { background: #323b50; }
 .danger { color: var(--danger); }
 .danger:hover { border-color: var(--danger); }
 .solid-danger { border-color: var(--danger); background: var(--danger); color: #fff; }
@@ -88,8 +76,6 @@ label, legend { display: block; margin-bottom: .3rem; padding: 0; font-size: .9r
 .notice:empty { display: none; }
 .notice[data-state="error"] { color: var(--danger); font-weight: 600; }
 .notice[data-state="success"] { color: var(--success); font-weight: 600; }
-
-#notice { width: fit-content; padding: .55rem .9rem; border-radius: .5rem; background: var(--surface); }
 
 /* Page title with the date controls */
 .title-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 2rem; }
@@ -207,23 +193,15 @@ tr[data-status="Cancelled"] td, tr[data-status="Completed"] td { color: var(--mu
 
 /* Sign in */
 .sign-in { display: grid; align-content: center; justify-items: center; min-height: 100vh; padding: 1.25rem; }
-.sign-in { background: var(--deep); }
-.sign-in .brand { color: #fff; font-size: 1.5rem; }
-.sign-in main { width: min(100%, 25rem); padding: 0 0 8vh; }
-.sign-in .panel { margin-top: 1.5rem; padding: 2rem; border-radius: .75rem; background: var(--surface); }
-.sign-in h1 { margin-bottom: .4rem; color: var(--ink); font-size: 1.75rem; }
+.sign-in main { width: min(100%, 22rem); padding: 0 0 12vh; }
+.sign-in h1 { margin-block: 2rem .5rem; }
 .sign-in form { display: grid; gap: 1.1rem; margin-top: 1.75rem; }
 .sign-in input, .sign-in button { min-height: 2.9rem; }
 
 @media (max-width: 46rem) {
     main { padding-top: 1.75rem; }
-    .site-header::after { height: 17rem; }
-    .short-top .site-header::after { height: 5.75rem; }
-    .brand { font-size: 1rem; }
-    .account button, .account .button { padding-inline: .65rem; }
-    .site-header .shell { flex-wrap: wrap; gap: .25rem .8rem; padding-block: .6rem; font-size: .92rem; }
+    .site-header .shell { flex-wrap: wrap; gap: .25rem 1.1rem; padding-block: .6rem; }
     #account-name { display: none; }
-    .site-nav { gap: .9rem; }
     .date-controls { width: 100%; }
     .date-controls input { flex: 1; width: auto; }
     .board-line { display: block; padding-inline: 1.1rem; }
