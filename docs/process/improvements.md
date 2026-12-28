@@ -64,3 +64,57 @@ Keep the peer-review rule and reviewer notification. Adjust the team routine so 
 **Conclusion:** improvement #1 achieved its approval goal but did not make reviews faster. Review remains the bottleneck. Two points are proposed as input for improvement #2 (CD-37): keep a board item in Review for every open pull request, and agree on a maximum review wait for the final sprint.
 
 The underlying issue history, per-item review waits and peer-approved PR references are in [flow-metrics.md](flow-metrics.md).
+
+## Bottleneck record — Review (CD-37)
+
+**Recorded:** 2026-12-28. Times are from GitHub: from opening a pull request to its first approval.
+
+| Pull requests | Period | Approved | Wait |
+|---|---|---:|---|
+| #31, #32, #33 | Opened 12-19 to 12-25 | 3 of 3 | 187 h 32 min, 187 h 6 min and 45 h 30 min |
+| #34 | 12-27 | 0 of 1 | Merged by the Product Owner after 9 min |
+| #35 | 12-27 | 1 of 1 | 5 min |
+| #36 – #41 (Sprint 3) | 12-28 | 0 of 6 | Merged by the Product Owner after 3 to 17 min |
+
+- **Bottleneck:** Review. Every approval depends on one person, and the three oldest reviews were given together on December 27.
+- **Seven exceptions:** #34 and #36–#41 were merged with admin rights and without a peer review, so that Sprint 3 could go on. CI was green on each of #36–#41. This breaks point 4 of the routine in improvement #1 and point 3 of the Definition of Done. The queue got shorter because the review was skipped, not because reviews became faster.
+- **Limit breach:** Review held five items on December 28, with a limit of 3.
+
+**Proposed actions**, valid once the team agrees:
+
+1. The other member reviews #36–#41 after the merge. Findings become new items.
+2. Two more members (Tahircan, Furkan) can review as soon as they join the repository, so approval no longer depends on one person.
+3. A review is given within 24 hours. After that, the author asks a different member.
+4. Every open pull request has an item in Review. On December 19–27 two waiting pull requests were not visible on the board. On December 28 five of six were visible; #39 was not, because CD-36 is still In Progress.
+
+The effect of these actions is not measured yet.
+
+## Improvement #2 — See every new check fail once (CD-37)
+
+### Problem
+
+The defect log (CD-32) shows one pattern in all three analysed defects: a check was only tried where it works. Of the three checks introduced in Sprints 1 and 2, two could not stop a bad version, and only code review noticed it.
+
+### Action from December 28
+
+New point 7 in the Definition of Done: a new check, test script or pipeline gate has been seen failing once, and the pull request says how.
+
+### Measured effect
+
+Measure: checks that were seen failing on purpose before their pull request was opened.
+
+| Before (Sprints 1 and 2) | Seen failing? | After (Sprint 3, until December 28) | Seen failing? |
+|---|---|---|---|
+| CI blocks a merge on a failing test (CD-8) | Yes, PR #10 | Coverage limit (CD-30) | Yes, fails at 18 % |
+| Availability load test (CD-21) | No: exit code 0 on failure (D-3) | Booking load test (CD-36) | Yes, exit code 1 on rejected bookings |
+| Health check before publishing (CD-25) | No: published first (D-2) | Acceptance tests (CD-29) | Yes, with two deliberate faults |
+| | | Rollback hint in the deployment script (CD-35) | Yes, with two bad versions |
+| **Total** | **1 of 3** | **Total** | **4 of 4** |
+
+The rollback rehearsal also found a defect before the pull request was opened: after two failed deployments in a row, the script suggested going back to a broken version. It was fixed in the same change (`rollback.md`, section 4).
+
+### Result and decision
+
+The rule is kept. It costs a few minutes per check, and it found one real defect on its first day.
+
+**Limits:** seven checks are few, all four new ones were made by the same person on one day, and none has had a peer review yet. The comparison shows that the rule was followed, not that fewer defects reach a release.
