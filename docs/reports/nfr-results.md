@@ -10,7 +10,7 @@ Measured on 2026-12-28 on `dev` at `0b4ac66`. Targets are defined in SRS §4.
 | NFR-2 Reservation request | 95 % ≤ 2 s, 20 concurrent users | Worst run: p95 493 ms, 0 errors | **Met** |
 | NFR-3 Integrity | Exactly 1 of 100 simultaneous requests Confirmed, 10 of 10 runs | 1 of 100 in all 10 runs | **Met** |
 | NFR-4 Usability | First booking ≤ 2 min without help, ≥ 3 test users | Not measured: needs three people who have not used the system | **Open** |
-| NFR-5 Rule coverage | ≥ 80 % of lines, reported in CI | 100 % (90 of 90 lines) | **Met** once CD-30 (PR #36) is merged |
+| NFR-5 Rule coverage | ≥ 80 % of lines, reported in CI | 100 % (422 of 422 lines, 2026-12-28) | **Met** |
 | NFR-6 Deployability | New person starts the release in ≤ 15 min | Measured in CD-34 | **Open** |
 | NFR-7 Password storage | BCrypt hashes only; no plain text in database or logs | No password found in either | **Met**, see the note below |
 

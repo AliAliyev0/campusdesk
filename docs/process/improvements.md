@@ -80,14 +80,14 @@ The underlying issue history, per-item review waits and peer-approved PR referen
 - **Seven exceptions:** #34 and #36–#41 were merged with admin rights and without a peer review, so that Sprint 3 could go on. CI was green on each of #36–#41. This breaks point 4 of the routine in improvement #1 and point 3 of the Definition of Done. The queue got shorter because the review was skipped, not because reviews became faster.
 - **Limit breach:** Review held five items on December 28, with a limit of 3.
 
-**Proposed actions**, valid once the team agrees:
+**Proposed actions.** On 2026-12-28 Jalil accepted actions 1 and 3 in the review of #42. Actions 2 and 4 are still open:
 
 1. The other member reviews #36–#41 after the merge. Findings become new items.
 2. Two more members (Tahircan, Furkan) can review as soon as they join the repository, so approval no longer depends on one person.
 3. A review is given within 24 hours. After that, the author asks a different member.
 4. Every open pull request has an item in Review. On December 19–27 two waiting pull requests were not visible on the board. On December 28 five of six were visible; #39 was not, because CD-36 is still In Progress.
 
-The effect of these actions is not measured yet.
+Action 1 was carried out on 2026-12-28: Jalil reviewed 21 pull requests after their merge (see the [Kanban policy](kanban-policy.md#merges-without-a-peer-approval)). The effect of the other actions is not measured yet.
 
 ## Improvement #2 — See every new check fail once (CD-37)
 

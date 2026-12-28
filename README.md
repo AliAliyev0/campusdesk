@@ -71,12 +71,29 @@ Set `CAMPUSDESK_TIME_ZONE` to use a different IANA time zone in Compose.
 
 Sign in as a student to see your own reservations. A confirmed reservation can
 be cancelled until one hour before its start, inclusive. The cancelled entry
-stays in your list, and the schedule is refreshed so another student can book
+moves to **Past bookings**, and the schedule is refreshed so another student can book
 the interval. When an admin cancels a coming reservation, it stays in your list with
-*Cancelled by the admin* and the reason.
+*Cancelled by the admin* and the reason until its time is over.
+
+**Past bookings** (`/history.html`) lists your past and cancelled reservations, newest first, with the reason
+of an admin cancellation. It uses `GET /api/reservations/past`.
 
 The page uses `GET /api/reservations/mine` and
 `POST /api/reservations/{id}/cancel` with the existing session and CSRF token.
+
+## Book the same time every week
+
+Choose *Every week* for 2, 3 or 4 weeks next to the length and press **Check the weeks**. CampusDesk lists each week and
+says why one is not possible. After your confirmation it books all possible weeks in one step, or none if one of them was
+taken in the meantime. Every booking rule applies to each week, and each day can be cancelled on its own.
+The page uses `POST /api/reservations/weekly/check` and `POST /api/reservations/weekly`.
+
+## Wait for a taken time
+
+When someone else has booked the chosen time, press **Tell me when it is free**. As soon as the whole time is free, all
+waiting students get a notification in the order of joining, and the first to book gets it. The message is taken back when
+the time is taken again. *Waiting list* under your bookings shows your entries and lets you leave.
+The page uses `GET` and `POST /api/waiting` and `DELETE /api/waiting/{id}`.
 
 ## Check in
 
@@ -93,6 +110,8 @@ Restart or deploy the application outside opening hours: a student cannot check 
 A student sees unread notifications at the top of the rooms page until they choose **Got it**:
 
 - An admin cancelled a reservation, with the reason.
+- A room with your coming reservation is closed. The reservation is kept.
+- A time you wait for is free.
 - A reservation starts in 2 hours. There is no reminder for a reservation made less than 2 hours before the start.
 
 An open page looks for new notifications every 30 seconds. CampusDesk sends no e-mail, so a student who does not open the
@@ -104,7 +123,12 @@ The page uses `GET /api/notifications` and `POST /api/notifications/{id}/read`.
 Sign in as `facilities` with the same demo password and open **Admin** in the header
 (`/admin.html`). The admin sees all reservations, filters them by room, date and status,
 cancels any confirmed reservation without a deadline, and closes or reopens a room.
-A closed room accepts no new bookings; existing reservations are kept.
+A closed room accepts no new bookings; existing reservations are kept. Before a room is closed, the page shows how many
+coming reservations and students are affected (`GET /api/admin/affected?roomId=&from=&to=`). After the confirmation these
+students are told.
+
+**Closed days** closes one or all rooms from a first to a last day, for example for holidays, with a reason that
+students see. **Remove** ends it. It uses `GET` and `POST /api/admin/closures` and `DELETE /api/admin/closures/{id}`.
 
 Cancelling needs a reason, which the student sees: room maintenance or defect, exam or event,
 reservation breaks the rules, or other with a note of up to 200 characters. The page sends
@@ -121,7 +145,7 @@ As admin, open **Usage** in the header (`/usage.html`) and choose this week, thi
 
 - **Booked** is the time of Confirmed and Completed reservations from the first to the last day. Cancelled ones do not count.
 - **Share** is the booked time divided by the opening hours (14 hours for each day of the period), rounded to one decimal.
-  Days on which a room was closed are not deducted, because the application does not store when a room was closed.
+  Days on which a room was closed are not deducted.
 - **Cancelled** includes reservations without a check-in, which are also shown separately.
 - **Busiest hours** shows for each weekday and hour which share of all rooms' time is booked. The same weekday of all weeks
   in the period is added up.
@@ -136,7 +160,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for eve
 
 | | Classes |
 |---|---|
-| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService`, `CheckInService`, `NotificationService`, `UsageStatisticsService` and `ReservationStatus`, which apply the rules and the status transitions |
+| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService`, `CheckInService`, `NotificationService`, `WaitingListService`, `RoomClosureService`, `ClosingEffectService`, `UsageStatisticsService` and `ReservationStatus`, which apply the rules and the status transitions |
 | Reported, but not in the limit | Controllers, security configuration, availability view, demo data, JPA entities and repositories: they hold no business rules and are covered by API and integration tests |
 
 The overlap condition (SR-6) is a database query in `ReservationRepository`, so JaCoCo cannot measure it. It is covered by the overlap cases in `ReservationBookingServiceTest` and by the PostgreSQL integration tests.

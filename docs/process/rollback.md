@@ -44,6 +44,21 @@ Flyway only migrates forward: rolling back the application does **not** undo a m
 
 Going back past the existing migrations: V2 only adds a table and an index, so a version from before V2 can start on it, but it does not enforce the daily quota. V3 only adds two optional columns, so a version from before V3 can start on it, but its cancellations store no reason. V4 also adds two optional columns; a version from before V4 offers no check-in and shows missed reservations only as Cancelled.
 
+| Migration | An older version on the new schema |
+|---|---|
+| V5: notifications and time of the reminder | Starts, but creates no notifications |
+| V6: closed days | Starts, but **accepts bookings on closed days** |
+| V7: notification about a closed room | Starts. A version with V5 or V6 does not know this kind: the notifications of a student who has one fail to load |
+| V8: waiting list | Starts, but tells no waiting students |
+
+Before going back from V7 or later to a version with V5 or V6, delete the unknown messages:
+
+```sh
+docker compose -p campusdesk-test exec -T db psql -U campusdesk -c "delete from notifications where kind = 'RoomClosed'"
+```
+
+This follows from the migrations and the code; it was not rehearsed.
+
 ## 4. Rehearsal, 2026-12-28
 
 Good version: `dev` at `0b4ac66`. Two bad versions were built from it in isolated copies and never pushed. Both listen on the wrong port, so their health check fails, and each contains a migration V3. Each ran in its own throwaway environment.
