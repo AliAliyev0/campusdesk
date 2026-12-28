@@ -38,7 +38,8 @@ public class SecurityConfiguration {
                                 "/api/session", "/api/rooms", "/api/rooms/*/availability", "/actuator/health")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reservations").hasRole("STUDENT")
-                        .requestMatchers(HttpMethod.GET, "/api/reservations/mine").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/reservations/mine", "/api/reservations/past",
+                                "/history.html", "/history.js").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/api/notifications").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/notifications/*/read").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/reservations/*/cancel").hasAnyRole("STUDENT", "ADMIN")

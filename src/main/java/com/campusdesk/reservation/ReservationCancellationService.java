@@ -1,5 +1,6 @@
 package com.campusdesk.reservation;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -24,13 +25,15 @@ public class ReservationCancellationService {
     private final CancellationRule rule;
     private final CancellationReasonRule reasonRule;
     private final NotificationService notifications;
+    private final Clock clock;
 
     public ReservationCancellationService(ReservationRepository reservations, CancellationRule rule,
-            CancellationReasonRule reasonRule, NotificationService notifications) {
+            CancellationReasonRule reasonRule, NotificationService notifications, Clock clock) {
         this.reservations = reservations;
         this.rule = rule;
         this.reasonRule = reasonRule;
         this.notifications = notifications;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -39,13 +42,23 @@ public class ReservationCancellationService {
                 .stream().map(ReservationDetails::from).toList();
     }
 
+    /** The student's reservations that are cancelled or whose end time has passed, newest first (SR-28). */
+    @Transactional(readOnly = true)
+    public List<ReservationDetails> listPastReservations(String username) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        return reservations.findByStudentUsernameOrderByDateAscStartTimeAscIdAsc(username).reversed().stream()
+                .filter(reservation -> reservation.getStatus() == ReservationStatus.Cancelled
+                        || !reservation.isUpcoming(now))
+                .map(ReservationDetails::from).toList();
+    }
+
     /** Cancels a reservation. The reason and note are for an admin; for a student they are ignored. */
     @Transactional
     public Optional<ReservationDetails> cancel(Long reservationId, Actor actor, CancellationReason reason,
             String note) {
         return reservations.findForChangeById(reservationId).map(reservation -> {
             rule.check(actor, reservation.getStudentUsername(),
-                    LocalDateTime.of(reservation.getDate(), reservation.getStartTime()), LocalDateTime.now());
+                    LocalDateTime.of(reservation.getDate(), reservation.getStartTime()), LocalDateTime.now(clock));
             if (reservation.getStatus() != ReservationStatus.Confirmed) {
                 throw new ReservationRuleViolation("Only confirmed reservations can be cancelled.");
             }

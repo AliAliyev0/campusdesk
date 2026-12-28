@@ -63,6 +63,11 @@ public class ReservationController {
         return cancellation.listOwnReservations(student.getName());
     }
 
+    @GetMapping("/api/reservations/past")
+    List<ReservationDetails> pastReservations(Principal student) {
+        return cancellation.listPastReservations(student.getName());
+    }
+
     @PostMapping("/api/reservations/{id}/cancel")
     ReservationDetails cancel(@PathVariable Long id, @RequestBody(required = false) CancellationRequest request,
             Authentication authentication) {
