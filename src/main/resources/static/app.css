@@ -267,6 +267,8 @@ td small { display: block; max-width: 22rem; }
 tr[data-status="Cancelled"] td, tr[data-status="Completed"] td { color: var(--muted); }
 
 /* Closed days */
+.closing { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: 1rem; padding: 1rem 1.1rem; border-radius: .45rem; background: var(--panel); }
+.closing p { flex: 1 1 22rem; }
 .closures { margin-bottom: 3rem; }
 .closures .filters { flex-wrap: wrap; align-items: end; margin-top: 1rem; }
 .closures .filters span { display: block; color: var(--muted); font-size: .92rem; }

@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.campusdesk.admin.AdminService.AdminReservation;
 import com.campusdesk.admin.AdminService.RoomState;
+import com.campusdesk.admin.ClosingEffectService.Effect;
 import com.campusdesk.admin.UsageStatisticsService.Usage;
 import com.campusdesk.reservation.ReservationStatus;
 
@@ -31,10 +32,12 @@ public class AdminController {
 
     private final AdminService admin;
     private final UsageStatisticsService statistics;
+    private final ClosingEffectService effect;
 
-    public AdminController(AdminService admin, UsageStatisticsService statistics) {
+    public AdminController(AdminService admin, UsageStatisticsService statistics, ClosingEffectService effect) {
         this.admin = admin;
         this.statistics = statistics;
+        this.effect = effect;
     }
 
     @GetMapping("/reservations")
@@ -53,6 +56,14 @@ public class AdminController {
     @PostMapping("/rooms/{id}/reopen")
     ResponseEntity<RoomState> reopen(@PathVariable Long id) {
         return ResponseEntity.of(admin.setRoomOpen(id, true));
+    }
+
+    /** How many upcoming reservations closing a room, or all rooms, would affect (SR-24). */
+    @GetMapping("/affected")
+    Effect affected(@RequestParam(required = false) Long roomId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return effect.calculate(roomId, from, to);
     }
 
     @GetMapping("/usage")

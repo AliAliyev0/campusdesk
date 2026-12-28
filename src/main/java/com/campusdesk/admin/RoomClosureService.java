@@ -22,11 +22,14 @@ public class RoomClosureService {
 
     private final RoomClosureRepository closures;
     private final RoomRepository rooms;
+    private final ClosingEffectService effect;
     private final Clock clock;
 
-    public RoomClosureService(RoomClosureRepository closures, RoomRepository rooms, Clock clock) {
+    public RoomClosureService(RoomClosureRepository closures, RoomRepository rooms, ClosingEffectService effect,
+            Clock clock) {
         this.closures = closures;
         this.rooms = rooms;
+        this.effect = effect;
         this.clock = clock;
     }
 
@@ -54,8 +57,9 @@ public class RoomClosureService {
             }
             room = found.get();
         }
-        return Optional.of(ClosureDetails.from(
-                closures.save(new RoomClosure(room, firstDay, lastDay, reason.strip()))));
+        RoomClosure closure = closures.save(new RoomClosure(room, firstDay, lastDay, reason.strip()));
+        effect.inform(roomId, firstDay, lastDay);
+        return Optional.of(ClosureDetails.from(closure));
     }
 
     /** Removes a closure and returns whether it existed. */
