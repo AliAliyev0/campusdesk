@@ -7,7 +7,7 @@
 | Repository | https://github.com/AliAliyev0/campusdesk | Available |
 | Board | Linear project [*CampusDesk MVP*](https://linear.app/campusdesk) | Available to members |
 | Proposal | [proposal.md](proposal.md) | Done |
-| Requirements | [srs.md](requirements/srs.md), [stakeholder-analysis.md](requirements/stakeholder-analysis.md) | SRS v1.1 |
+| Requirements | [srs.md](requirements/srs.md), [stakeholder-analysis.md](requirements/stakeholder-analysis.md) | SRS v1.2 |
 | Requirement change | [change-log.md](requirements/change-log.md) (CR-1), PR [#17](https://github.com/AliAliyev0/campusdesk/pull/17), PR [#28](https://github.com/AliAliyev0/campusdesk/pull/28) | Done |
 | Diagrams | [diagrams/](diagrams/README.md) | Room lock missing in the booking diagrams |
 | TDD | [cycles.md](tdd/cycles.md); Red, Green and Refactor commits are kept, not squashed | Done |
