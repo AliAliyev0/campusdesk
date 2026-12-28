@@ -138,6 +138,22 @@ class AffectedReservationsTest {
     }
 
     @Test
+    void theStudentSeesOneMessageWhenTheRoomIsClosedAgain() throws Exception {
+        book(roomA, 2, "10:00", "aylin");
+        change("close");
+        change("reopen");
+        change("close");
+        unread("aylin").andExpect(jsonPath("$", hasSize(1)));
+
+        String unread = unread("aylin").andReturn().getResponse().getContentAsString();
+        mvc.perform(post("/api/notifications/{id}/read", (Integer) JsonPath.read(unread, "$[0].id")).with(csrf())
+                .with(user("aylin").roles("STUDENT"))).andExpect(status().is2xxSuccessful());
+        change("reopen");
+        change("close");
+        unread("aylin").andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
     void closingDaysInformsTheStudentsOfTheseDaysWithTheReason() throws Exception {
         book(roomA, 2, "10:00", "aylin");
         book(roomA, 3, "10:00", "mehmet");
