@@ -4,7 +4,12 @@ const filters = $('#filters');
 const from = $('#from');
 const to = $('#to');
 const table = $('#usage');
+const summary = $('#summary');
+const busiest = $('#busiest');
+const hours = $('#hours');
 const notice = $('#usage-notice');
+
+const FIRST_HOUR = 8;
 
 let request;
 
@@ -45,6 +50,69 @@ function renderUsage(room) {
     return row;
 }
 
+/** One figure for all rooms above the table. */
+function figure(label, value, detail) {
+    const group = element('div');
+    const text = element('dd', '', value);
+    if (detail) {
+        text.append(element('small', '', detail));
+    }
+    group.append(element('dt', '', label), text);
+    return group;
+}
+
+function renderSummary(total) {
+    summary.replaceChildren(
+        figure('Share of the opening hours', percent(total),
+            duration(total.bookedMinutes) + ' of ' + duration(total.openingMinutes)),
+        figure('Confirmed', total.confirmed), figure('Completed', total.completed),
+        figure('Checked in', total.checkedIn), figure('Cancelled', total.cancelled),
+        figure('No check-in', total.missed, 'part of cancelled'));
+}
+
+function hourName(index) {
+    return String(FIRST_HOUR + index).padStart(2, '0');
+}
+
+/** The roles keep the table readable for screen readers although the phone layout turns it by 90 degrees. */
+function hoursCell(tag, role, text) {
+    const cell = element(tag, '', text);
+    cell.setAttribute('role', role);
+    return cell;
+}
+
+function hoursRow(cells) {
+    const row = element('tr');
+    row.setAttribute('role', 'row');
+    row.append(...cells);
+    return row;
+}
+
+/** One weekday with a coloured cell per opening hour. A weekday that is not in the period shows no figures. */
+function renderWeekday({ day, openingMinutesPerHour: open, bookedMinutes }) {
+    const name = day[0] + day.slice(1).toLowerCase();
+    return hoursRow([hoursCell('th', 'rowheader', name.slice(0, 3)), ...bookedMinutes.map((booked, index) => {
+        const share = open ? booked * 100 / open : 0;
+        const cell = hoursCell('td', 'cell', !open ? '–' : share && share < 1 ? '<1' : Math.round(share));
+        if (open) {
+            cell.dataset.level = Math.ceil(share / 25);
+            cell.title = name + ' ' + hourName(index) + ':00 to ' + hourName(index + 1) + ':00, '
+                + duration(booked) + ' of ' + duration(open) + ' booked';
+        }
+        return cell;
+    })]);
+}
+
+function renderHours(weekdays) {
+    hours.tHead.replaceChildren(hoursRow([hoursCell('td', 'cell', ''),
+        ...weekdays[0].bookedMinutes.map((_, index) => hoursCell('th', 'columnheader', hourName(index)))]));
+    hours.tBodies[0].replaceChildren(...weekdays.map(renderWeekday));
+}
+
+function show(visible) {
+    [summary, table, busiest].forEach(part => part.hidden = !visible);
+}
+
 /** The days of the current week, Monday to Sunday, or of the current month. */
 function currentPeriod(name) {
     const { date } = campusNow();
@@ -64,7 +132,7 @@ async function load() {
     request = new AbortController();
     const { signal } = request;
     if (!from.value || !to.value) {
-        table.hidden = true;
+        show(false);
         $('#period').textContent = '';
         notify(notice, 'Choose the first and the last day.');
         return;
@@ -78,13 +146,14 @@ async function load() {
         $('#period').textContent = dayName(usage.from, true) + (firstYear === lastYear ? '' : firstYear) + ' to '
             + dayName(usage.to, true) + lastYear;
         table.tBodies[0].replaceChildren(...usage.rooms.map(renderUsage));
-        table.tFoot.replaceChildren(renderUsage(usage.total));
-        table.hidden = false;
+        renderSummary(usage.total);
+        renderHours(usage.weekdays);
+        show(true);
         notify(notice, usage.total.confirmed + usage.total.completed + usage.total.cancelled ? ''
             : 'There are no reservations in this period.');
     } catch (error) {
         if (!signal.aborted) {
-            table.hidden = true;
+            show(false);
             $('#period').textContent = '';
             notify(notice, error.message, 'error');
         }

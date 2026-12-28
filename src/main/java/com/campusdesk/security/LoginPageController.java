@@ -25,6 +25,13 @@ public class LoginPageController {
     @GetMapping(path = "/login", produces = MediaType.TEXT_HTML_VALUE)
     String login(CsrfToken csrf, @RequestParam Map<String, String> parameters) {
         return page.replace("{{csrf}}", HtmlUtils.htmlEscape(csrf.getToken()))
-                .replace("{{error}}", parameters.containsKey("error") ? "The username or password is wrong." : "");
+                .replace("{{error}}", message(parameters));
+    }
+
+    private static String message(Map<String, String> parameters) {
+        if (parameters.containsKey("expired")) {
+            return "This page was open for too long. Please sign in again.";
+        }
+        return parameters.containsKey("error") ? "The username or password is wrong." : "";
     }
 }

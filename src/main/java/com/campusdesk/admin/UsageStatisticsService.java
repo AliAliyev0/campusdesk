@@ -5,12 +5,15 @@ import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.LongStream;
+import java.util.stream.Stream;
 
 import com.campusdesk.reservation.Reservation;
 import com.campusdesk.reservation.ReservationRepository;
@@ -46,7 +49,38 @@ public class UsageStatisticsService {
         List<RoomUsage> usage = allRooms.stream()
                 .map(room -> RoomUsage.of(room.getName(), byRoom.getOrDefault(room.getId(), List.of()), openingMinutes))
                 .toList();
-        return new Usage(from, to, usage, RoomUsage.of("All rooms", inPeriod, openingMinutes * allRooms.size()), List.of());
+        return new Usage(from, to, usage, RoomUsage.of("All rooms", inPeriod, openingMinutes * allRooms.size()),
+                weekdays(from, to, allRooms.size(), inPeriod));
+    }
+
+    private static List<WeekdayUsage> weekdays(LocalDate from, LocalDate to, int roomCount, List<Reservation> inPeriod) {
+        Map<DayOfWeek, Long> days = from.datesUntil(to.plusDays(1))
+                .collect(Collectors.groupingBy(LocalDate::getDayOfWeek, Collectors.counting()));
+        Map<DayOfWeek, List<Reservation>> booked = inPeriod.stream().filter(UsageStatisticsService::isBooked)
+                .collect(Collectors.groupingBy(reservation -> reservation.getDate().getDayOfWeek()));
+        return Stream.of(DayOfWeek.values())
+                .map(day -> new WeekdayUsage(day, days.getOrDefault(day, 0L) * roomCount * 60,
+                        minutesPerHour(booked.getOrDefault(day, List.of()))))
+                .toList();
+    }
+
+    /** A reservation from 10:30 to 12:00 adds 30 minutes to the hour of 10:00 and 60 minutes to the hour of 11:00. */
+    private static List<Long> minutesPerHour(List<Reservation> booked) {
+        return LongStream.range(0, OpeningHoursRule.OPEN_PER_DAY.toHours())
+                .map(hour -> OpeningHoursRule.OPENING_TIME.toSecondOfDay() / 60 + hour * 60)
+                .map(start -> booked.stream().mapToLong(reservation -> Math.max(0,
+                        Math.min(minuteOfDay(reservation.getEndTime()), start + 60)
+                                - Math.max(minuteOfDay(reservation.getStartTime()), start))).sum())
+                .boxed().toList();
+    }
+
+    private static long minuteOfDay(LocalTime time) {
+        return time.toSecondOfDay() / 60;
+    }
+
+    private static boolean isBooked(Reservation reservation) {
+        return reservation.getStatus() == ReservationStatus.Confirmed
+                || reservation.getStatus() == ReservationStatus.Completed;
     }
 
     public record Usage(LocalDate from, LocalDate to, List<RoomUsage> rooms, RoomUsage total,
@@ -66,8 +100,7 @@ public class UsageStatisticsService {
 
         private static RoomUsage of(String name, Collection<Reservation> reservations, long openingMinutes) {
             long booked = reservations.stream()
-                    .filter(reservation -> reservation.getStatus() == ReservationStatus.Confirmed
-                            || reservation.getStatus() == ReservationStatus.Completed)
+                    .filter(UsageStatisticsService::isBooked)
                     .mapToLong(reservation -> Duration.between(
                             reservation.getStartTime(), reservation.getEndTime()).toMinutes())
                     .sum();
