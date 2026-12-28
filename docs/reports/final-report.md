@@ -3,7 +3,7 @@
 **Course:** Software Engineering semester project · **Method:** Kanban · **Final delivery:** 2026-12-31
 **Repository:** https://github.com/AliAliyev0/campusdesk · **Evidence:** [evidence-index.md](../evidence-index.md)
 
-> **Draft, 2026-12-28.** It describes `dev` at `6557023` plus the admin view (CD-28). Parts marked **To complete** depend on work that is not finished. Section 11 lists them.
+> **Draft, 2026-12-28.** It describes the version planned for v1.0.0: `dev` with the pull requests #50 to #56. Parts marked **To complete** depend on work that is not finished. Section 11 lists them.
 
 ## 1. Summary
 
@@ -20,7 +20,7 @@ All four planned features work: availability, reservation, cancellation and the 
 | 3. Cancellation; the slot can be booked again | Done | CD-19, AT-3 |
 | 4. Admin view: all reservations, cancel any, close a room | Done | CD-28, AT-4 |
 
-Deferred from the start: university sign-in, notifications, recurring bookings, waiting list, equipment search, mobile app, check-in (proposal §6). On 2026-12-28, CR-2 added nine features to v1.0.0, including four of these: notifications, recurring bookings, the waiting list and check-in. **To complete:** which of them are in the release.
+Deferred from the start: university sign-in, notifications, recurring bookings, waiting list, equipment search, mobile app, check-in (proposal §6). On 2026-12-28, CR-2 asked for nine more features. All nine are in v1.0.0: the reason of an admin cancellation, check-in, usage statistics, notifications, information about closed rooms, closing rooms for a period, weekly reservations, the waiting list and the page with past reservations. The last five were deferred for a few hours to keep time for reviews and tests with users, and taken back in on the same day.
 
 ## 3. Main decisions
 
@@ -37,7 +37,7 @@ Deferred from the start: university sign-in, notifications, recurring bookings, 
 
 CR-1 limits a student to 2 Confirmed reservations per day. It was approved on 2026-12-15, raised the SRS to v1.1 and was implemented test-first (CD-23). The estimate said "no schema change". Concurrent tests then showed that counting alone is not enough across rooms, so migration V2 adds lock rows.
 
-CR-2 adds nine features to v1.0.0 (CD-44 to CD-52). Its scope was approved on 2026-12-28 and raised the SRS to v1.2. The main risk is the short time before the delivery. Record of both: [change-log.md](../requirements/change-log.md).
+CR-2 asked for nine features (CD-44 to CD-52), was approved on 2026-12-28 and raised the SRS to v1.2. All nine are implemented. Record of both: [change-log.md](../requirements/change-log.md).
 
 ## 5. Design
 
@@ -47,13 +47,13 @@ Requests go through a REST API to a service that applies the rules in a fixed or
 
 | Level | What | Result |
 |---|---|---|
-| Unit, service, API and PostgreSQL integration tests | 102 tests | Pass in CI (116 with the acceptance and admin tests) |
+| Unit, service, API, PostgreSQL integration and acceptance tests | 211 tests | Pass |
 | Acceptance tests over HTTP | 4 scenarios: book, conflict, cancel and rebook, admin closes a room | Pass in CI |
 | Concurrency | 100 simultaneous requests, 10 rounds | Exactly 1 booking each time |
-| Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (90 of 90) |
+| Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (422 of 422) |
 | Fault injection | 3 faults in the cancellation rule | All 3 detected |
 
-TDD: seven cycles with separate Red, Green and Refactor commits ([cycles.md](../tdd/cycles.md)).
+TDD: 17 cycles with separate Red and Green commits. Six of them also have a Refactor commit, the others needed none ([cycles.md](../tdd/cycles.md)).
 
 ### Non-functional requirements
 
@@ -86,7 +86,7 @@ NFR-1 and NFR-2 are measured again on the release. Details: [nfr-results.md](nfr
 - **Bottleneck:** Review, because each approval depended on one other person.
 - **Improvement #1:** peer approval rose from 46 % to 100 % in Sprint 2, but reviews did not get faster.
 - **Improvement #2:** new checks must be seen failing once. This rose from 1 of 3 to 4 of 4.
-- **Exceptions:** 25 of 40 merged pull requests have a peer approval. The other 15 were merged by the Product Owner without one: seven in Sprint 1, #22 (its commits were approved later as part of #30) and seven on December 27 and 28.
+- **Exceptions:** 25 of the 48 pull requests merged until #49 have a peer approval. The other 23 were merged by the Product Owner without one: seven in Sprint 1, #22 (its commits were approved later as part of #30) and 15 on December 27 and 28. Jalil reviewed 21 of these afterwards, on December 28, and found two bugs in the code and several mistakes in documents. The list and the later reviews are in the [Kanban policy](../process/kanban-policy.md#merges-without-a-peer-approval).
 
 ## 9. Defects and limitations
 
@@ -95,6 +95,7 @@ Three defects were analysed, all found in code review and fixed ([defect-log.md]
 Known limitations:
 
 - Accounts are two demo students and one demo administrator held in memory.
+- Closed days still count as opening time in the usage statistics, so a room that was closed shows a lower share.
 - Performance was measured on one laptop, with the load scripts on the same machine.
 - Open findings from the Product Owner review: no question before cancelling, and finished reservations stay Confirmed (CD-41, CD-42).
 

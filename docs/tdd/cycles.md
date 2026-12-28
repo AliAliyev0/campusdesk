@@ -1,6 +1,6 @@
 # TDD Cycles
 
-Each business rule is developed test-first. Red, Green and Refactor are separate commits and are not squashed, so every step stays visible in the history and in CI.
+Each business rule is developed test-first. Red and Green are separate commits, and so is Refactor where one was needed. They are not squashed, so every step stays visible in the history and in CI.
 
 | Cycle | Issue | Rule (SRS) | Owner | Red | Green | Refactor |
 |---|---|---|---|---|---|---|
@@ -14,6 +14,13 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 | 8 | CD-46 | Room usage: booked time, share of the opening hours and number of reservations (SR-22) | Ali | `497a190` — 7 of 7 selected tests failed (run locally) | `88e44bf` — 160 of 160 passed (run locally) | none needed |
 | 9 | CD-46 | Room usage: busiest hours; readable error pages and outdated sign-in forms | Ali | `6f55095` — 4 of 12 selected tests failed (run locally) | `033aa0d` — 165 of 165 passed (run locally) | none needed |
 | 10 | CD-47 | Notifications: cancelled by an admin, and a reminder 2 hours before the start (SR-23) | Ali | `b5bc43e` — 7 of 8 selected tests failed (run locally) | `4be55c1` — 173 of 173 passed (run locally) | none needed |
+| – | CD-17 | Two bookings at the same moment: exactly one succeeds (SR-7, NFR-3) | Jalil | `22dfeb5` — recorded below | `7350bf2` — 21 of 21 focused tests passed | recorded below |
+| – | CD-23 | Quota of 2 Confirmed reservations per student and day (SR-19) | Jalil | `5fe43e0` — 3 of 6 focused tests failed | `2c1271a` — 37 of 37 focused tests passed | recorded below — 85 tests |
+| 11 | CD-52 | Past and cancelled reservations of the student (SR-28) | Ali | `356db41` — 5 of 5 selected tests failed (run locally) | `7d4f178` — CI green | none needed |
+| 12 | CD-49 | Closing one or all rooms for a period (SR-25) | Ali | `7099e26` — 8 of 8 selected tests failed (run locally) | `9d641b7` — CI green | none needed |
+| 13 | CD-48 | Effect of closing a room, and information for the students (SR-24) | Ali | `fdd85e4` — 5 of 7 selected tests failed (run locally) | `4369aee` — CI green | none needed |
+| 14 | CD-50 | Weekly reservations: at most 4 weeks, all or none (SR-26) | Ali | `557a4f7` — 7 of 7 selected tests failed (run locally) | `bc41c81` — CI green | none needed |
+| 15 | CD-51 | Waiting list: all are told, the first to book gets the time (SR-27) | Ali | `092055a` — 11 of 11 selected tests failed (run locally) | `7c6feaa` — CI green, 211 tests | none needed |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -244,3 +251,72 @@ A sign-in form that was open while the server restarted ended on a technical err
 | *Got it* by the owner / by another student | Read / HTTP 404 and still unread |
 
 **Green** (`4be55c1`). `remind_at` holds the time at which a reminder is due and is cleared in the same transaction, so two runs cannot create two reminders.
+
+## Cycle 11 — Past reservations (CD-52)
+
+**Red** (`356db41`). All 5 tests failed; there was no endpoint.
+
+| Case | Expected |
+|---|---|
+| Past and cancelled reservations | Listed, newest first |
+| One second before the end / at the end | Not listed / listed |
+| An admin cancelled it | The reason is shown |
+| Another student, an admin | Only their own reservations / HTTP 403 |
+
+**Green** (`7d4f178`).
+
+## Cycle 12 — Closing rooms for a period (CD-49)
+
+**Red** (`7099e26`). All 8 tests failed.
+
+| Case | Expected |
+|---|---|
+| The day before, the first, the last and the day after | Bookable, closed, closed, bookable |
+| All rooms in one step | No room can be booked |
+| Reservations that exist already | Kept |
+| Closure removed | Bookable again |
+| Last day before the first, no reason, unknown room | Rejected |
+| Student | HTTP 403 |
+
+**Green** (`9d641b7`). Closing takes the same room lock as a booking, so no booking slips in at the same moment.
+
+## Cycle 13 — Effect of closing a room (CD-48)
+
+**Red** (`fdd85e4`). 5 of 7 tests failed. The other two, reopening and access, guard behaviour that a wrong implementation could break.
+
+| Case | Expected |
+|---|---|
+| Before closing | Number of coming reservations and of students; cancelled ones do not count |
+| After closing | Each student with a coming reservation is told once |
+| Closing for some days | Only students of these days, with the reason |
+| Reopened | The message disappears |
+
+**Green** (`4369aee`).
+
+## Cycle 14 — Weekly reservations (CD-50)
+
+**Red** (`557a4f7`). All 7 tests failed.
+
+| Case | Expected |
+|---|---|
+| Weeks that are taken, closed or over the daily quota | Shown with their reason before the booking |
+| A week is taken between the check and the booking | Nothing is booked |
+| Five weeks, or different weekdays | Rejected |
+| Several students book the same series at once | Exactly one gets all weeks, the others nothing |
+
+**Green** (`bc41c81`). The service locks the daily quotas in the order of their lock rows (bucket numbers) and then the room, so two series cannot block each other.
+
+## Cycle 15 — Waiting list (CD-51)
+
+**Red** (`092055a`). All 11 tests failed.
+
+| Case | Expected |
+|---|---|
+| The time becomes free | All waiting students are told in the order of joining |
+| Only a part becomes free | Nobody is told |
+| Two cancellations at the same moment free the time together | Not missed |
+| One of them books | Off the list; the message to the others is taken back and they keep waiting |
+| Freed by a missed check-in, a reopened room, a removed closure | Told |
+| Free time, own reservation, already waiting, time that has started | Joining is rejected with the reason |
+
+**Green** (`7c6feaa`). Every change of a room's free times holds the room lock and then compares the list with the free times. Cancelling now locks the room before the reservation for this.
