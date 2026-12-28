@@ -7,7 +7,7 @@ import java.util.List;
 
 import com.campusdesk.reservation.ReservationCancellationService.ReservationDetails;
 import com.campusdesk.reservation.rules.Actor;
-import com.campusdesk.reservation.rules.CancellationForbiddenException;
+import com.campusdesk.reservation.rules.NotOwnerException;
 import com.campusdesk.reservation.rules.CancellationReason;
 import com.campusdesk.reservation.rules.ReservationRuleViolation;
 
@@ -73,8 +73,8 @@ public class ReservationController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reservation not found."));
     }
 
-    @ExceptionHandler(CancellationForbiddenException.class)
-    ProblemDetail forbiddenCancellation(CancellationForbiddenException exception) {
+    @ExceptionHandler(NotOwnerException.class)
+    ProblemDetail forbiddenCancellation(NotOwnerException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
     }
 
