@@ -1,0 +1,181 @@
+package com.campusdesk.acceptance;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.net.CookieManager;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.StreamSupport;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+/**
+ * CD-29: the main workflow as a student uses it. The application runs on a real port with PostgreSQL 16,
+ * and the tests only use HTTP: they sign in with the login form and call the API with that session.
+ * Scenarios and their requirements: docs/requirements/acceptance-tests.md.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("availability-demo")
+@Testcontainers
+class MainWorkflowAcceptanceTest {
+
+    @Container
+    @ServiceConnection
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+
+    private static final String TOMORROW = LocalDate.now().plusDays(1).toString();
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @BeforeEach
+    void startWithoutReservations() {
+        jdbc.update("DELETE FROM reservations");
+    }
+
+    @Test
+    @DisplayName("AT-1 A student finds a free slot and books it (UR-1, UR-2)")
+    void studentBooksAFreeSlot() throws Exception {
+        Student aylin = new Student("aylin");
+        long room = aylin.roomId("Study Room A");
+        assertThat(aylin.isBooked(room, "11:00")).as("free before the booking").isFalse();
+
+        HttpResponse<String> booking = aylin.book(room, "11:00", "12:30");
+
+        assertThat(booking.statusCode()).isEqualTo(201);
+        assertThat(json(booking).get("status").asText()).isEqualTo("Confirmed");
+        assertThat(aylin.isBooked(room, "11:00")).as("booked after the booking").isTrue();
+        assertThat(aylin.reservations()).hasSize(1);
+        assertThat(aylin.reservations().get(0).get("start").asText()).isEqualTo("11:00");
+    }
+
+    @Test
+    @DisplayName("AT-2 A conflicting booking is rejected with the reason, and nothing is stored (UR-3, SR-6, SR-8)")
+    void conflictingBookingIsRejectedWithTheReason() throws Exception {
+        Student aylin = new Student("aylin");
+        Student mehmet = new Student("mehmet");
+        long room = aylin.roomId("Study Room A");
+        assertThat(aylin.book(room, "10:00", "11:00").statusCode()).isEqualTo(201);
+
+        HttpResponse<String> conflict = mehmet.book(room, "10:30", "11:30");
+
+        assertThat(conflict.statusCode()).isEqualTo(409);
+        assertThat(json(conflict).get("detail").asText()).isEqualTo("Room is already booked 10:00–11:00");
+        assertThat(mehmet.reservations()).isEmpty();
+        assertThat(mehmet.isBooked(room, "11:00")).as("the rejected request holds no slot").isFalse();
+    }
+
+    @Test
+    @DisplayName("AT-3 A cancelled slot can be booked by another student (UR-5, SR-9, SR-12)")
+    void cancelledSlotCanBeBookedByAnotherStudent() throws Exception {
+        Student aylin = new Student("aylin");
+        Student mehmet = new Student("mehmet");
+        long room = aylin.roomId("Study Room A");
+        long reservation = json(aylin.book(room, "14:00", "15:00")).get("id").asLong();
+        assertThat(mehmet.book(room, "14:00", "15:00").statusCode()).as("taken before the cancellation").isEqualTo(409);
+
+        HttpResponse<String> cancellation = aylin.post("/api/reservations/" + reservation + "/cancel", "");
+
+        assertThat(cancellation.statusCode()).isEqualTo(200);
+        assertThat(aylin.reservations().get(0).get("status").asText()).isEqualTo("Cancelled");
+        assertThat(mehmet.isBooked(room, "14:00")).as("free after the cancellation").isFalse();
+        assertThat(mehmet.book(room, "14:00", "15:00").statusCode()).isEqualTo(201);
+        assertThat(mehmet.isBooked(room, "14:00")).isTrue();
+    }
+
+    private static JsonNode json(HttpResponse<String> response) throws IOException {
+        return JSON.readTree(response.body());
+    }
+
+    /** A student in their own browser session, signed in through the login form. */
+    private final class Student {
+
+        private static final Pattern CSRF_FIELD = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"");
+
+        private final HttpClient browser = HttpClient.newBuilder()
+                .cookieHandler(new CookieManager()).followRedirects(HttpClient.Redirect.NORMAL).build();
+        private final JsonNode session;
+
+        Student(String username) throws Exception {
+            Matcher csrf = CSRF_FIELD.matcher(send(request("/login").GET()).body());
+            assertThat(csrf.find()).as("CSRF field on the login page").isTrue();
+            String form = "username=" + username + "&password=campusdesk-demo&_csrf="
+                    + URLEncoder.encode(csrf.group(1), StandardCharsets.UTF_8);
+            send(request("/login").header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(form)));
+            session = get("/api/session");
+            assertThat(session.get("username").asText()).isEqualTo(username);
+        }
+
+        long roomId(String name) throws Exception {
+            return StreamSupport.stream(get("/api/rooms").spliterator(), false)
+                    .filter(room -> room.get("name").asText().equals(name))
+                    .findFirst().orElseThrow().get("id").asLong();
+        }
+
+        HttpResponse<String> book(long room, String start, String end) throws Exception {
+            return post("/api/reservations", """
+                    {"roomId": %d, "date": "%s", "start": "%s", "end": "%s"}
+                    """.formatted(room, TOMORROW, start, end));
+        }
+
+        /** Whether tomorrow's schedule shows the given time as booked. Times are HH:mm, so text order is time order. */
+        boolean isBooked(long room, String time) throws Exception {
+            JsonNode slots = get("/api/rooms/" + room + "/availability?date=" + TOMORROW).get("slots");
+            return StreamSupport.stream(slots.spliterator(), false)
+                    .filter(slot -> slot.get("start").asText().compareTo(time) <= 0
+                            && slot.get("end").asText().compareTo(time) > 0)
+                    .findFirst().orElseThrow().get("booked").asBoolean();
+        }
+
+        JsonNode reservations() throws Exception {
+            return get("/api/reservations/mine");
+        }
+
+        HttpResponse<String> post(String path, String body) throws Exception {
+            return send(request(path).header("Content-Type", "application/json")
+                    .header(session.get("csrfHeader").asText(), session.get("csrfToken").asText())
+                    .POST(HttpRequest.BodyPublishers.ofString(body)));
+        }
+
+        private JsonNode get(String path) throws Exception {
+            HttpResponse<String> response = send(request(path).GET());
+            assertThat(response.statusCode()).as(path).isEqualTo(200);
+            return json(response);
+        }
+
+        private HttpRequest.Builder request(String path) {
+            return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
+        }
+
+        private HttpResponse<String> send(HttpRequest.Builder request) throws Exception {
+            return browser.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        }
+    }
+}
