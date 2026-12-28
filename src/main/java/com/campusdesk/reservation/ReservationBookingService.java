@@ -20,15 +20,17 @@ public class ReservationBookingService {
 
     private final ReservationRepository reservations;
     private final RoomRepository rooms;
+    private final RoomClosureRepository closures;
     private final DurationRule durationRule;
     private final DailyBookingQuota quota;
     private final Clock clock;
     private final OpeningHoursRule openingHours = new OpeningHoursRule();
 
     public ReservationBookingService(ReservationRepository reservations, RoomRepository rooms,
-            DurationRule durationRule, DailyBookingQuota quota, Clock clock) {
+            RoomClosureRepository closures, DurationRule durationRule, DailyBookingQuota quota, Clock clock) {
         this.reservations = reservations;
         this.rooms = rooms;
+        this.closures = closures;
         this.durationRule = durationRule;
         this.quota = quota;
         this.clock = clock;
@@ -46,6 +48,9 @@ public class ReservationBookingService {
         if (!room.isOpen()) {
             throw new ReservationRuleViolation("This room is closed for booking.");
         }
+        closures.findApplying(room.getId(), date).stream().findFirst().ifPresent(closure -> {
+            throw new ReservationRuleViolation("This room is closed on this day: " + closure.getReason());
+        });
         LocalDateTime now = LocalDateTime.now(clock);
         if (LocalDateTime.of(date, start).isBefore(now)) {
             throw new ReservationRuleViolation("The reservation start time has already passed.");

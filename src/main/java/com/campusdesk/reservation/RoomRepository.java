@@ -1,5 +1,6 @@
 package com.campusdesk.reservation;
 
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
@@ -11,4 +12,8 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Room> findForBookingById(Long id);
+
+    /** Locks all rooms, always in the same order. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<Room> findForChangeByOrderById();
 }

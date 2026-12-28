@@ -119,6 +119,7 @@
                             <includes>
                                 <include>com/campusdesk/reservation/rules/*</include>
                                 <include>com/campusdesk/admin/UsageStatisticsService*</include>
+                                <include>com/campusdesk/admin/RoomClosureService*</include>
                                 <include>com/campusdesk/reservation/ReservationBookingService*</include>
                                 <include>com/campusdesk/reservation/ReservationCancellationService*</include>
                                 <include>com/campusdesk/reservation/CheckInService*</include>

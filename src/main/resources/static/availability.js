@@ -61,9 +61,9 @@ function isOwn(room, slot) {
 }
 
 /** Describes a room at the chosen time: its state in the picture, a short note and a sentence. */
-function describe({ room, slots }, from = start) {
+function describe({ room, slots, closedReason }, from = start) {
     const to = from + length;
-    if (!room.open) {
+    if (!room.open || closedReason) {
         return { state: 'closed', note: 'Closed', sentence: room.name + ' is closed' };
     }
     if (from < firstBookable()) {
@@ -169,8 +169,9 @@ function renderWeek() {
 }
 
 function renderSchedule() {
-    const { room, slots } = selected;
-    $('#schedule-title').textContent = room.name + ', ' + dayName(date, true);
+    const { room, slots, closedReason } = selected;
+    $('#schedule-title').textContent = room.name + ', ' + dayName(date, true)
+        + (closedReason ? '. Closed: ' + closedReason : '');
     const now = campusNow();
     const items = slots.filter(slot => slot.booked).map(slot => {
         const own = isOwn(room, slot);

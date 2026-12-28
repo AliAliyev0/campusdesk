@@ -33,6 +33,19 @@
         <ul id="more-rooms" class="more-rooms shell" aria-label="More rooms"></ul>
 
         <section class="panel" aria-labelledby="reservations-heading">
+            <div class="shell closures">
+                <h2 id="closures-heading">Closed days</h2>
+                <p class="muted">Close one or all rooms for some days, such as holidays or exam weeks.</p>
+                <form id="closure" class="filters" aria-labelledby="closures-heading">
+                    <label><span>Room</span><select name="roomId"></select></label>
+                    <label><span>First day</span><input name="firstDay" type="date" required></label>
+                    <label><span>Last day</span><input name="lastDay" type="date" required></label>
+                    <label><span>Reason, shown to students</span><input name="reason" maxlength="100" required></label>
+                    <button type="submit">Close</button>
+                </form>
+                <p id="closures-notice" class="notice" role="status" tabindex="-1"></p>
+                <ul id="closures"></ul>
+            </div>
             <div class="shell">
                 <div class="panel-title">
                     <h2 id="reservations-heading">Reservations</h2>

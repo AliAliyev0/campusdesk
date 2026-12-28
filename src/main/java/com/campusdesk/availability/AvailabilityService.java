@@ -10,6 +10,8 @@ import com.campusdesk.reservation.Reservation;
 import com.campusdesk.reservation.ReservationRepository;
 import com.campusdesk.reservation.ReservationStatus;
 import com.campusdesk.reservation.Room;
+import com.campusdesk.reservation.RoomClosure;
+import com.campusdesk.reservation.RoomClosureRepository;
 import com.campusdesk.reservation.RoomRepository;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
@@ -27,10 +29,13 @@ public class AvailabilityService {
 
     private final RoomRepository rooms;
     private final ReservationRepository reservations;
+    private final RoomClosureRepository closures;
 
-    public AvailabilityService(RoomRepository rooms, ReservationRepository reservations) {
+    public AvailabilityService(RoomRepository rooms, ReservationRepository reservations,
+            RoomClosureRepository closures) {
         this.rooms = rooms;
         this.reservations = reservations;
+        this.closures = closures;
     }
 
     public List<RoomSummary> listRooms() {
@@ -41,7 +46,9 @@ public class AvailabilityService {
         return rooms.findById(roomId).map(room -> {
             List<Reservation> bookings = reservations.findByRoomIdAndDateAndStatusOrderByStartTimeAsc(
                     roomId, date, ReservationStatus.Confirmed);
-            return new DayAvailability(RoomSummary.from(room), date, buildSlots(bookings));
+            String closedReason = closures.findApplying(roomId, date).stream()
+                    .findFirst().map(RoomClosure::getReason).orElse(null);
+            return new DayAvailability(RoomSummary.from(room), date, closedReason, buildSlots(bookings));
         });
     }
 
@@ -74,7 +81,8 @@ public class AvailabilityService {
         }
     }
 
-    public record DayAvailability(RoomSummary room, LocalDate date, List<Slot> slots) {
+    /** The reason is null unless the room is closed on this day (SR-25). */
+    public record DayAvailability(RoomSummary room, LocalDate date, String closedReason, List<Slot> slots) {
     }
 
     public record Slot(

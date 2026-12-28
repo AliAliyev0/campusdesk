@@ -49,8 +49,12 @@ export async function api(url, options) {
 }
 
 export function post(url, body) {
+    return send('POST', url, body);
+}
+
+export function send(method, url, body) {
     return api(url, {
-        method: 'POST',
+        method,
         headers: { [session.csrfHeader]: session.csrfToken, 'Content-Type': 'application/json' },
         body: body && JSON.stringify(body)
     });

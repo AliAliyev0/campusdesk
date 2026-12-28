@@ -1,9 +1,11 @@
-import { $, api, button, CANCELLATION_REASONS, cancellationReason, dayName, element, notify, post, startSession } from '/common.js';
+import { $, api, button, campusNow, CANCELLATION_REASONS, cancellationReason, dayName, element, notify, post, send, startSession } from '/common.js';
 import { byPlace, createScene, placeOf } from '/scene.js';
 
 const filters = $('#filters');
 const roomFilter = $('#room');
 const roomsNotice = $('#rooms-notice');
+const closureForm = $('#closure');
+const closuresNotice = $('#closures-notice');
 const table = $('#reservations');
 const reservationsNotice = $('#reservations-notice');
 
@@ -11,13 +13,27 @@ const scene = createScene($('#stage'));
 
 let listRequest;
 let shown = '';
+let closures = [];
+
+/** The closure that applies to a room today, if any. */
+function closedToday(room) {
+    const today = campusNow().date;
+    return closures.find(({ roomId, firstDay, lastDay }) => (roomId === null || roomId === room.id)
+        && firstDay <= today && today <= lastDay);
+}
+
+function isOpen(room) {
+    return room.open && !closedToday(room);
+}
 
 function renderRoom(room) {
     const item = element('li');
     item.dataset.place = placeOf(room);
     const label = element('div', 'room-label');
-    label.dataset.state = room.open ? 'lit' : 'closed';
-    label.append(element('strong', '', room.name), element('span', '', room.open ? 'Open' : 'Closed'));
+    label.dataset.state = isOpen(room) ? 'lit' : 'closed';
+    const closure = room.open && closedToday(room);
+    label.append(element('strong', '', room.name), element('span', '', closure
+        ? 'Closed until ' + dayName(closure.lastDay) : room.open ? 'Open' : 'Closed'));
     const change = button('', () => changeRoom(room, change), { className: 'switch', label: room.name + ' open for booking' });
     change.id = 'room-' + room.id;
     change.setAttribute('role', 'switch');
@@ -27,7 +43,7 @@ function renderRoom(room) {
 }
 
 function headline(rooms) {
-    const open = rooms.filter(room => room.open).length;
+    const open = rooms.filter(isOpen).length;
     if (open === rooms.length) {
         return 'All rooms are open';
     }
@@ -36,14 +52,21 @@ function headline(rooms) {
 }
 
 async function loadRooms() {
-    const rooms = (await api('/api/rooms')).sort(byPlace);
-    rooms.forEach(room => scene.show(room, room.open ? 'lit' : 'closed'));
+    const [rooms, current] = await Promise.all([api('/api/rooms'), api('/api/admin/closures')]);
+    closures = current;
+    rooms.sort(byPlace);
+    rooms.forEach(room => scene.show(room, isOpen(room) ? 'lit' : 'closed'));
     $('#rooms').replaceChildren(...rooms.filter(room => placeOf(room) >= 0).map(renderRoom));
     $('#more-rooms').replaceChildren(...rooms.filter(room => placeOf(room) < 0).map(renderRoom));
     $('#headline').textContent = rooms.length ? headline(rooms) : 'There are no rooms yet';
     const selected = roomFilter.value;
     roomFilter.replaceChildren(new Option('All rooms', ''), ...rooms.map(room => new Option(room.name, room.id)));
     roomFilter.value = selected;
+    const closing = closureForm.elements.roomId;
+    const chosen = closing.value;
+    closing.replaceChildren(new Option('All rooms', ''), ...rooms.map(room => new Option(room.name, room.id)));
+    closing.value = chosen;
+    $('#closures').replaceChildren(...closures.map(renderClosure));
 }
 
 async function changeRoom(room, control) {
@@ -57,6 +80,47 @@ async function changeRoom(room, control) {
     } catch (error) {
         notify(roomsNotice, error.message, 'error');
         control.disabled = false;
+    }
+}
+
+function period({ firstDay, lastDay }) {
+    return dayName(firstDay) + (firstDay === lastDay ? '' : ' – ' + dayName(lastDay));
+}
+
+function renderClosure(closure) {
+    const item = element('li');
+    const name = closure.roomName ?? 'All rooms';
+    item.append(element('span', '', period(closure)), element('strong', '', name),
+        element('span', 'muted', closure.reason), button('Remove', () => removeClosure(closure, name), {
+            className: 'danger', label: 'Remove closure of ' + name + ', ' + period(closure)
+        }));
+    return item;
+}
+
+async function addClosure() {
+    const { roomId, ...days } = Object.fromEntries(new FormData(closureForm));
+    const submit = closureForm.querySelector('button');
+    submit.disabled = true;
+    try {
+        const closure = await post('/api/admin/closures', { roomId: roomId || null, ...days });
+        closureForm.reset();
+        await loadRooms();
+        notify(closuresNotice, (closure.roomName ?? 'All rooms') + ' closed, ' + period(closure)
+            + '. Existing reservations are kept.', 'success');
+    } catch (error) {
+        notify(closuresNotice, error.message, 'error');
+    }
+    submit.disabled = false;
+}
+
+async function removeClosure(closure, name) {
+    try {
+        await send('DELETE', '/api/admin/closures/' + closure.id);
+        await loadRooms();
+        notify(closuresNotice, name + ' can be booked again, ' + period(closure) + '.', 'success');
+        closuresNotice.focus({ preventScroll: true });
+    } catch (error) {
+        notify(closuresNotice, error.message, 'error');
     }
 }
 
@@ -187,6 +251,15 @@ async function cancelReservation(reservation, reason, control) {
     notify(reservationsNotice, ...result);
 }
 
+closureForm.addEventListener('submit', event => {
+    event.preventDefault();
+    addClosure();
+});
+closureForm.elements.firstDay.addEventListener('change', ({ target }) => {
+    const { lastDay } = closureForm.elements;
+    lastDay.min = target.value;
+    lastDay.value = lastDay.value < target.value ? target.value : lastDay.value;
+});
 filters.addEventListener('submit', event => event.preventDefault());
 filters.addEventListener('change', loadReservations);
 
