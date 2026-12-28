@@ -12,7 +12,7 @@
 This document specifies the requirements for CampusDesk v1.0.0 (SRS version 1.2), a web system for reserving study rooms and laboratories. It is the reference for design, implementation, testing and acceptance.
 
 ### 1.2 Scope
-In scope: availability view, creating a reservation, cancelling a reservation and an admin view (list, cancel, close room). Added by CR-2: cancellation reasons, check-in, usage statistics, notifications in the application, closing rooms for a period, weekly reservations, a waiting list and a page with past reservations. Out of scope for v1: single sign-on, e-mail and push messages, equipment search and a mobile app.
+In scope: availability view, creating a reservation, cancelling a reservation and an admin view (list, cancel, close room). Added by CR-2: cancellation reasons, check-in, usage statistics and notifications in the application. Out of scope for v1: information about closed rooms, closing rooms for a period, weekly reservations, a waiting list, a page with past reservations (deferred from CR-2), single sign-on, e-mail and push messages, equipment search and a mobile app.
 
 ### 1.3 Client and sources
 There is no external client. The team acts as the client; client decisions are made by the Product Owner (Ali) and recorded with a date. Requirement sources used below:
@@ -52,8 +52,8 @@ There is no external client. The team acts as the client; client decisions are m
 | Check-in period (CR-2, confirmed 2026-12-28) | From 15 minutes before until 15 minutes after the start, both included |
 | No check-in (CR-2, confirmed 2026-12-28) | The reservation is cancelled with the reason "No check-in" and the room becomes free |
 | Reminder (CR-2, confirmed 2026-12-28) | 2 hours before the start, while the student can still cancel |
-| Weekly reservations (CR-2, *proposed*) | At most 4 weeks |
-| Waiting list (CR-2, *proposed*) | All waiting students are notified; the first to book gets the time |
+| Weekly reservations (CR-2, *deferred*) | At most 4 weeks |
+| Waiting list (CR-2, *deferred*) | All waiting students are notified; the first to book gets the time |
 
 ### 1.6 Reservation statuses
 
@@ -82,11 +82,11 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 | UR-10 | A student shall be able to confirm that they have arrived, and an admin shall be able to see it. | F | CR-2 | Students who do not come block the room. | S | UR-2 | Approved | 1.2 | See SR-21 |
 | UR-11 | An admin shall be able to see how much each room is used. | F | CR-2 | The facilities office plans with real figures. | S | UR-6 | Approved | 1.2 | See SR-22 |
 | UR-12 | A student shall be notified when an admin cancels their reservation and before a reservation starts. | F | CR-2 | The student should not have to look for changes. | S | UR-9 | Approved | 1.2 | See SR-23 |
-| UR-13 | A student with an upcoming reservation shall be informed when the room is closed. | F | CR-2 | Existing reservations are kept, but the student needs to know. | S | UR-8, UR-12 | Approved | 1.2 | See SR-24 |
-| UR-14 | An admin shall be able to close one or all rooms for a period. | F | CR-2 | Holidays and exam weeks affect many days at once. | S | UR-8 | Approved | 1.2 | See SR-25 |
-| UR-15 | A student shall be able to reserve the same room and time for several weeks at once. | F | CR-2 | Groups meet weekly. | C | UR-2 | Approved | 1.2 | See SR-26 |
-| UR-16 | A student shall be able to join a waiting list for a taken time. | F | CR-2 | Cancelled times are otherwise easily missed. | C | UR-2, UR-12 | Approved | 1.2 | See SR-27 |
-| UR-17 | A student shall be able to see their past and cancelled reservations on one page. | F | CR-2 | The current list shows them only in a folded section. | C | UR-4 | Approved | 1.2 | See SR-28 |
+| UR-13 | A student with an upcoming reservation shall be informed when the room is closed. | F | CR-2 | Existing reservations are kept, but the student needs to know. | S | UR-8, UR-12 | Deferred | 1.2 | See SR-24 |
+| UR-14 | An admin shall be able to close one or all rooms for a period. | F | CR-2 | Holidays and exam weeks affect many days at once. | S | UR-8 | Deferred | 1.2 | See SR-25 |
+| UR-15 | A student shall be able to reserve the same room and time for several weeks at once. | F | CR-2 | Groups meet weekly. | C | UR-2 | Deferred | 1.2 | See SR-26 |
+| UR-16 | A student shall be able to join a waiting list for a taken time. | F | CR-2 | Cancelled times are otherwise easily missed. | C | UR-2, UR-12 | Deferred | 1.2 | See SR-27 |
+| UR-17 | A student shall be able to see their past and cancelled reservations on one page. | F | CR-2 | The current list shows them only in a folded section. | C | UR-4 | Deferred | 1.2 | See SR-28 |
 
 ## 3. System requirements
 
@@ -115,11 +115,11 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 | SR-21 | The system shall accept a check-in from the owner within the check-in period (§1.5) and show its time to the admin. A reservation without check-in shall be handled as stated in §1.5. | F | UR-10, §1.5 | Frees rooms that nobody uses. | S | SR-2, SR-17 | Approved | 1.2 | Automated tests (CD-45) |
 | SR-22 | The system shall show an admin, per room and period, the booked hours, their share of the opening hours, the number of Confirmed, Completed and Cancelled reservations, and the booked share of all rooms per weekday and hour. Booked hours count Confirmed and Completed reservations; opening hours are 14 hours for each day of the period. All figures shall be calculated from stored reservations. | F | UR-11 | Estimated figures would mislead planning. | S | SR-13, SR-15 | Approved | 1.2 | Automated tests (CD-46) |
 | SR-23 | The system shall create a notification for the owner when an admin cancels a reservation and at the reminder time (§1.5). A reservation made after its reminder time gets no reminder, and a reminder is no longer shown once the reservation is cancelled or over. It shall show unread notifications after sign-in, only to their owner. | F | UR-12, §1.5 | Works without e-mail. | S | SR-20 | Approved | 1.2 | Automated tests (CD-47) |
-| SR-24 | Before a room is closed the system shall show the admin the number of upcoming reservations in it. After closing it shall notify their owners. | F | UR-13 | The admin sees the effect before deciding. | S | SR-14, SR-23 | Approved | 1.2 | Automated tests (CD-48) |
-| SR-25 | An admin shall be able to close one or all rooms from a first to a last day, with a reason, and remove the closure. The system shall reject every new reservation on a closed day. | F | UR-14 | Avoids closing and reopening by hand. | S | SR-14 | Approved | 1.2 | Automated tests (CD-49) |
-| SR-26 | The system shall create weekly reservations up to the maximum number of weeks (§1.5). Each one shall pass all booking rules, and weeks that are not possible shall be shown before the student confirms. | F | UR-15, §1.5 | A series must not bypass the rules. | C | SR-2 to SR-8, SR-19 | Proposed | 1.2 | Automated tests (CD-50) |
-| SR-27 | The system shall keep a waiting list per room and time in the order of joining, and act as stated in §1.5 when the time becomes free. | F | UR-16, §1.5 | Fair order. | C | SR-12, SR-23 | Proposed | 1.2 | Automated tests (CD-51) |
-| SR-28 | The system shall list a student's own past and cancelled reservations, newest first, with room, time, status and cancellation reason. | F | UR-17 | Students can check what happened. | C | SR-20 | Approved | 1.2 | Automated tests (CD-52) |
+| SR-24 | Before a room is closed the system shall show the admin the number of upcoming reservations in it. After closing it shall notify their owners. | F | UR-13 | The admin sees the effect before deciding. | S | SR-14, SR-23 | Deferred | 1.2 | Not in v1.0.0 (CD-48) |
+| SR-25 | An admin shall be able to close one or all rooms from a first to a last day, with a reason, and remove the closure. The system shall reject every new reservation on a closed day. | F | UR-14 | Avoids closing and reopening by hand. | S | SR-14 | Deferred | 1.2 | Not in v1.0.0 (CD-49) |
+| SR-26 | The system shall create weekly reservations up to the maximum number of weeks (§1.5). Each one shall pass all booking rules, and weeks that are not possible shall be shown before the student confirms. | F | UR-15, §1.5 | A series must not bypass the rules. | C | SR-2 to SR-8, SR-19 | Deferred | 1.2 | Not in v1.0.0 (CD-50) |
+| SR-27 | The system shall keep a waiting list per room and time in the order of joining, and act as stated in §1.5 when the time becomes free. | F | UR-16, §1.5 | Fair order. | C | SR-12, SR-23 | Deferred | 1.2 | Not in v1.0.0 (CD-51) |
+| SR-28 | The system shall list a student's own past and cancelled reservations, newest first, with room, time, status and cancellation reason. | F | UR-17 | Students can check what happened. | C | SR-20 | Deferred | 1.2 | Not in v1.0.0 (CD-52) |
 
 ## 4. Non-functional requirements
 

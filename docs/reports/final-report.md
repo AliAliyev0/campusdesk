@@ -20,7 +20,7 @@ All four planned features work: availability, reservation, cancellation and the 
 | 3. Cancellation; the slot can be booked again | Done | CD-19, AT-3 |
 | 4. Admin view: all reservations, cancel any, close a room | Done | CD-28, AT-4 |
 
-Deferred from the start: university sign-in, notifications, recurring bookings, waiting list, equipment search, mobile app, check-in (proposal §6). On 2026-12-28, CR-2 added nine features to v1.0.0, including four of these: notifications, recurring bookings, the waiting list and check-in. **To complete:** which of them are in the release.
+Deferred from the start: university sign-in, notifications, recurring bookings, waiting list, equipment search, mobile app, check-in (proposal §6). On 2026-12-28, CR-2 asked for nine more features. Four are in v1.0.0: the reason of an admin cancellation, check-in, usage statistics and notifications. Five were deferred on the same day, so that the remaining time goes into reviews, tests with users and the release: information about closed rooms, closing rooms for a period, weekly reservations, the waiting list and the page with past reservations.
 
 ## 3. Main decisions
 
@@ -37,7 +37,7 @@ Deferred from the start: university sign-in, notifications, recurring bookings, 
 
 CR-1 limits a student to 2 Confirmed reservations per day. It was approved on 2026-12-15, raised the SRS to v1.1 and was implemented test-first (CD-23). The estimate said "no schema change". Concurrent tests then showed that counting alone is not enough across rooms, so migration V2 adds lock rows.
 
-CR-2 adds nine features to v1.0.0 (CD-44 to CD-52). Its scope was approved on 2026-12-28 and raised the SRS to v1.2. The main risk is the short time before the delivery. Record of both: [change-log.md](../requirements/change-log.md).
+CR-2 asked for nine features (CD-44 to CD-52), was approved on 2026-12-28 and raised the SRS to v1.2. CD-44 to CD-47 are implemented, CD-48 to CD-52 are deferred. Record of both: [change-log.md](../requirements/change-log.md).
 
 ## 5. Design
 
@@ -86,7 +86,7 @@ NFR-1 and NFR-2 are measured again on the release. Details: [nfr-results.md](nfr
 - **Bottleneck:** Review, because each approval depended on one other person.
 - **Improvement #1:** peer approval rose from 46 % to 100 % in Sprint 2, but reviews did not get faster.
 - **Improvement #2:** new checks must be seen failing once. This rose from 1 of 3 to 4 of 4.
-- **Exceptions:** 25 of 40 merged pull requests have a peer approval. The other 15 were merged by the Product Owner without one: seven in Sprint 1, #22 (its commits were approved later as part of #30) and seven on December 27 and 28.
+- **Exceptions:** 25 of the 48 pull requests merged until #49 have a peer approval. The other 23 were merged by the Product Owner without one: seven in Sprint 1, #22 (its commits were approved later as part of #30) and 15 on December 27 and 28. The list and the later reviews are in the [Kanban policy](../process/kanban-policy.md#merges-without-a-peer-approval).
 
 ## 9. Defects and limitations
 

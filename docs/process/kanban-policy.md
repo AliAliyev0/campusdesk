@@ -6,7 +6,7 @@
 | Backlog | Any idea or request, PO orders it | Has acceptance criteria and is small enough (≤ 2 days) | — |
 | To do | Belongs to the current sprint milestone, acceptance criteria written, dependencies known | A member pulls it | 15 |
 | In Progress | Branch created from `dev` | PR opened, CI green | 3 (max 2 per person) |
-| Review | PR open, waiting for the other member | Review approved and merged to `dev` | 3 |
+| Review | PR open, waiting for another member | Review approved and merged to `dev` | 3 |
 | Done | Meets the Definition of Done | — | — |
 
 **Blocked** items stay in their column and carry the `Blocked` label with the reason in a comment. A WIP breach is recorded in `flow-metrics.md`.
@@ -23,14 +23,27 @@ One work item = one user-visible behaviour, rule, document section or pipeline c
 ## Definition of Done
 1. Acceptance criteria are met.
 2. Relevant tests pass (business rules developed test-first).
-3. The other member reviewed and approved the PR.
+3. Another member reviewed and approved the PR.
 4. CI is green on the merged revision.
 5. Affected documentation (SRS, diagrams, setup guide) is updated.
 6. No unresolved critical defect blocks the intended use.
 7. A new check, test script or pipeline gate has been seen failing once, and the PR says how (lesson from the defect log, CD-32).
 
+## Merges without a peer approval
+
+The Definition of Done asks for an approval by another member. These pull requests were merged by the Product Owner with administrator rights and without one. This breaks the policy and is recorded here. The later reviews are written as comments on the pull requests, and their result is added to this table.
+
+| Merged | Pull requests | Later review |
+|---|---|---|
+| 2026-12-13 | #1 to #5, #9, #13 | #13: corrected and approved in #14. Others: none |
+| 2026-12-20 | #22 | Commits approved as part of #30 |
+| 2026-12-27 | #34 | Open |
+| 2026-12-28 | #36 to #49 | Open |
+
+On 2026-12-27 and 28 the merges did not wait for a reviewer because of the delivery on 2026-12-31. From #50 on, a pull request needs an approval again. Work on business rules is reviewed first: #44, #47, #48 and #49.
+
 ## Roles
 - **Product Owner (Ali):** orders the backlog, talks to the client, approves requirement changes.
 - **QA / DevOps (Ali):** test strategy, acceptance tests, CI/CD, Docker, deployment and rollback.
-- **Developer (Jalil):** backend and frontend implementation.
-- Both members write requirements, tests, code and reviews (course rule).
+- **Developers (Jalil; Tahircan and Furkan since 2026-12-27):** backend and frontend implementation.
+- All members write requirements, tests, code and reviews (course rule).
