@@ -46,9 +46,11 @@ Start a local demo with sample rooms and reservations:
 SPRING_PROFILES_ACTIVE=availability-demo docker compose up --build -d
 ```
 
-Open [CampusDesk](http://localhost:8080). Pick a room and date to view the free and booked intervals
-between 08:00 and 22:00. Only confirmed reservations fill a time slot. The demo profile creates
-sample data when the room table is empty and keeps the data in the local database volume.
+Open [CampusDesk](http://localhost:8080). The page shows the rooms of the building. Pick a day and drag the
+time between 08:00 and 22:00: a room is lit when it is free for the chosen time, dark when it is taken,
+and has its roof on when it is closed. The light outside follows the time of day. Choose a room to move closer
+to it. Only confirmed reservations fill a time slot. The demo profile creates sample data when the room table is
+empty and keeps the data in the local database volume.
 
 The page uses `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
 The API returns a room's closure status alongside its schedule.
@@ -57,9 +59,8 @@ The API returns a room's closure status alongside its schedule.
 
 With the same demo profile running, sign in using `aylin` or `mehmet` with password
 `campusdesk-demo`. These synthetic accounts are available only in the demo profile.
-Choose a future date, select a free interval in an open room, and confirm the start
-and end times. A confirmed booking appears in the same day's schedule. A rejected
-booking displays the rule that prevented it.
+Choose a lit room, a start and a length, and press **Book**. Your booking then appears
+as *Yours* on the timeline of the room. A rejected booking displays the rule that prevented it.
 
 The page sends `POST /api/reservations` with `roomId`, `date`, `start`, and `end`
 using the student session and the CSRF token from `GET /api/session`. The page and
@@ -78,7 +79,7 @@ The page uses `GET /api/reservations/mine` and
 
 ## Manage reservations and rooms as admin
 
-Sign in as `facilities` with the same demo password and open **Admin** in the header
+Sign in as `facilities` with the same demo password and open **Administration** in the header
 (`/admin.html`). The admin sees all reservations, filters them by room, date and status,
 cancels any confirmed reservation without a deadline, and closes or reopens a room.
 A closed room accepts no new bookings; existing reservations are kept.

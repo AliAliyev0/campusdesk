@@ -25,7 +25,8 @@ public class SecurityConfiguration {
         return http
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/availability.css", "/availability.js",
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/app.css", "/common.js", "/scene.js",
+                                "/availability.js", "/scene/*", "/fonts/*",
                                 "/api/session", "/api/rooms", "/api/rooms/*/availability", "/actuator/health")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reservations").hasRole("STUDENT")
@@ -36,7 +37,7 @@ public class SecurityConfiguration {
                 .exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                         PathPatternRequestMatcher.withDefaults().matcher("/api/**")))
-                .formLogin(login -> login.defaultSuccessUrl("/", true).permitAll())
+                .formLogin(login -> login.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/"))
                 .build();
     }
