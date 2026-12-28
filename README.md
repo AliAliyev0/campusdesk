@@ -88,6 +88,17 @@ The page uses `POST /api/reservations/{id}/check-in`. The server looks for misse
 It leaves reservations alone that have already ended, for example while the application was not running.
 Restart or deploy the application outside opening hours: a student cannot check in while it is down.
 
+## Notifications
+
+A student sees unread notifications at the top of the rooms page until they choose **Got it**:
+
+- An admin cancelled a reservation, with the reason.
+- A reservation starts in 2 hours. There is no reminder for a reservation made less than 2 hours before the start.
+
+An open page looks for new notifications every 30 seconds. CampusDesk sends no e-mail, so a student who does not open the
+page does not see them. The server creates reminders once a minute and makes up for those that were due while it was down.
+The page uses `GET /api/notifications` and `POST /api/notifications/{id}/read`.
+
 ## Manage reservations and rooms as admin
 
 Sign in as `facilities` with the same demo password and open **Admin** in the header
@@ -125,7 +136,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for eve
 
 | | Classes |
 |---|---|
-| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService`, `CheckInService`, `UsageStatisticsService` and `ReservationStatus`, which apply the rules and the status transitions |
+| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService`, `CheckInService`, `NotificationService`, `UsageStatisticsService` and `ReservationStatus`, which apply the rules and the status transitions |
 | Reported, but not in the limit | Controllers, security configuration, availability view, demo data, JPA entities and repositories: they hold no business rules and are covered by API and integration tests |
 
 The overlap condition (SR-6) is a database query in `ReservationRepository`, so JaCoCo cannot measure it. It is covered by the overlap cases in `ReservationBookingServiceTest` and by the PostgreSQL integration tests.

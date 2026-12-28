@@ -4,6 +4,7 @@ import { byPlace, createScene, detailsOf, placeOf } from '/scene.js';
 const OPENING = 8 * 60;
 const CLOSING = 22 * 60;
 const CHECK_IN = 15;
+const CANCEL_BEFORE = 60;
 
 const form = $('#booking');
 const range = $('#start');
@@ -16,6 +17,8 @@ let date = '';
 let days = [];
 let bookings = [];
 let shownBookings = '';
+let shownNotifications = '[]';
+const dismissed = new Set();
 let labels = new Map();
 let selected = null;
 let start = null;
@@ -374,7 +377,7 @@ function stateOf(booking) {
     if (now.minute >= minutes(booking.checkInFrom)) {
         return now.minute < minutes(booking.checkInUntil) ? 'check-in open' : 'late';
     }
-    return now.minute > minutes(booking.start) - 60 ? 'soon' : booking.status;
+    return now.minute > minutes(booking.start) - CANCEL_BEFORE ? 'soon' : booking.status;
 }
 
 function renderBooking(booking, current) {
@@ -464,6 +467,64 @@ async function updateBookings() {
     }
 }
 
+/** What a notification says: a short headline and the details. */
+function notificationText({ kind, roomName, date: day, start: from, end, ...reason }) {
+    const time = from + ' – ' + end;
+    if (kind === 'Reminder') {
+        const lastCancellation = minutes(from) - CANCEL_BEFORE;
+        return ['Your booking starts at ' + from, roomName + ', ' + time + '. Check in between '
+            + clock(minutes(from) - CHECK_IN) + ' and ' + clock(minutes(from) + CHECK_IN) + '.'
+            + (campusNow().minute < lastCancellation
+                ? ' If you cannot come, cancel it before ' + clock(lastCancellation) + '.' : '')];
+    }
+    return ['The admin cancelled your booking', roomName + ', ' + dayName(day, true) + ', ' + time + '. Reason: '
+        + cancellationReason(reason)];
+}
+
+function renderNotification(notification) {
+    const [headline, details] = notificationText(notification);
+    const row = element('li');
+    row.dataset.kind = notification.kind;
+    const text = element('p');
+    text.append(element('strong', '', headline), element('span', '', details));
+    row.append(text, button('Got it', () => dismiss(notification, row), { label: 'Got it: ' + headline }));
+    return row;
+}
+
+/** Shows the unread notifications. Nothing is redrawn without a change, so that screen readers read each one once. */
+async function loadNotifications() {
+    if (!session?.student || document.hidden) {
+        return;
+    }
+    const loaded = await api('/api/notifications').catch(() => null);
+    if (!loaded) {
+        return;
+    }
+    const unread = loaded.filter(({ id }) => !dismissed.has(id));
+    const key = JSON.stringify(unread.map(notificationText));
+    if (key !== shownNotifications) {
+        shownNotifications = key;
+        $('#notifications').hidden = !unread.length;
+        $('#notifications ul').replaceChildren(...unread.map(renderNotification));
+    }
+}
+
+async function dismiss({ id }, row) {
+    const control = row.querySelector('button');
+    control.disabled = true;
+    try {
+        await post('/api/notifications/' + id + '/read');
+    } catch (error) {
+        control.disabled = false;
+        row.querySelector('span').textContent = 'This could not be saved. ' + error.message;
+        shownNotifications = '';
+        return;
+    }
+    dismissed.add(id);
+    await loadNotifications();
+    ($('#notifications button') ?? $('#bookings-link')).focus({ preventScroll: true });
+}
+
 async function checkIn(booking) {
     if (busy) {
         return;
@@ -531,6 +592,9 @@ form.elements.namedItem('length').value = length;
 await startSession().catch(() => {});
 $('#book').hidden = !session?.student;
 $('#sign-in-to-book').hidden = Boolean(session?.username);
-await loadBookings();
+await Promise.all([loadBookings(), loadNotifications()]);
 showDay(campusNow().date);
-setInterval(updateBookings, 30000);
+setInterval(() => {
+    updateBookings();
+    loadNotifications();
+}, 30000);

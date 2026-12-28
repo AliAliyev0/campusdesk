@@ -97,6 +97,14 @@ label { display: block; }
 .notice[data-state="error"] { color: var(--danger); font-weight: 600; }
 .notice[data-state="success"] { color: var(--success); font-weight: 600; }
 
+/* Notifications: what happened, until the student confirms it */
+#notifications ul { display: grid; gap: .5rem; margin-bottom: 1.5rem; }
+#notifications li { display: flex; align-items: center; justify-content: space-between; gap: .75rem 2rem; padding: .8rem 1.1rem; border-radius: .45rem; background: #ffffff12; }
+#notifications :is(strong, span) { display: block; }
+#notifications strong { font-weight: 600; }
+#notifications [data-kind="Cancelled"] strong { color: var(--danger); }
+#notifications span { color: var(--muted); }
+
 /* Page title with the days of one week */
 .title-row { position: relative; z-index: 1; display: flex; align-items: start; justify-content: space-between; gap: 1rem 2rem; }
 .title-row h1 { flex: 1; min-width: 0; padding-top: .35rem; }

@@ -1,5 +1,6 @@
 package com.campusdesk.reservation;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -21,14 +22,16 @@ public class ReservationBookingService {
     private final RoomRepository rooms;
     private final DurationRule durationRule;
     private final DailyBookingQuota quota;
+    private final Clock clock;
     private final OpeningHoursRule openingHours = new OpeningHoursRule();
 
     public ReservationBookingService(ReservationRepository reservations, RoomRepository rooms,
-            DurationRule durationRule, DailyBookingQuota quota) {
+            DurationRule durationRule, DailyBookingQuota quota, Clock clock) {
         this.reservations = reservations;
         this.rooms = rooms;
         this.durationRule = durationRule;
         this.quota = quota;
+        this.clock = clock;
     }
 
     @Transactional
@@ -43,7 +46,8 @@ public class ReservationBookingService {
         if (!room.isOpen()) {
             throw new ReservationRuleViolation("This room is closed for booking.");
         }
-        if (LocalDateTime.of(date, start).isBefore(LocalDateTime.now())) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (LocalDateTime.of(date, start).isBefore(now)) {
             throw new ReservationRuleViolation("The reservation start time has already passed.");
         }
         quota.check(studentUsername, date);
@@ -54,6 +58,10 @@ public class ReservationBookingService {
         }
         Reservation request = new Reservation(room, studentUsername, date, start, end);
         request.transitionTo(ReservationStatus.Confirmed);
+        LocalDateTime reminder = LocalDateTime.of(date, start).minus(NotificationService.REMINDER);
+        if (reminder.isAfter(now)) {
+            request.remindAt(reminder);
+        }
         return reservations.save(request);
     }
 }

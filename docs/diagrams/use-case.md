@@ -22,6 +22,8 @@ flowchart LR
         uc9(["Check in"])
         uc10(["Release missed reservation"])
         uc11(["View room usage"])
+        uc12(["Read notifications"])
+        uc13(["Remind of reservation"])
         ucR(["Check business rules"])
     end
 
@@ -30,6 +32,7 @@ flowchart LR
     student --- uc3
     student --- uc4
     student --- uc9
+    student --- uc12
 
     admin --- uc1
     admin --- uc5
@@ -39,6 +42,7 @@ flowchart LR
 
     clock --- uc8
     clock --- uc10
+    clock --- uc13
 
     uc2 -. "«include»" .-> ucR
     uc2 -. "«include»" .-> uc0
@@ -49,6 +53,7 @@ flowchart LR
     uc6 -. "«extend»" .-> uc5
     uc7 -. "«include»" .-> uc0
     uc11 -. "«include»" .-> uc0
+    uc12 -. "«include»" .-> uc0
 ```
 
 ## Actors
@@ -78,5 +83,7 @@ Cleaning and security staff are stakeholders affected by room use, but they do n
 | Check in | Student | UR-10, SR-21 | — |
 | Release missed reservation | Time | SR-21 | — |
 | View room usage | Admin | UR-11, SR-22, SR-15 | — |
+| Read notifications | Student | UR-12, SR-23, SR-15 | — |
+| Remind of reservation | Time | SR-23 | — |
 
 Viewing availability does not require login (no «include» Log in), so a student can check free rooms before signing in.

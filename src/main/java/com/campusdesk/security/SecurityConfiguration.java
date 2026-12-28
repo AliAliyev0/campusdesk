@@ -39,6 +39,8 @@ public class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reservations").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/api/reservations/mine").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/notifications").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/notifications/*/read").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.POST, "/api/reservations/*/cancel").hasAnyRole("STUDENT", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/reservations/*/check-in").hasRole("STUDENT")
                         .requestMatchers("/admin.html", "/admin.js", "/usage.html", "/usage.js",

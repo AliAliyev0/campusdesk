@@ -13,6 +13,7 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 | 7 | CD-45 | Check-in: only the owner, 15 minutes before to 15 minutes after the start; no check-in frees the room (SR-21) | Ali | `32b13b3` — 10 of 17 selected tests failed (run locally) | `f2e6ef4` — 153 of 153 passed (run locally) | none needed |
 | 8 | CD-46 | Room usage: booked time, share of the opening hours and number of reservations (SR-22) | Ali | `497a190` — 7 of 7 selected tests failed (run locally) | `88e44bf` — 160 of 160 passed (run locally) | none needed |
 | 9 | CD-46 | Room usage: busiest hours; readable error pages and outdated sign-in forms | Ali | `6f55095` — 4 of 12 selected tests failed (run locally) | `033aa0d` — 165 of 165 passed (run locally) | none needed |
+| 10 | CD-47 | Notifications: cancelled by an admin, and a reminder 2 hours before the start (SR-23) | Ali | `b5bc43e` — 7 of 8 selected tests failed (run locally) | `4be55c1` — 173 of 173 passed (run locally) | none needed |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -227,3 +228,19 @@ A sign-in form that was open while the server restarted ended on a technical err
 | Request that is not allowed | HTTP 403 with a page that says where to go next |
 
 **Green** (`033aa0d`). On a trial copy the hour figures were the same as in a separate SQL query.
+
+## Cycle 10 — Notifications (CD-47)
+
+**Red** (`b5bc43e`). There was no endpoint and no reminder. The eighth test, no reminder for a late booking, could only fail after the implementation.
+
+| Case, for a reservation from 10:00 to 11:00 | Expected |
+|---|---|
+| An admin cancels it | Its owner sees the reason, another student sees nothing |
+| The owner cancels it | No notification |
+| 07:59:59 / 08:00:00 / asked again | No reminder / one reminder / no second one |
+| The server was down until 10:30 | No reminder after the start; a reservation at 12:00 is still reminded of |
+| Booked at 08:30 | No reminder |
+| Cancelled or over after the reminder | The reminder is no longer shown |
+| *Got it* by the owner / by another student | Read / HTTP 404 and still unread |
+
+**Green** (`4be55c1`). `remind_at` holds the time at which a reminder is due and is cleared in the same transaction, so two runs cannot create two reminders.
