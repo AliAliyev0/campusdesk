@@ -1,5 +1,5 @@
 import { $, api, button, dayName, element, notify, post, session, startSession } from '/common.js';
-import { byPlace, createScene, placeOf } from '/scene.js';
+import { byPlace, createScene, detailsOf, placeOf } from '/scene.js';
 
 const OPENING = 8 * 60;
 const CLOSING = 22 * 60;
@@ -24,7 +24,7 @@ let busy = false;
 const scene = createScene(stage, place => {
     const day = days.find(({ room }) => placeOf(room) === place);
     if (day) {
-        choose(day);
+        pick(day);
     }
 });
 
@@ -87,6 +87,7 @@ function describe({ room, slots }, from = start) {
             taken.forEach(slot => { until = slot.from === until && !slot.own ? slot.to : until; });
         }
         return { state: 'dark', note: (next.own ? 'Yours until ' : 'Taken until ') + clock(until),
+            own: next.own,
             sentence: room.name + (next.own ? ' is yours at ' : ' is taken at ') + clock(from) };
     }
     const until = clock(next?.from ?? CLOSING);
@@ -94,6 +95,23 @@ function describe({ room, slots }, from = start) {
         return { state: 'dark', note: 'Free only until ' + until, sentence: room.name + ' is free only until ' + until };
     }
     return { state: 'lit', note: 'Free until ' + until, sentence: room.name + ' is free at ' + clock(from) };
+}
+
+/** Daylight outside: sunrise around 08:00, sunset around 18:00. */
+function daylight(time) {
+    const rise = (time - 7 * 60) / 120;
+    const set = (18.5 * 60 - time) / 150;
+    return Math.min(Math.max(Math.min(rise, set), 0), 1);
+}
+
+/** The next time after the chosen one at which the chosen room is free for the chosen length. */
+function nextFreeTime() {
+    for (let time = Math.floor(start / 30) * 30 + 30; time <= CLOSING - length; time += 30) {
+        if (describe(selected, time).state === 'lit') {
+            return time;
+        }
+    }
+    return null;
 }
 
 /** Moves the choice to the next time at which a room is free, preferably the room chosen before. */
@@ -166,6 +184,7 @@ function renderSchedule() {
     const items = slots.filter(slot => slot.booked).map(slot => {
         const own = isOwn(room, slot);
         const item = place(element('li', own ? 'own' : ''), minutes(slot.start), minutes(slot.end));
+        item.dataset.start = slot.start;
         item.title = slot.start + ' – ' + slot.end;
         item.setAttribute('aria-label', (own ? 'Yours, ' : 'Taken, ') + item.title);
         item.append(element('span', '', own ? 'Yours' : 'Taken'));
@@ -199,11 +218,16 @@ function render() {
         scene.show(day.room, state);
     });
     scene.focus(selected.room);
+    scene.daylight(daylight(start + length / 2));
 
-    const { state, sentence } = describe(selected);
+    const { state, sentence, own } = describe(selected);
     $('#headline').textContent = sentence;
     range.setAttribute('aria-valuetext', span(start, start + length) + ', ' + sentence);
     $('#pick').classList.toggle('blocked', state !== 'lit');
+    $('#pick').classList.toggle('own', Boolean(own));
+    const next = state === 'lit' ? null : nextFreeTime();
+    $('#next-free').hidden = next === null;
+    $('#next-free').textContent = next === null ? '' : 'Next free: ' + clock(next);
     $('#book').textContent = 'Book ' + span(start, start + length);
     $('#book').disabled = busy || state !== 'lit';
 }
@@ -218,10 +242,20 @@ function choose(day) {
     render();
 }
 
+/** Chooses a room and moves the view to it. */
+function pick(day) {
+    if (busy) {
+        return;
+    }
+    scene.zoom(day.room);
+    choose(day);
+}
+
 function renderLabels() {
     labels = new Map(days.map(day => {
-        const label = button('', () => choose(day), { className: 'room-label' });
-        label.append(element('strong', '', day.room.name), element('span'));
+        const label = button('', () => pick(day), { className: 'room-label' });
+        label.append(element('strong', '', day.room.name), element('span'),
+            element('small', 'details', detailsOf(day.room)));
         return [day.room.id, label];
     }));
     const items = shown => days.filter(({ room }) => (placeOf(room) >= 0) === shown).map(({ room }) => {
@@ -313,6 +347,9 @@ async function book() {
     } finally {
         setBusy(false);
     }
+    if (result[1] === 'success') {
+        $('#schedule').querySelector('[data-start="' + clock(start) + '"]')?.classList.add('settle');
+    }
     notify(notice, ...result);
     notice.focus({ preventScroll: true });
 }
@@ -401,11 +438,22 @@ form.querySelectorAll('[name="length"]').forEach(input => input.addEventListener
     showHint();
     render();
 }));
+$('#next-free').addEventListener('click', () => {
+    const marker = $('#pick');
+    marker.classList.add('gliding');
+    setTimeout(() => marker.classList.remove('gliding'), 500);
+    start = nextFreeTime() ?? start;
+    showHint();
+    render();
+    range.focus({ preventScroll: true });
+});
 $('#previous-week').addEventListener('click', () => showDay(shiftDate(date, -7)));
 $('#next-week').addEventListener('click', () => showDay(shiftDate(date, 7)));
 $('#today').addEventListener('click', () => showDay(campusNow().date, true));
 
 drawTicks();
+stage.classList.add('opening');
+setTimeout(() => stage.classList.remove('opening'), 1500);
 form.elements.namedItem('length').value = length;
 await startSession().catch(() => {});
 $('#book').hidden = !session?.student;

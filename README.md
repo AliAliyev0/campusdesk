@@ -48,8 +48,9 @@ SPRING_PROFILES_ACTIVE=availability-demo docker compose up --build -d
 
 Open [CampusDesk](http://localhost:8080). The page shows the rooms of the building. Pick a day and drag the
 time between 08:00 and 22:00: a room is lit when it is free for the chosen time, dark when it is taken,
-and has its roof on when it is closed. Only confirmed reservations fill a time slot. The demo profile creates
-sample data when the room table is empty and keeps the data in the local database volume.
+and has its roof on when it is closed. The light outside follows the time of day. Choose a room to move closer
+to it. Only confirmed reservations fill a time slot. The demo profile creates sample data when the room table is
+empty and keeps the data in the local database volume.
 
 The page uses `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
 The API returns a room's closure status alongside its schedule.
