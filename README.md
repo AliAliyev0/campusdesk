@@ -78,6 +78,16 @@ the interval. When an admin cancels a coming reservation, it stays in your list 
 The page uses `GET /api/reservations/mine` and
 `POST /api/reservations/{id}/cancel` with the existing session and CSRF token.
 
+## Check in
+
+From 15 minutes before until 15 minutes after the start, *Your bookings* offers **I'm here**.
+If nobody checks in, the reservation is cancelled with the reason *No check-in* and the room can be booked again.
+The admin sees the time of each check-in in the reservation list, which updates every 15 seconds.
+
+The page uses `POST /api/reservations/{id}/check-in`. The server looks for missed reservations once a minute.
+It leaves reservations alone that have already ended, for example while the application was not running.
+Restart or deploy the application outside opening hours: a student cannot check in while it is down.
+
 ## Manage reservations and rooms as admin
 
 Sign in as `facilities` with the same demo password and open **Admin** in the header
@@ -102,7 +112,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for eve
 
 | | Classes |
 |---|---|
-| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService` and `ReservationStatus`, which apply the rules and the status transitions |
+| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService`, `CheckInService` and `ReservationStatus`, which apply the rules and the status transitions |
 | Reported, but not in the limit | Controllers, security configuration, availability view, demo data, JPA entities and repositories: they hold no business rules and are covered by API and integration tests |
 
 The overlap condition (SR-6) is a database query in `ReservationRepository`, so JaCoCo cannot measure it. It is covered by the overlap cases in `ReservationBookingServiceTest` and by the PostgreSQL integration tests.

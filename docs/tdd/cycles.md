@@ -10,6 +10,7 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 | 4 | CD-12 | Opening hours: 08:00–22:00 inclusive (SR-5) | Jalil | `7a45487` — 6 of 23 tests failed | `de8e574` — 23 of 23 passed | CD-12 Refactor — full 47-test suite passed |
 | 5 | CD-18 | Cancellation authority: owner until 1 h before start, admin always, others never (SR-9, SR-10, SR-11, DT-1) | Ali | `f86c82c` — CI failed (3 of 6 tests) | `d530edd` — CI green | `549e52c` — CI green, 63 tests |
 | 6 | CD-44 | Reason of an admin cancellation: required, with a note for *other* (SR-20) | Ali | `330b6b0` — 10 of 33 selected tests failed (run locally) | `0009258` — 142 of 142 passed (run locally) | none needed |
+| 7 | CD-45 | Check-in: only the owner, 15 minutes before to 15 minutes after the start; no check-in frees the room (SR-21) | Ali | `32b13b3` — 10 of 17 selected tests failed (run locally) | `f2e6ef4` — 153 of 153 passed (run locally) | none needed |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -175,3 +176,20 @@ After syncing the CD-11 follow-up, the booking service runs both validations bef
 The API tests also check that a rejected request changes nothing, that the owner and the admin see the reason, that a student's own cancellation carries no reason even when the request contains one, and that a cancellation without a stored reason still loads.
 
 **Green** (`0009258`). The rule, migration V3 with two optional columns, the reason in both reservation lists, and the pages.
+
+## Cycle 7 — Check-in (CD-45)
+
+**Red** (`32b13b3`). `CheckInRule.check` was an empty stub, `CheckInService.releaseMissed` always returned 0, and there was no endpoint.
+
+| Subject | Input (start 10:00) | Expected |
+|---|---|---|
+| Opens | 09:44:59 / 09:45:00 | Rejected: "Check-in opens at 09:45" / allowed |
+| Closes | 10:15:00 / 10:15:01 | Allowed / rejected: "Check-in was only possible until 10:15" |
+| Owner | another student, admin, not signed in | 403, 403, 401; nothing stored |
+| Second check-in | 09:52, then 09:58 | Rejected; the first time stays |
+| Release | 10:15:00 / 10:15:01 | Not released / Cancelled as missed, slot free, a later check-in is rejected |
+| Not released | checked in, another day, already ended, 00:05 | Status stays Confirmed |
+
+The API tests run on PostgreSQL 16 with a clock that the tests set, so they do not depend on the time of day.
+
+**Green** (`f2e6ef4`). The rule, migration V4 with two optional columns, the endpoint, a job that runs every minute, and the pages. Check-in, cancellation and release lock the reservation row, so only one of them wins.

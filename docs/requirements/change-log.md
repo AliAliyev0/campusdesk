@@ -53,7 +53,7 @@ rooms, including concurrent requests, with the approved CR-1 rejection message.
 | Impact — tests | Each rule is developed test-first. The full regression suite must stay green. |
 | Impact — schedule | Three days are left until the delivery on 2026-12-31, and open Sprint 3 items remain. |
 | Impact — risk | **High.** Several features change booking and cancellation, which are already accepted. Order of work: CD-44, CD-45, CD-46, then the others. A feature that is not finished and tested in time is left out of the release and listed in the final report. |
-| Decision | Scope **approved**. Rule values marked *proposed* need the Product Owner's confirmation before they are implemented. |
+| Decision | Scope **approved**. Rule values marked *proposed* need the Product Owner's confirmation before they are implemented. Check-in values confirmed on 2026-12-28 (CD-45). |
 | Approved by | Ali Aliyev, Product Owner (client role) |
 | Approval date | 2026-12-28 |
 | SRS version | 1.1 → **1.2** |

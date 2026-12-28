@@ -19,6 +19,8 @@ flowchart LR
         uc6(["Cancel any reservation"])
         uc7(["Close / reopen room"])
         uc8(["Mark reservation completed"])
+        uc9(["Check in"])
+        uc10(["Release missed reservation"])
         ucR(["Check business rules"])
     end
 
@@ -26,6 +28,7 @@ flowchart LR
     student --- uc2
     student --- uc3
     student --- uc4
+    student --- uc9
 
     admin --- uc1
     admin --- uc5
@@ -33,11 +36,13 @@ flowchart LR
     admin --- uc7
 
     clock --- uc8
+    clock --- uc10
 
     uc2 -. "«include»" .-> ucR
     uc2 -. "«include»" .-> uc0
     uc3 -. "«include»" .-> uc0
     uc4 -. "«include»" .-> uc0
+    uc9 -. "«include»" .-> uc0
     uc5 -. "«include»" .-> uc0
     uc6 -. "«extend»" .-> uc5
     uc7 -. "«include»" .-> uc0
@@ -47,9 +52,9 @@ flowchart LR
 
 | Actor | Description |
 |---|---|
-| Student | Authenticated user with role STUDENT. Books and cancels own reservations. |
+| Student | Authenticated user with role STUDENT. Books, cancels and checks in to own reservations. |
 | Admin | Authenticated user with role ADMIN (facilities office). Manages all reservations and rooms. |
-| Time (scheduler) | Secondary actor. When a reservation's end time has passed, its status becomes Completed (SRS A-5). |
+| Time (scheduler) | Secondary actor. When a reservation's end time has passed, its status becomes Completed (SRS A-5). When nobody checked in, the reservation is cancelled (SR-21). |
 
 Cleaning and security staff are stakeholders affected by room use, but they do not use the system, so they are not actors.
 
@@ -67,5 +72,7 @@ Cleaning and security staff are stakeholders affected by room use, but they do n
 | Cancel any reservation | Admin | UR-7, SR-11, SR-12; DT-1 | S-3 |
 | Close / reopen room | Admin | UR-8, SR-14, SR-15 | S-3 |
 | Mark reservation completed | Time | SR-17, A-5 | — |
+| Check in | Student | UR-10, SR-21 | — |
+| Release missed reservation | Time | SR-21 | — |
 
 Viewing availability does not require login (no «include» Log in), so a student can check free rooms before signing in.
