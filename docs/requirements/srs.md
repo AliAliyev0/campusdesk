@@ -4,14 +4,15 @@
 |---|---|---|---|
 | 1.0 | 2026-12-13 | Ali Aliyev (PO) | First version (CD-14) |
 | 1.1 | 2026-12-15 | Ali Aliyev (PO) | CR-1: per-student daily booking quota — new SR-19, updated SR-8, S-1, §1.5 (CD-22) |
+| 1.2 | 2026-12-28 | Ali Aliyev (PO) | CR-2: more features in v1.0.0 — new UR-9 to UR-17, SR-20 to SR-28 (CD-53) |
 
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document specifies the requirements for CampusDesk v1.0.0 (SRS version 1.1), a web system for reserving study rooms and laboratories. It is the reference for design, implementation, testing and acceptance.
+This document specifies the requirements for CampusDesk v1.0.0 (SRS version 1.2), a web system for reserving study rooms and laboratories. It is the reference for design, implementation, testing and acceptance.
 
 ### 1.2 Scope
-In scope: availability view, creating a reservation, cancelling a reservation and an admin view (list, cancel, close room). Out of scope for v1: see `docs/proposal.md` §6 (SSO, notifications, recurring bookings, waiting list, mobile app, check-in).
+In scope: availability view, creating a reservation, cancelling a reservation and an admin view (list, cancel, close room). Added by CR-2: cancellation reasons, check-in, usage statistics, notifications in the application, closing rooms for a period, weekly reservations, a waiting list and a page with past reservations. Out of scope for v1: single sign-on, e-mail and push messages, equipment search and a mobile app.
 
 ### 1.3 Client and sources
 There is no external client. The team acts as the client; client decisions are made by the Product Owner (Ali) and recorded with a date. Requirement sources used below:
@@ -22,6 +23,7 @@ There is no external client. The team acts as the client; client decisions are m
 | PROP | Project proposal, `docs/proposal.md` |
 | PO-2026-12-13 | Product Owner decision of 2026-12-13 (this document) |
 | CR-1 | Change request CR-1, `change-log.md` (approved 2026-12-15) |
+| CR-2 | Change request CR-2, `change-log.md` (scope approved 2026-12-28) |
 
 ### 1.4 Glossary
 
@@ -47,6 +49,11 @@ There is no external client. The team acts as the client; client decisions are m
 | Closed room | Accepts no new reservations; existing reservations are kept |
 | Reservations in the past | Not allowed |
 | Booking quota (CR-1, v1.1) | At most 2 Confirmed reservations per student per day |
+| Check-in period (CR-2, *proposed*) | From 15 minutes before until 15 minutes after the start |
+| No check-in (CR-2, *proposed*) | The reservation is cancelled with the reason "No check-in" and the room becomes free |
+| Reminder (CR-2, *proposed*) | 2 hours before the start, while the student can still cancel |
+| Weekly reservations (CR-2, *proposed*) | At most 4 weeks |
+| Waiting list (CR-2, *proposed*) | All waiting students are notified; the first to book gets the time |
 
 ### 1.6 Reservation statuses
 
@@ -59,7 +66,7 @@ There is no external client. The team acts as the client; client decisions are m
 
 ## 2. User requirements
 
-Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must, S = Should, C = Could). Status of all v1.0 requirements: **Approved**.
+Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must, S = Should, C = Could). Status of all v1.0 requirements: **Approved**. *Proposed* means that a rule value in §1.5 still needs the PO's confirmation.
 
 | ID | Statement | Class | Source | Rationale | Priority | Depends on | Status | Version | Verification |
 |---|---|---|---|---|---|---|---|---|---|
@@ -71,6 +78,15 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 | UR-6 | An admin shall be able to see and filter all reservations. | F | TOPIC | Facilities office needs an overview. | M | UR-2 | Approved | 1.0 | Integration test, demo |
 | UR-7 | An admin shall be able to cancel any reservation. | F | TOPIC | Resolve conflicts and misuse. | M | UR-6 | Approved | 1.0 | Unit test (SR-11) |
 | UR-8 | An admin shall be able to close a room so that it cannot be reserved (e.g. maintenance). | F | TOPIC | Rooms are sometimes unavailable. | M | UR-6 | Approved | 1.0 | Unit + integration test (SR-14) |
+| UR-9 | A student shall be able to see that an admin cancelled their reservation, and why. | F | CR-2 | The student otherwise does not know what happened. | M | UR-7 | Approved | 1.2 | See SR-20 |
+| UR-10 | A student shall be able to confirm that they have arrived, and an admin shall be able to see it. | F | CR-2 | Students who do not come block the room. | S | UR-2 | Approved | 1.2 | See SR-21 |
+| UR-11 | An admin shall be able to see how much each room is used. | F | CR-2 | The facilities office plans with real figures. | S | UR-6 | Approved | 1.2 | See SR-22 |
+| UR-12 | A student shall be notified when an admin cancels their reservation and before a reservation starts. | F | CR-2 | The student should not have to look for changes. | S | UR-9 | Approved | 1.2 | See SR-23 |
+| UR-13 | A student with an upcoming reservation shall be informed when the room is closed. | F | CR-2 | Existing reservations are kept, but the student needs to know. | S | UR-8, UR-12 | Approved | 1.2 | See SR-24 |
+| UR-14 | An admin shall be able to close one or all rooms for a period. | F | CR-2 | Holidays and exam weeks affect many days at once. | S | UR-8 | Approved | 1.2 | See SR-25 |
+| UR-15 | A student shall be able to reserve the same room and time for several weeks at once. | F | CR-2 | Groups meet weekly. | C | UR-2 | Approved | 1.2 | See SR-26 |
+| UR-16 | A student shall be able to join a waiting list for a taken time. | F | CR-2 | Cancelled times are otherwise easily missed. | C | UR-2, UR-12 | Approved | 1.2 | See SR-27 |
+| UR-17 | A student shall be able to see their past and cancelled reservations on one page. | F | CR-2 | The current list shows them only in a folded section. | C | UR-4 | Approved | 1.2 | See SR-28 |
 
 ## 3. System requirements
 
@@ -95,6 +111,15 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 | SR-17 | The system shall only allow the status transitions defined in §1.6; any other transition shall be rejected. | F | §1.6 | Keeps reservation data consistent. | M | — | Approved | 1.0 | Unit test (CD-9) |
 | SR-18 | The system shall reject a request whose start time is in the past. | F | PO-2026-12-13 | Past slots cannot be used. | S | SR-2 | Approved | 1.0 | Unit test |
 | SR-19 | The system shall reject a request when the student already holds 2 Confirmed reservations on the same date (any room). Cancelled and Completed reservations do not count. | F | CR-1 | A few students booked most popular slots; the quota keeps rooms available to more students. | M | SR-2, SR-12 | Approved | 1.1 | Unit test (TDD, CD-23) + regression suite |
+| SR-20 | The system shall require a reason when an admin cancels a reservation: maintenance or defect, exam or event, rule violation, or other with a note. It shall show the owner that the admin cancelled the reservation, and the reason. | F | UR-9 | The reason must be recorded when it is known. | M | SR-11, SR-12 | Approved | 1.2 | Automated tests (CD-44) |
+| SR-21 | The system shall accept a check-in from the owner within the check-in period (§1.5) and show its time to the admin. A reservation without check-in shall be handled as stated in §1.5. | F | UR-10, §1.5 | Frees rooms that nobody uses. | S | SR-2, SR-17 | Proposed | 1.2 | Automated tests (CD-45) |
+| SR-22 | The system shall show an admin, per room and period, the booked hours, their share of the opening hours, and the number of Confirmed, Completed and Cancelled reservations. All figures shall be calculated from stored reservations. | F | UR-11 | Estimated figures would mislead planning. | S | SR-13, SR-15 | Approved | 1.2 | Automated tests (CD-46) |
+| SR-23 | The system shall create a notification for the owner when an admin cancels a reservation and at the reminder time (§1.5). It shall show unread notifications after sign-in, only to their owner. | F | UR-12, §1.5 | Works without e-mail. | S | SR-20 | Proposed | 1.2 | Automated tests (CD-47) |
+| SR-24 | Before a room is closed the system shall show the admin the number of upcoming reservations in it. After closing it shall notify their owners. | F | UR-13 | The admin sees the effect before deciding. | S | SR-14, SR-23 | Approved | 1.2 | Automated tests (CD-48) |
+| SR-25 | An admin shall be able to close one or all rooms from a first to a last day, with a reason, and remove the closure. The system shall reject every new reservation on a closed day. | F | UR-14 | Avoids closing and reopening by hand. | S | SR-14 | Approved | 1.2 | Automated tests (CD-49) |
+| SR-26 | The system shall create weekly reservations up to the maximum number of weeks (§1.5). Each one shall pass all booking rules, and weeks that are not possible shall be shown before the student confirms. | F | UR-15, §1.5 | A series must not bypass the rules. | C | SR-2 to SR-8, SR-19 | Proposed | 1.2 | Automated tests (CD-50) |
+| SR-27 | The system shall keep a waiting list per room and time in the order of joining, and act as stated in §1.5 when the time becomes free. | F | UR-16, §1.5 | Fair order. | C | SR-12, SR-23 | Proposed | 1.2 | Automated tests (CD-51) |
+| SR-28 | The system shall list a student's own past and cancelled reservations, newest first, with room, time, status and cancellation reason. | F | UR-17 | Students can check what happened. | C | SR-20 | Approved | 1.2 | Automated tests (CD-52) |
 
 ## 4. Non-functional requirements
 
@@ -211,6 +236,6 @@ Classification: F = functional, NF = non-functional. Priority: MoSCoW (M = Must,
 | A-2 | A reservation lies within a single day. | PO | 2026-12-13 |
 | A-3 | Times are entered to the minute in the server's local time zone. | PO | 2026-12-13 |
 | A-4 | Closing a room does not cancel existing reservations automatically; the admin cancels them if needed. | PO | 2026-12-13 |
-| A-5 | Completed status is set when the end time has passed; no check-in is required in v1. | PO | 2026-12-13 |
+| A-5 | Completed status is set when the end time has passed. Check-in was not required until CR-2 (SR-21). | PO | 2026-12-13 |
 
 Changes to this document follow the process in `change-log.md`: a change request with ID, reason, affected requirements and impact, approved by the PO, and a new SRS version.

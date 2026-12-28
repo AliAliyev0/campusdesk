@@ -47,6 +47,8 @@ Business rules in scope: no overlapping reservations (adjacent slots allowed), m
 
 ## 6. Deferred features (out of scope for v1.0.0)
 
+> **Changed on 2026-12-28 by CR-2:** notifications in the application, recurring reservations, the waiting list and check-in are now planned for v1.0.0. See the [change log](requirements/change-log.md). The list below is the original decision.
+
 - Single sign-on with the university account (v1 uses seeded demo accounts).
 - E-mail or push notifications and reminders.
 - Recurring reservations (e.g. every Monday).
