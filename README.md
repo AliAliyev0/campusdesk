@@ -99,6 +99,8 @@ scripts/deploy-test.sh ghcr.io/alialiyev0/campusdesk:<sha>   # or a local tag, e
 docker compose -p campusdesk-test down                       # stop the test environment
 ```
 
+When the health check fails, the script exits with an error and prints the command that restores the last healthy version. Backup, rollback and the rules for database migrations: `docs/process/rollback.md`.
+
 ## Repository layout
 | Path | Content |
 |---|---|
