@@ -40,7 +40,7 @@ The Definition of Done asks for an approval by another member. These pull reques
 | 2026-12-27 | #34 | Jalil, 2026-12-28: no findings |
 | 2026-12-28 | #36 to #49 | Jalil, 2026-12-28. Bug: check-in after the end of a short reservation (#48). Mismatch: class list of the coverage summary (#36). Documents: #39, #41, #42, #43, #46, #49. No findings that need a change: #37, #38, #40, #44, #45, #47 |
 
-On 2026-12-27 and 28 the merges did not wait for a reviewer because of the delivery on 2026-12-31. From #50 on, a pull request needs an approval again. A later review does not turn these merges into approved ones. The findings in the documents are corrected in #51, the bug and the mismatch under CD-54.
+On 2026-12-27 and 28 the merges did not wait for a reviewer because of the delivery on 2026-12-31. From #50 on, a pull request needs an approval again. A later review does not turn these merges into approved ones. The findings in the documents are corrected in #51, the bug and the mismatch in #57 (CD-54).
 
 ## Roles
 - **Product Owner (Ali):** orders the backlog, talks to the client, approves requirement changes.
