@@ -229,6 +229,14 @@ button.room-label:hover strong { border-color: var(--edge); }
 .lengths input:hover + span { background: #ffffff14; }
 .lengths :checked + span, .lengths input:checked:hover + span { background: var(--ink); color: var(--on-light); font-weight: 600; }
 .lengths :focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.series { margin-top: 1.25rem; padding: 1.1rem 1.25rem 1.25rem; border-radius: .45rem; background: var(--panel); }
+.series h2:focus { outline: none; }
+.series ul { margin-block: .6rem 1rem; }
+.series li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .25rem 1.25rem; padding-block: .6rem; border-top: 1px solid var(--line); }
+.series strong { font-weight: 600; }
+.series li span { color: var(--success); }
+.series .bad span { color: var(--danger); }
+.series button { min-height: 3.1rem; margin-right: .5rem; }
 #load-notice { padding-block: 1rem 3rem; }
 #load-notice:empty { display: none; }
 
@@ -372,7 +380,7 @@ tr[data-status="Cancelled"] td, tr[data-status="Completed"] td { color: var(--mu
     #ticks small { display: none; }
     .controls .notice { flex-basis: 100%; }
     .lengths { flex: 1 1 100%; justify-content: space-between; }
-    .controls .primary { flex: 1; }
+    .controls .primary, .controls select { flex: 1; }
 
     .booking-row { grid-template-columns: minmax(0, 1fr) auto; padding-block: .8rem; }
     .booking-row > :nth-child(2) { grid-row: 2; }
