@@ -38,7 +38,8 @@ public class CheckInService {
         return reservations.findForChangeById(reservationId).map(reservation -> {
             LocalDateTime now = LocalDateTime.now(clock);
             rule.check(username, reservation.getStudentUsername(),
-                    LocalDateTime.of(reservation.getDate(), reservation.getStartTime()), now);
+                    LocalDateTime.of(reservation.getDate(), reservation.getStartTime()),
+                    LocalDateTime.of(reservation.getDate(), reservation.getEndTime()), now);
             if (reservation.getStatus() != ReservationStatus.Confirmed) {
                 throw new ReservationRuleViolation("Only confirmed reservations can be checked in to.");
             }

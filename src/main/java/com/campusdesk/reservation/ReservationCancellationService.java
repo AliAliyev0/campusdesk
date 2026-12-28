@@ -96,7 +96,8 @@ public class ReservationCancellationService {
                     reservation.getStartTime(), reservation.getEndTime(), reservation.getStatus(),
                     reservation.getCancellationReason(), reservation.getCancellationNote(),
                     reservation.getStartTime().minus(CheckInRule.PERIOD),
-                    reservation.getStartTime().plus(CheckInRule.PERIOD),
+                    CheckInRule.closes(LocalDateTime.of(reservation.getDate(), reservation.getStartTime()),
+                            LocalDateTime.of(reservation.getDate(), reservation.getEndTime())).toLocalTime(),
                     reservation.getCheckedInAt(), reservation.isMissed());
         }
     }

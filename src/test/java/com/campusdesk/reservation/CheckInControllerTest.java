@@ -160,6 +160,21 @@ class CheckInControllerTest {
         assertThat(checkIns.releaseMissed()).isZero();
     }
 
+    @Test
+    void checkInEndsWithAShortReservation() throws Exception {
+        Reservation reservation = new Reservation(room, "aylin", TODAY, LocalTime.of(10, 0), LocalTime.of(10, 10));
+        reservation.transitionTo(ReservationStatus.Confirmed);
+        Long id = reservations.save(reservation).getId();
+        ownReservations().andExpect(jsonPath("$[0].checkInUntil").value("10:10"));
+
+        setTime("10:10:00");
+        checkIn(id, "aylin", "STUDENT")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("Check-in was only possible until 10:10"));
+        setTime("10:09:59");
+        checkIn(id, "aylin", "STUDENT").andExpect(status().isOk());
+    }
+
     private void setTime(String time) {
         ZoneId zone = ZoneId.systemDefault();
         when(clock.getZone()).thenReturn(zone);

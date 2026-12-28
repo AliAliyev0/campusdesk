@@ -3,7 +3,7 @@
 **Course:** Software Engineering semester project · **Method:** Kanban · **Final delivery:** 2026-12-31
 **Repository:** https://github.com/AliAliyev0/campusdesk · **Evidence:** [evidence-index.md](../evidence-index.md)
 
-> **Draft, 2026-12-28.** It describes the version planned for v1.0.0: `dev` with the pull requests #50 to #56. Parts marked **To complete** depend on work that is not finished. Section 11 lists them.
+> **Draft, 2026-12-28.** It describes the version planned for v1.0.0: `dev` with the pull requests #50 to #57. Parts marked **To complete** depend on work that is not finished. Section 11 lists them.
 
 ## 1. Summary
 
@@ -47,13 +47,13 @@ Requests go through a REST API to a service that applies the rules in a fixed or
 
 | Level | What | Result |
 |---|---|---|
-| Unit, service, API, PostgreSQL integration and acceptance tests | 211 tests | Pass |
+| Unit, service, API, PostgreSQL integration and acceptance tests | 214 tests | Pass |
 | Acceptance tests over HTTP | 4 scenarios: book, conflict, cancel and rebook, admin closes a room | Pass in CI |
 | Concurrency | 100 simultaneous requests, 10 rounds | Exactly 1 booking each time |
-| Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (422 of 422) |
+| Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (427 of 427) |
 | Fault injection | 3 faults in the cancellation rule | All 3 detected |
 
-TDD: 17 cycles with separate Red and Green commits. Six of them also have a Refactor commit, the others needed none ([cycles.md](../tdd/cycles.md)).
+TDD: 18 cycles with separate Red and Green commits. Six of them also have a Refactor commit, the others needed none ([cycles.md](../tdd/cycles.md)).
 
 ### Non-functional requirements
 

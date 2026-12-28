@@ -2,21 +2,23 @@
 """Print a Markdown coverage summary from the JaCoCo CSV report (NFR-5).
 
 Usage: python3 scripts/ci/coverage_summary.py [target/site/jacoco/jacoco.csv]
-The 80 % limit itself is enforced by the JaCoCo check in pom.xml. RULE_CLASSES
-must match the <includes> of that check.
+The 80 % limit itself is enforced by the JaCoCo check in pom.xml. The rule classes
+are read from the <includes> of that check, so both always cover the same code.
+Run it in the project folder.
 Standard library only.
 """
 import csv
+import re
 import sys
+from fnmatch import fnmatchcase
 
-RULES_PACKAGE = "com.campusdesk.reservation.rules"
-RESERVATION_PACKAGE = "com.campusdesk.reservation"
-RULE_CLASSES = ("ReservationBookingService", "ReservationCancellationService", "ReservationStatus")
+with open("pom.xml", encoding="utf-8") as pom:
+    RULE_CLASSES = re.findall(r"<include>(com/campusdesk/[^<]+)</include>", pom.read())
 
 
 def is_rule_code(row):
-    return row["PACKAGE"] == RULES_PACKAGE or (
-        row["PACKAGE"] == RESERVATION_PACKAGE and row["CLASS"].startswith(RULE_CLASSES))
+    name = f"{row['PACKAGE']}.{row['CLASS']}".replace(".", "/")
+    return any(fnmatchcase(name, pattern) for pattern in RULE_CLASSES)
 
 
 def percent(rows, counter):

@@ -21,6 +21,7 @@ Each business rule is developed test-first. Red and Green are separate commits, 
 | 13 | CD-48 | Effect of closing a room, and information for the students (SR-24) | Ali | `fdd85e4` — 5 of 7 selected tests failed (run locally) | `4369aee` — CI green | none needed |
 | 14 | CD-50 | Weekly reservations: at most 4 weeks, all or none (SR-26) | Ali | `557a4f7` — 7 of 7 selected tests failed (run locally) | `bc41c81` — CI green | none needed |
 | 15 | CD-51 | Waiting list: all are told, the first to book gets the time (SR-27) | Ali | `092055a` — 11 of 11 selected tests failed (run locally) | `7c6feaa` — CI green, 211 tests | none needed |
+| 16 | CD-54 | Review findings: check-in to short reservations, repeated message about a closed room (SR-21, SR-24) | Ali | `b0c7e45` — 2 of 16 selected tests failed (run locally) | `a204e58` — 214 of 214 passed (run locally) | none needed |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -320,3 +321,17 @@ A sign-in form that was open while the server restarted ended on a technical err
 | Free time, own reservation, already waiting, time that has started | Joining is rejected with the reason |
 
 **Green** (`7c6feaa`). Every change of a room's free times holds the room lock and then compares the list with the free times. Cancelling now locks the room before the reservation for this.
+
+## Cycle 16 — Findings of the later reviews (CD-54)
+
+Jalil found both bugs in the reviews of #48 and #54.
+
+**Red** (`b0c7e45`). Both new tests failed.
+
+| Case | Expected |
+|---|---|
+| Reservation from 10:00 to 10:10: check-in at 10:09:59 / 10:10:00 | Accepted / rejected, "only possible until 10:10" |
+| Room closed, reopened and closed again | One message |
+| The same after the student has read the message | One new message |
+
+**Green** (`a204e58`). The end of the check-in period is calculated in one place for the rule and the page. A reservation of 15 minutes or less is not released when the student does not come: it is over before the check-in period ends.
