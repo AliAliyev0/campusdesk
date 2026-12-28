@@ -11,6 +11,7 @@ Each business rule is developed test-first. Red, Green and Refactor are separate
 | 5 | CD-18 | Cancellation authority: owner until 1 h before start, admin always, others never (SR-9, SR-10, SR-11, DT-1) | Ali | `f86c82c` — CI failed (3 of 6 tests) | `d530edd` — CI green | `549e52c` — CI green, 63 tests |
 | 6 | CD-44 | Reason of an admin cancellation: required, with a note for *other* (SR-20) | Ali | `330b6b0` — 10 of 33 selected tests failed (run locally) | `0009258` — 142 of 142 passed (run locally) | none needed |
 | 7 | CD-45 | Check-in: only the owner, 15 minutes before to 15 minutes after the start; no check-in frees the room (SR-21) | Ali | `32b13b3` — 10 of 17 selected tests failed (run locally) | `f2e6ef4` — 153 of 153 passed (run locally) | none needed |
+| 8 | CD-46 | Room usage: booked time, share of the opening hours and number of reservations (SR-22) | Ali | `497a190` — 7 of 7 selected tests failed (run locally) | `88e44bf` — 160 of 160 passed (run locally) | none needed |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -193,3 +194,19 @@ The API tests also check that a rejected request changes nothing, that the owner
 The API tests run on PostgreSQL 16 with a clock that the tests set, so they do not depend on the time of day.
 
 **Green** (`f2e6ef4`). The rule, migration V4 with two optional columns, the endpoint, a job that runs every minute, and the pages. Check-in, cancellation and release lock the reservation row, so only one of them wins.
+
+## Cycle 8 — Room usage (CD-46)
+
+**Red** (`497a190`). The service returned no rooms and there was no endpoint. The expected figures were calculated by hand:
+
+| Case | Expected |
+|---|---|
+| Lab, one week: 120 + 45 min Confirmed, 90 min Completed, one Cancelled and one missed reservation of 2 h each | 255 of 5880 min, 4.3 %; 2 Confirmed, 1 Completed, 2 Cancelled (1 missed) |
+| Lab and study room together | 315 of 11760 min, 2.7 % |
+| One day booked from 08:00 to 22:00 | 840 min, 100.0 % |
+| Reservations on the day before, the first, the last and the day after | 2 counted |
+| No reservations, or no rooms | 0 everywhere |
+| Last day before the first day, 367 days, no dates | HTTP 400 |
+| Student / not signed in | 403 / sign-in page |
+
+**Green** (`88e44bf`). `UsageStatisticsService` counts in whole minutes and rounds only the share. On a trial copy the page showed the same figures as a separate SQL query.
