@@ -56,7 +56,7 @@ The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 
 | CD-23 | Jalil | 12-18 21:33 | 12-18 21:38 | 12-19 21:42 | 24 h 4 min | 24 h 9 min | Yes ([#28](https://github.com/AliAliyev0/campusdesk/pull/28)) |
 | CD-24 | Ali | 12-15 16:28 | 12-19 21:52 | 12-19 22:40 | 48 min | 102 h 12 min | Yes ([#21](https://github.com/AliAliyev0/campusdesk/pull/21)) |
 | CD-25 | Ali | 12-15 16:19 | 12-15 16:22 | 12-19 22:36 | 102 h 13 min | 102 h 17 min | Yes ([#19](https://github.com/AliAliyev0/campusdesk/pull/19)) |
-| CD-26 | Ali | 12-15 16:33 | 12-19 22:42† | 12-27 18:18 | 64 h 33 min | 289 h 45 min | Yes ([#30](https://github.com/AliAliyev0/campusdesk/pull/30), [#33](https://github.com/AliAliyev0/campusdesk/pull/33)) |
+| CD-26 | Ali | 12-15 16:33 | 12-19 22:42† | 12-27 18:18 | 64 h 33 min | 289 h 45 min | No ([#22](https://github.com/AliAliyev0/campusdesk/pull/22)); final PRs [#30](https://github.com/AliAliyev0/campusdesk/pull/30) and [#33](https://github.com/AliAliyev0/campusdesk/pull/33) approved |
 | CD-27 | Ali | 12-19 22:09 | 12-19 22:09 | 12-19 22:36 | 26 min | 27 min | Yes ([#29](https://github.com/AliAliyev0/campusdesk/pull/29)) |
 | CD-28 | Ali | 12-28 16:10 | 12-28 16:15 | 12-28 16:18 | 3 min | 8 min | No ([#44](https://github.com/AliAliyev0/campusdesk/pull/44)) |
 | CD-29 | Ali | 12-28 15:47 | 12-28 15:51 | 12-28 16:02 | 12 min | 15 min | No ([#40](https://github.com/AliAliyev0/campusdesk/pull/40)) |
@@ -80,7 +80,7 @@ The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 
 
 *CD-5 went directly from To do to Review. Its three-minute cycle time is a proxy using the first active state, because no In Progress interval was recorded. CD-11's initial PR #13 lacked peer approval. Its later corrective PR #14 was approved. The primary approval metric counts the initial merge, in agreement with Ali's updated baseline. A secondary measure including corrective PRs is also reported.*
 
-†CD-26 was in Review twice: 12-19 22:42 to 12-20 17:44 (#30) and 12-25 20:46 to 12-27 18:18 (#33). Its Review wait is the sum of both. Its baseline PR #22 had no review of its own and was merged together with #30.
+†CD-26 was in Review twice: 12-19 22:42 to 12-20 17:44 (#30) and 12-25 20:46 to 12-27 18:18 (#33). Its Review wait is the sum of both. Its initial PR #22 (the baseline) had no review of its own and was merged together with #30, so CD-26 does not count for the initial PR. It counts for the final or corrective PR, because #30 and #33 were approved.
 
 ## Summary
 
@@ -89,7 +89,7 @@ The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 
 | Median Review wait | 11 min | 38 h 25 min | 17 min |
 | Maximum Review wait | 41 h 18 min | 102 h 16 min | 2 h 52 min |
 | Share of total cycle time in Review | 99.2% | 66.0% | 85.0% |
-| Items with peer approval on initial PR | 6/13 | 12/12 | 7/19 |
+| Items with peer approval on initial PR | 6/13 | 11/12 | 7/19 |
 | Items with peer approval on final or corrective PR | 7/13 | 12/12 | 7/19 |
 
 The daily counts show that Review exceeded its limit on every completed day from December 16 to 18. At 22:40 on December 19, the review queue had been cleared. The remaining Sprint 2 item was CD-26.
