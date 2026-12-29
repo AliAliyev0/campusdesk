@@ -44,8 +44,10 @@ public class AdminController {
     List<AdminReservation> reservations(
             @RequestParam(required = false) Long roomId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) ReservationStatus status) {
-        return admin.listReservations(roomId, date, status);
+        return admin.listReservations(roomId, date, from, to, status);
     }
 
     @PostMapping("/rooms/{id}/close")
