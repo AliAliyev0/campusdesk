@@ -46,21 +46,18 @@ Start a local demo with sample rooms and reservations:
 SPRING_PROFILES_ACTIVE=availability-demo docker compose up --build -d
 ```
 
-Open [CampusDesk](http://localhost:8080). There are two views with the same functions, rules and data:
+Open [CampusDesk](http://localhost:8080). It shows the university building in 3D. Each floor is a room and each window half an hour between 08:00 and
+22:00. A window is lit when the room is free and dark when it is taken. It needs JavaScript, WebGL 2 and a window that is at
+least 900 pixels wide. On phones, in small windows and without WebGL 2, plain pages (`/rooms.html`) with the same functions,
+rules and data open by themselves.
 
-- **Campus view** (`/`): the university building in 3D. Each floor is a room and each window half an hour between 08:00 and
-  22:00. A window is lit when the room is free and dark when it is taken. It needs JavaScript, WebGL 2 and a window that is at
-  least 900 pixels wide.
-- **Simple view** (`/rooms.html`): plain pages for phones, small windows and computers without WebGL 2, where `/` leads
-  to it by itself. Choose *Simple view* in the account menu to use it on any computer, and *Campus view* in the header to go back.
-
-In the simple view, pick a day and drag the time: a room is lit when it is free for the chosen time, dark when it is
+On the plain pages, pick a day and drag the time: a room is lit when it is free for the chosen time, dark when it is
 taken, and has its roof on when it is closed. Choose a room to move closer to it.
 
 Only confirmed reservations fill a time slot. The demo profile creates sample data when the room table is
-empty and keeps the data in the local database volume. The sections below name the buttons and pages of the simple view.
+empty and keeps the data in the local database volume. The sections below name the buttons of the plain pages.
 
-Both views use `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
+Both use `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
 The API returns a room's closure status alongside its schedule.
 
 ## Try booking as a student

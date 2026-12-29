@@ -64,6 +64,8 @@ const STUDENT = { rooms: studentRooms, bookings: studentBookings, past: studentP
 const ADMIN = { rooms: adminRooms, bookings: adminBookings, closures: adminClosures, usage: adminUsage };
 const views = () => session?.admin ? ADMIN : session?.student ? STUDENT : VISITOR;
 
+/** The views that cover a part of the campus with a list. The rest of the campus leads back to the rooms. */
+const LISTS = ['bookings', 'past', 'notifications', 'closures'];
 const TITLES = { rooms: 'Rooms', bookings: 'Bookings', past: 'Past bookings', notifications: 'Notifications',
     closures: 'Closed days', usage: 'Usage', 'sign-in': 'Sign in' };
 
@@ -78,18 +80,9 @@ function drawNavigation() {
     $('#pages').replaceChildren(...links, session?.username ? account() : link('sign-in', 'Sign in'));
 }
 
-const simpleView = () => session?.admin ? '/admin.html' : '/rooms.html';
-/** Remembers the choice, so that signing in leads to the simple view as well. */
-function keepSimpleView() {
-    try {
-        localStorage.setItem('view', 'simple');
-    } catch { /* without storage the choice is only for now */ }
-}
-
 function account() {
     const open = h('details.account', {}, h('summary', {}, capital(session.username)), h('div.menu', {},
-        h('button', { onclick: signOut }, 'Sign out'),
-        h('a', { href: simpleView(), onclick: keepSimpleView }, 'Simple view')));
+        h('button', { onclick: signOut }, 'Sign out')));
     open.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
             open.open = false;
@@ -131,6 +124,7 @@ function show() {
     view = next;
     current = name;
     document.title = (name === 'bookings' && session?.student ? 'Your bookings' : TITLES[name]) + ' – CampusDesk';
+    $('#back').hidden = name !== 'usage' && !LISTS.includes(name);
     drawNavigation();
     if (name === 'notifications' || name === 'sign-in') {
         $('#toast').replaceChildren();
@@ -175,11 +169,12 @@ async function refresh() {
 }
 
 /* ---- the pointer on the campus ---- */
+const besideList = event => LISTS.includes(current) && event.clientX > innerWidth / 2 && !view.unsaved?.();
 function onCampus(name) {
     return event => {
         const target = stage.hit(event.clientX, event.clientY);
         if (name === 'move') {
-            place.style.cursor = view?.usable?.(target) ? 'pointer' : '';
+            place.style.cursor = view?.usable?.(target) || besideList(event) ? 'pointer' : '';
         }
         view?.[name]?.(target, event);
     };
@@ -188,7 +183,11 @@ place.addEventListener('pointermove', onCampus('move'));
 place.addEventListener('pointerdown', event => {
     if (event.button === 0) {
         place.setPointerCapture(event.pointerId);
-        onCampus('down')(event);
+        if (besideList(event)) {
+            app.go('rooms');
+        } else {
+            onCampus('down')(event);
+        }
     }
 });
 place.addEventListener('pointerup', onCampus('up'));
@@ -196,6 +195,13 @@ document.addEventListener('pointerdown', event => {
     document.querySelectorAll('details.account[open]').forEach(menu => {
         menu.open = menu.contains(event.target);
     });
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && LISTS.includes(current) && !view.unsaved?.()
+        && !event.target.closest?.('header, input, select')) {
+        app.go('rooms');
+    }
 });
 
 let tone = '';
@@ -210,10 +216,6 @@ stage.onPicture(night => {
     }
     $('#warmth').style.opacity = stage.warmth();
 });
-stage.onSlow(() => {
-    $('#toast').replaceChildren(h('a.toast', { href: simpleView(), onclick: keepSimpleView },
-        h('b', {}, 'The campus is slow on this computer'), h('span', {}, 'Open the simple view with the same functions.')));
-});
 
 await loadSession().catch(() => {});
 await loadMine().catch(() => {});
@@ -221,7 +223,6 @@ stage.clock(() => campusNow().minute);
 stage.start(place);
 document.body.classList.add('ready');
 addEventListener('hashchange', show);
-$('#skip').addEventListener('click', keepSimpleView);
 // A link to the view that is already open starts it again, for example from inside a room back to the building.
 document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href^="#"]');

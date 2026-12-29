@@ -159,7 +159,7 @@ async function openDay(exact = false) {
         mode = 'choice';
     }
     if (exact && floor() < 0) {
-        problem = 'This room has no floor on the campus. You find it in the simple view.';
+        problem = 'This room has no floor on the campus. You find it under “more rooms”.';
         exact = false;
     }
     if (!exact) {
@@ -426,7 +426,7 @@ function drawLegend() {
     draw(parts.legend, 'legend', entry('free', 'Free'), entry('taken', 'Taken'),
         session?.student && entry('yours', 'Yours'),
         firstBookable(date) > OPENING && entry('over', 'Over'),
-        otherRooms > 0 && h('a', { href: '/rooms.html' }, count(otherRooms, 'more room') + ' in the simple view'));
+        otherRooms > 0 && h('a', { href: '/rooms.html' }, count(otherRooms, 'more room')));
 }
 
 /** A day on which nothing can be chosen. */

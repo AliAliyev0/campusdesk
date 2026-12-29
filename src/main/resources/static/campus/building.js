@@ -8,7 +8,7 @@ const NOTES = { 'Computer Lab': '12 PCs', 'Study Room A': '6 seats', 'Study Room
 const { CLOSING, FLOORS, OPENING } = stage;
 
 let named = '';
-/** Rooms that have no floor, because the building has three. They are in the simple view. */
+/** Rooms that have no floor, because the building has three. They are on the page rooms.html. */
 export let otherRooms = 0;
 
 /** Loads all rooms and what is booked on a day. */

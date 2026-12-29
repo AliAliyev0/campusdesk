@@ -10,7 +10,7 @@
 #side:has(.usage-campus) { pointer-events: none; }
 #side > .usage-campus { animation: none; }
 .usage-campus { font-weight: 500; text-shadow: 0 1px 6px rgba(var(--deep), .9); }
-.usage-legend { position: fixed; left: var(--margin); top: 5.25rem; display: flex; gap: 1.4rem; font-size: 1.1875rem; font-weight: 400; }
+.usage-legend { position: fixed; left: calc(var(--margin) + 9.2rem); top: 4.75rem; display: flex; gap: .9rem; font-size: 1.1875rem; font-weight: 400; }
 .usage-legend span::before { content: ""; display: inline-block; width: .95rem; height: .95rem; margin-right: .55rem; background: #f0602c; vertical-align: -.06em; }
 .usage-legend span + span::before { background: #16222a; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .75); }
 

@@ -5,20 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CampusDesk</title>
     <script>
-        // The simple view has the same functions without the 3D campus: for small screens, without WebGL, or by choice.
-        (function () {
-            var simple = false;
-            try {
-                if (location.search === '?campus') {
-                    localStorage.removeItem('view');
-                    history.replaceState(null, '', '/' + location.hash);
-                }
-                simple = localStorage.getItem('view') === 'simple';
-            } catch (ignored) { }
-            if (simple || innerWidth < 900 || !document.createElement('canvas').getContext('webgl2')) {
-                location.replace('/rooms.html');
-            }
-        })();
+        // Without WebGL 2 or on a small screen the campus cannot be shown. The plain pages open instead.
+        if (innerWidth < 900 || !document.createElement('canvas').getContext('webgl2')) {
+            location.replace('/rooms.html');
+        }
     </script>
     <link rel="stylesheet" href="/campus/campus.css">
     <link rel="stylesheet" href="/campus/usage.css">
@@ -37,11 +27,11 @@
     <div id="warmth"></div>
     <div id="signs"></div>
     <header>
-        <a id="skip" href="/rooms.html">Simple view without the 3D campus</a>
         <a class="brand" href="#rooms">CampusDesk</a>
         <nav id="pages" aria-label="Pages"></nav>
     </header>
     <main>
+        <a id="back" class="outline" href="#rooms" hidden>Back to rooms</a>
         <div id="top" hidden></div>
         <section id="side" hidden></section>
         <section id="dock" hidden></section>

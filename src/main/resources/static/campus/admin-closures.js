@@ -344,6 +344,8 @@ export const adminClosures = {
         clearDay();
         shade('');
     },
+    /** A click beside the form does not throw away a reason that is being written. */
+    unsaved: () => busy || Boolean(form.elements.reason.value.trim()),
     refresh() {
         if (!busy) {
             load({ quiet: true });

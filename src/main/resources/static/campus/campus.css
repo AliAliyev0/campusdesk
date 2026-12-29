@@ -61,8 +61,6 @@ nav { display: flex; gap: 2.1rem; align-items: baseline; }
 nav > a, .account summary { padding: .4rem 0; cursor: pointer; }
 nav > a:hover, .account summary:hover { text-decoration: underline; text-underline-offset: .35em; }
 nav a[aria-current] { font-weight: 600; }
-#skip { position: absolute; left: var(--margin); top: .4rem; padding: .3rem .7rem; border-radius: 4px; background: #fff; color: var(--ink); }
-#skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 .badge { display: inline-block; min-width: 1.35em; height: 1.35em; margin-left: .5em; border-radius: 1em; background: var(--badge); color: #fff; font-size: .9rem; font-weight: 600; line-height: 1.35em; text-align: center; vertical-align: .1em; }
 .account { position: relative; }
 /* The open menu lies above a new notification. */
@@ -97,6 +95,7 @@ label.field { display: grid; gap: .4rem; font-size: 1.0625rem; }
 #top { position: fixed; z-index: 2; top: 6.6rem; right: calc(var(--margin) + 3.75rem); font-size: 1.25rem; transition: color .4s; }
 #dock { position: fixed; z-index: 2; inset: auto calc(var(--margin) + 2.25rem) 2.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; }
 #side { position: fixed; z-index: 2; left: var(--margin); top: 8.4rem; bottom: 2.5rem; width: min(37rem, 41vw); display: flex; flex-direction: column; gap: 1.4rem; }
+#back { position: fixed; z-index: 2; left: var(--margin); top: 4.3rem; min-height: 2.3rem; padding: 0 .9rem; font-size: 1rem; }
 #side h1 { font-size: 3.5rem; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
 .statement { flex: 1; min-width: 16rem; }
 .statement h2 { font-size: 1.75rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }

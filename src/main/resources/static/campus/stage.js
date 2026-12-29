@@ -575,9 +575,6 @@ function update(dt) {
 
 /* a slower computer gets a softer picture instead of a jumping one */
 const samples = [];
-let slow = () => {};
-/** Calls a function once when even the softest picture is too slow. */
-export const onSlow = listener => (slow = listener);
 function measure(dt) {
     if (document.hidden || dt > 0.5) return;
     samples.push(dt);
@@ -585,9 +582,6 @@ function measure(dt) {
     const typical = samples.splice(0).sort((a, b) => a - b)[22];
     if (typical > 0.043 && view.sharpness > 0.6) {
         fit(Math.max(0.6, view.sharpness * 0.85));
-    } else if (typical > 0.1) {
-        slow();
-        slow = () => {};
     }
 }
 function fit(sharpness) {

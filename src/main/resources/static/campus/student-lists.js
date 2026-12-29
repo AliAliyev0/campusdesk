@@ -303,6 +303,7 @@ function question(booking) {
     })));
     item.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
+            event.stopPropagation();
             ask(null);
         }
     });

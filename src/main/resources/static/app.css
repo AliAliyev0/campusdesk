@@ -418,9 +418,3 @@ tr[data-status="Cancelled"] td, tr[data-status="Completed"] td { color: var(--mu
 @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
 }
-
-#campus-link { color: inherit; text-underline-offset: .3em; }
-/* The campus view needs a large screen. */
-@media (max-width: 899px) {
-    #campus-link { display: none; }
-}
