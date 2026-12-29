@@ -112,6 +112,20 @@ class AdminControllerTest {
     }
 
     @Test
+    void adminListsTheReservationsOfAPeriod() throws Exception {
+        seed(lab, "aylin", TOMORROW.minusDays(1), 9, ReservationStatus.Confirmed);
+        seed(lab, "aylin", TOMORROW, 10, ReservationStatus.Confirmed);
+        seed(roomA, "mehmet", LATER, 14, ReservationStatus.Cancelled);
+        seed(lab, "mehmet", LATER.plusDays(1), 16, ReservationStatus.Confirmed);
+
+        list("?from=" + TOMORROW + "&to=" + LATER).andExpect(jsonPath("$[*].start", contains("10:00", "14:00")));
+        list("?from=" + LATER).andExpect(jsonPath("$[*].start", contains("14:00", "16:00")));
+        list("?to=" + TOMORROW).andExpect(jsonPath("$[*].start", contains("09:00", "10:00")));
+        list("?from=" + TOMORROW + "&to=" + LATER + "&roomId=" + lab.getId())
+                .andExpect(jsonPath("$[*].start", contains("10:00")));
+    }
+
+    @Test
     void emptyFiltersMeanNoFilterAndUnknownValuesAreRejected() throws Exception {
         seed(lab, "aylin", TOMORROW, 10, ReservationStatus.Confirmed);
 
