@@ -7,6 +7,8 @@ Software Engineering semester project (Topic 1). Students check room/lab availab
 |---|---|
 | Jalil Guliyev (@JalilG0) | Full-stack developer |
 | Ali Aliyev (@AliAliyev0) | Product Owner, QA, DevOps |
+| Tahircan Sert (@tahircnsrt) | Backend developer |
+| Furkan Metin (@devopfurkan1) | Frontend developer |
 
 Method: **Kanban** (see [docs/process/kanban-policy.md](docs/process/kanban-policy.md)).
 Work management: Linear. Final delivery: **2026-12-31**.
@@ -206,5 +208,5 @@ The campus view has no build step. `CampusFilesTest` follows its imports and lin
 - `main` = release, `dev` = integration. No direct pushes.
 - One short-lived branch per Linear issue, created from `dev` (e.g. `cd-12-overlap-rule`).
 - Issue ID in branch name, commits and PR title (`CD-12: ...`).
-- Every PR is reviewed by the other member and CI must be green before merge.
+- Every PR is reviewed by another member and CI must be green before merge.
 - TDD: Red, Green and Refactor are separate commits; keep Red revisions (do not squash them away).
