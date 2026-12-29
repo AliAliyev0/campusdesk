@@ -92,6 +92,16 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
             @Param("now") LocalDateTime now,
             @Param("today") LocalDate today,
             @Param("time") LocalTime time);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select booking from Reservation booking
+            where booking.status = com.campusdesk.reservation.ReservationStatus.Confirmed
+                and (booking.date < :today or (booking.date = :today and booking.endTime <= :time))
+            order by booking.id
+            """)
+    List<Reservation> findEndedConfirmed(
+            @Param("today") LocalDate today,
+            @Param("time") LocalTime time);
 
     @Query(value = "select id from reservation_quota_locks where id = :id for update", nativeQuery = true)
     int lockQuotaBucket(@Param("id") int id);
