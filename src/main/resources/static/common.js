@@ -60,9 +60,15 @@ export function send(method, url, body) {
     });
 }
 
+/** Asks who is signed in. Signing in or out needs this again, because it also changes the CSRF token. */
+export async function loadSession() {
+    session = await api('/api/session');
+    return session;
+}
+
 /** Loads the session and fills the page header with it. */
 export async function startSession() {
-    session = await api('/api/session');
+    await loadSession();
     const signedIn = Boolean(session.username);
     $('#account-name').textContent = session.username ?? '';
     $('#sign-in').hidden = signedIn;

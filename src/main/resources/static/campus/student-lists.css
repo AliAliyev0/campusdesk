@@ -1,0 +1,28 @@
+/* The lists of a student and the sign-in form, on the left side of the campus. */
+#side h1:focus-visible, .question:focus-visible { outline: 0; box-shadow: none; }
+#side > :not(.list) { flex: none; }
+/* The last lines fade, so that a longer list does not look finished. */
+[data-view^="bookings"] .list, [data-view^="past"] .list, [data-view^="notifications"] .list { padding-bottom: 1.5rem; mask-image: linear-gradient(#000 calc(100% - 1.75rem), transparent); }
+#side .list h2 { margin-top: 1.6rem; font-size: 1.75rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+.row em { font-style: normal; }
+.row .actions { flex-wrap: nowrap; }
+#side > p > .plain, .sign-in .ways .plain { margin-left: -.25rem; }
+.row .actions .plain:last-child { margin-right: -.25rem; }
+.day { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.day:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .25em; }
+.outcome { padding-left: 1rem; border-left: 3px solid #fff; }
+.outcome:has(.problem) { border-color: var(--warn); }
+.outcome b { font-size: 1.375rem; font-weight: 600; letter-spacing: -.015em; }
+.invitation { display: grid; justify-items: start; gap: 1rem; padding: .4rem 0; }
+#top .problem { color: inherit; font-weight: 600; }
+
+/* ---- sign in ---- */
+.sign-in { display: grid; justify-items: start; gap: 1.5rem; width: min(24rem, 100%); }
+.sign-in > .field, .sign-in > div { width: 100%; }
+.sign-in .field input { width: 100%; }
+.password { position: relative; }
+.password input { padding-right: 5rem; }
+.password button { position: absolute; right: .9rem; bottom: 0; min-height: 3rem; }
+.sign-in [aria-invalid="true"] { border-color: var(--warn); }
+.sign-in .problem { font-weight: 600; }
+.sign-in .ways { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.6rem; }
