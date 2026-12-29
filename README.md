@@ -46,13 +46,21 @@ Start a local demo with sample rooms and reservations:
 SPRING_PROFILES_ACTIVE=availability-demo docker compose up --build -d
 ```
 
-Open [CampusDesk](http://localhost:8080). The page shows the rooms of the building. Pick a day and drag the
-time between 08:00 and 22:00: a room is lit when it is free for the chosen time, dark when it is taken,
-and has its roof on when it is closed. The light outside follows the time of day. Choose a room to move closer
-to it. Only confirmed reservations fill a time slot. The demo profile creates sample data when the room table is
-empty and keeps the data in the local database volume.
+Open [CampusDesk](http://localhost:8080). There are two views with the same functions, rules and data:
 
-The page uses `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
+- **Campus view** (`/`): the university building in 3D. Each floor is a room and each window half an hour between 08:00 and
+  22:00. A window is lit when the room is free and dark when it is taken. It needs JavaScript, WebGL 2 and a window that is at
+  least 900 pixels wide.
+- **Simple view** (`/rooms.html`): plain pages for phones, small windows and computers without WebGL 2, where `/` leads
+  to it by itself. Choose *Simple view* in the account menu to use it on any computer, and *Campus view* in the header to go back.
+
+In the simple view, pick a day and drag the time: a room is lit when it is free for the chosen time, dark when it is
+taken, and has its roof on when it is closed. Choose a room to move closer to it.
+
+Only confirmed reservations fill a time slot. The demo profile creates sample data when the room table is
+empty and keeps the data in the local database volume. The sections below name the buttons and pages of the simple view.
+
+Both views use `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
 The API returns a room's closure status alongside its schedule.
 
 ## Try booking as a student
@@ -176,6 +184,16 @@ docker compose -p campusdesk-test down                       # stop the test env
 ```
 
 When the health check fails, the script exits with an error and prints the command that restores the last healthy version. Backup, rollback and the rules for database migrations: `docs/process/rollback.md`.
+
+## Third-party files
+The files are part of the repository, so CampusDesk loads nothing from other servers.
+
+| File | Version | Licence |
+|---|---|---|
+| [three.js](https://threejs.org) in `src/main/resources/static/vendor/three/`, draws the campus view | 0.182.0 | MIT, see `LICENSE` in the same folder |
+| Instrument Sans in `src/main/resources/static/fonts/` | – | SIL Open Font License 1.1, see `OFL.txt` in the same folder |
+
+The campus view has no build step. `CampusFilesTest` follows its imports and links and fails when a file is missing or not public.
 
 ## Repository layout
 | Path | Content |
