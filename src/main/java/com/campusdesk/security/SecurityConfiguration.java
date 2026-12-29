@@ -34,7 +34,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/rooms.html", "/app.css",
-                                "/common.js", "/scene.js", "/availability.js", "/login", "/campus/*",
+                                "/pages.css", "/common.js", "/scene.js", "/availability.js", "/login", "/campus/*",
                                 "/vendor/three/*", "/scene/*", "/fonts/*",
                                 "/api/session", "/api/rooms", "/api/rooms/*/availability", "/actuator/health")
                         .permitAll()
