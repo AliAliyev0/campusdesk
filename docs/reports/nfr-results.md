@@ -14,7 +14,17 @@ Measured on 2026-12-28 on `dev` at `0b4ac66`. Targets are defined in SRS §4.
 | NFR-6 Deployability | New person starts the release in ≤ 15 min | Measured in CD-34 | **Open** |
 | NFR-7 Password storage | BCrypt hashes only; no plain text in database or logs | No password found in either | **Met**, see the note below |
 
-The admin view (CD-28) was not part of this version. NFR-1 and NFR-2 are measured again on the release candidate.
+The admin view (CD-28) was not part of this version, so the load and password checks were repeated.
+
+### Release candidate, 2026-12-28
+
+`dev` at `a143637` with all features of CR-2, on the same machine with a fresh database. Future reservations were removed between the booking runs. Every request succeeded.
+
+| Check | p95 of each run | Result |
+|---|---|---|
+| NFR-1, 3 runs | 131 ms, 89 ms, 61 ms | **Met** |
+| NFR-2, first run after the start and 3 more | 153 ms, 99 ms, 93 ms, 68 ms | **Met**; each run stored exactly 400 reservations |
+| NFR-7 | Demo password in `pg_dump`: 0 matches, in the logs: 0 matches | **Met** |
 
 ## Environment
 
