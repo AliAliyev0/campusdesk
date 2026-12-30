@@ -63,7 +63,7 @@ The automated evidence is there already. The decision was made by the Product Ow
 | UR-7 Admin cancels any | AT-4 | 8 | Accepted |
 | UR-8 Close and reopen | AT-4 | 9–11 | Accepted |
 | UR-9 Reason of an admin cancellation | AT-4 | 8 | Accepted |
-| UR-10 Check-in | `CheckInControllerTest` | 13, 14 | Steps passed; decision after the result of step 14 open |
+| UR-10 Check-in | `CheckInControllerTest` | 13, 14 | Accepted |
 | UR-11 Usage | Tests of CD-46 | 15 | Accepted |
 | UR-12 Notifications | `NotificationControllerTest` | 8 | Accepted |
 | UR-13 Informed about a closed room | `AffectedReservationsTest` | 9, 16 | Accepted |
@@ -83,7 +83,7 @@ The automated evidence is there already. The decision was made by the Product Ow
 | Setup by a new person (NFR-6, CD-34) | Open; the setup guide (CD-33) is in review | ☐ |
 | Question before cancelling on the plain pages, message for a closed room (CD-41) | Open | ☐ |
 | Status *Completed* after the end (CD-42, SR-17) | In review | ☐ |
-| Sections 1 to 3 filled in, reviewed by Jalil | Steps filled in, decision on UR-10 open, review open | ☐ |
+| Sections 1 to 3 filled in, reviewed by Jalil | Filled in; review open | ☐ |
 
 An open item is either finished, or deferred with a reason in section 3, in the release notes and in the final report.
 
