@@ -110,6 +110,20 @@ class AdminControllerTest {
         list("?roomId=" + lab.getId() + "&date=" + TOMORROW + "&status=Confirmed")
                 .andExpect(jsonPath("$[*].start", contains("10:00")));
     }
+    @Test // H3
+    void completedReservationAppearsOnlyWhenFilteredByCompleted() throws Exception {
+        Reservation completed = seed(lab, "aylin", TOMORROW, 10, ReservationStatus.Completed);
+
+        list("?status=Completed")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(completed.getId()))
+                .andExpect(jsonPath("$[0].status").value("Completed"));
+
+        list("?status=Confirmed")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
 
     @Test
     void emptyFiltersMeanNoFilterAndUnknownValuesAreRejected() throws Exception {
@@ -191,7 +205,7 @@ class AdminControllerTest {
     private Reservation seed(Room room, String student, LocalDate date, int hour, ReservationStatus status) {
         Reservation reservation = new Reservation(room, student, date, LocalTime.of(hour, 0), LocalTime.of(hour + 1, 0));
         reservation.transitionTo(ReservationStatus.Confirmed);
-        if (status == ReservationStatus.Cancelled) {
+                if (status == ReservationStatus.Cancelled || status == ReservationStatus.Completed) {
             reservation.transitionTo(status);
         }
         return reservations.save(reservation);

@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** CD-52: a student's own past and cancelled reservations (SR-28), with a clock set by the tests. */
-@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.remind.cron=-"})
+@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.remind.cron=-", "campusdesk.complete-ended.cron=-"})
 @AutoConfigureMockMvc
 @Testcontainers
 class PastReservationsTest {
@@ -110,6 +110,22 @@ class PastReservationsTest {
     void onlyStudentsCanOpenThePage() throws Exception {
         mvc.perform(get("/history.html").with(user("aylin").roles("STUDENT"))).andExpect(status().isOk());
         mvc.perform(get("/history.html").with(user("facilities").roles("ADMIN"))).andExpect(status().isForbidden());
+    }
+    @Test // H4
+    void completedReservationIsShownInPastReservationsWithCompletedStatus() throws Exception {
+        Reservation reservation = save("aylin", TODAY, "09:00");
+        reservation.checkIn(TODAY.atTime(9, 5));
+        reservation.transitionTo(ReservationStatus.Completed);
+        reservations.save(reservation);
+
+        history("aylin")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].status").value("Completed"))
+                .andExpect(jsonPath("$[0].checkedInAt").value("09:05"))
+                .andExpect(jsonPath("$[0].roomName").value("Study Room A"))
+                .andExpect(jsonPath("$[0].date").value(TODAY.toString()))
+                .andExpect(jsonPath("$[0].start").value("09:00"));
     }
 
     private void setTime(String time) {

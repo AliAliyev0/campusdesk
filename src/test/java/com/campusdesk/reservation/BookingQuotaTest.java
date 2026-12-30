@@ -66,6 +66,18 @@ class BookingQuotaTest {
         assertThat(reserve(roomA, STUDENT, day, 12).getStatus()).isEqualTo(ReservationStatus.Confirmed);
         assertThat(reservations.count()).isEqualTo(3);
     }
+    @Test // E13
+    void bothCompletedReservationsDoNotConsumeTheDailyQuota() {
+        Reservation first = reserve(roomA, STUDENT, day, 10);
+        Reservation second = reserve(roomB, STUDENT, day, 11);
+        first.transitionTo(ReservationStatus.Completed);
+        second.transitionTo(ReservationStatus.Completed);
+        reservations.saveAndFlush(first);
+        reservations.saveAndFlush(second);
+
+        assertThat(reserve(roomA, STUDENT, day, 12).getStatus()).isEqualTo(ReservationStatus.Confirmed);
+        assertThat(reservations.count()).isEqualTo(3);
+    }
 
     @Test
     void otherStudentsAndDatesHaveTheirOwnQuotas() {

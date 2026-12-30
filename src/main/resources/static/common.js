@@ -116,6 +116,10 @@ export function outcome(booking) {
     if (booking.status === 'Confirmed') {
         return ['Over', booking.checkedInAt ? 'Checked in at ' + booking.checkedInAt : ''];
     }
+        if (booking.status === 'Completed') {
+        return ['Completed', booking.checkedInAt ? 'Checked in at ' + booking.checkedInAt : ''];
+    }
+
     return [booking.status, ''];
 }
 

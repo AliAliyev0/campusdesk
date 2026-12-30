@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = "campusdesk.complete-ended.cron=-")
 @AutoConfigureMockMvc
 @Testcontainers
 class ReservationCancellationControllerTest {
@@ -44,6 +44,10 @@ class ReservationCancellationControllerTest {
 
     @Autowired
     private ReservationRepository reservations;
+
+    @Autowired
+    private NotificationRepository notifications;
+
 
     @Autowired
     private ObjectMapper json;
@@ -174,7 +178,35 @@ class ReservationCancellationControllerTest {
                 .andExpect(status().isForbidden());
         assertThat(reservations.findById(id).orElseThrow().getStatus()).isEqualTo(ReservationStatus.Confirmed);
     }
+    @Test // E11
+    void adminCannotCancelACompletedReservation() throws Exception {
+        Long id = seed("aylin", LocalDate.now().minusDays(1));
+        Reservation completed = reservations.findById(id).orElseThrow();
+        completed.transitionTo(ReservationStatus.Completed);
+        reservations.save(completed);
 
+        cancelAsAdmin(id, "{\"reason\": \"Maintenance\"}")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("Only confirmed reservations can be cancelled."));
+        assertThat(reservations.findById(id).orElseThrow().getStatus()).isEqualTo(ReservationStatus.Completed);
+                assertThat(notifications.findAll()).isEmpty();
+
+    }
+
+    @Test // E12
+    void studentCannotCancelACompletedReservation() throws Exception {
+        Long id = seed("aylin", LocalDate.now().minusDays(1));
+        Reservation completed = reservations.findById(id).orElseThrow();
+        completed.transitionTo(ReservationStatus.Completed);
+        reservations.save(completed);
+
+        cancel(id, "aylin", "STUDENT")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("Cancellation is only possible until 1 hour before start"));
+        assertThat(reservations.findById(id).orElseThrow().getStatus()).isEqualTo(ReservationStatus.Completed);
+    }
+
+   
     private Long createBooking(String owner) throws Exception {
         String response = mvc.perform(post("/api/reservations").with(csrf()).with(user(owner).roles("STUDENT"))
                 .contentType(MediaType.APPLICATION_JSON).content("""
