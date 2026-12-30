@@ -89,7 +89,7 @@ An open item is either finished, or deferred with a reason in section 3, in the 
 
 ## 5. Release steps (CD-39)
 
-1. Set the version in `pom.xml` to `1.0.0` and finish the [release notes](../releases/v1.0.0.md).
+1. The version in `pom.xml` is `1.0.0`. Finish the [release notes](../releases/v1.0.0.md).
 2. Open a pull request from `dev` to `main`, get an approval and merge it without squashing.
 3. Wait for the green CI run of this merge commit on `main`.
 4. Set the tag `v1.0.0` on exactly this commit and publish the GitHub release with the notes.

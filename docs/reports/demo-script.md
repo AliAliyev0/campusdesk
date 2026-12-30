@@ -42,6 +42,11 @@ For the rehearsal and the final demo (CD-40). The names are a proposal: each mem
 | Did you keep the WIP limits? | Not always. Review was over its limit from December 15 to 18, and on December 28 and 29 one person had three items in progress instead of two. We recorded it and worked on the review waits. |
 | Was every change reviewed before the merge? | No. 23 of the first 49 pull requests were merged without an approval. The policy lists them, and most were reviewed afterwards. Since #50 every merge has one. |
 | How do you know that two people cannot book the same time? | `ConcurrentBookingTest`: 100 requests at once, ten times, exactly one booking each time. It runs on every push. |
+| What does a student do after booking? | A reminder comes 2 hours before the start. Cancelling is possible until 1 hour before. From 15 minutes before until 15 minutes after the start the student presses *I'm here*, once. Without it the room is free again about a minute later. |
+| What if somebody leaves early? | The room stays booked until the end. There is no check-out; it is an idea for a later version. |
+| Did real users try it? | Three friends of the Product Owner booked and cancelled. Nobody took the time, so the report says *partly shown*, not *met*. |
+| Did you use AI? | Yes, throughout: documents, code, tests and pull requests. Section 10 of the final report says where, and how we checked it. Each of us explains their own part. |
+| Would you use Kanban again? | Ali would choose Scrum, for the planning at the start of each Sprint and clear roles. Waiting for approval was our own rule, not a rule of Kanban. |
 | Who was the client? | The team. There was no external client, and the proposal says so. |
 | Is it safe to use for real? | Not yet. The accounts are demo accounts in memory. The university sign-in would come first. |
 

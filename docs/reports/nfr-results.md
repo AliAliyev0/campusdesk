@@ -116,6 +116,18 @@ This shows that new users can book. It does not show that the target of 2 minute
 | 2 | | | | |
 | 3 | | | | |
 
+## NFR-6 Setup: trial of the commands
+
+On 2026-12-30 the start commands were run by a script on the machine above, in a new clone of `dev` at `a225f54` with an empty database.
+
+| Step | Time |
+|---|---|
+| Clone | 3 s |
+| Build the image without the build cache | 49 s |
+| Start until the health check reports UP | 22 s |
+
+The base images were already on the machine, and nothing had to be installed or read. So this shows only that the commands take little of the 15 minutes. NFR-6 stays open until a new person has followed the setup guide (CD-34).
+
 ## Repeat the load tests
 
 ```sh
