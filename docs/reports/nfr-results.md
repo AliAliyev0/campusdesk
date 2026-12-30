@@ -112,7 +112,7 @@ This shows that new users can book. It does not show that the target of 2 minute
 
 | Test user | Date | Time | Help needed? | What was unclear |
 |---|---|---|---|---|
-| 1 | 2026-12-30 | about 1 min 30 s | Told to wait for the check-in, no help with the booking reported | Not reported |
+| 1 | 2026-12-30 | about 1 min 30 s | Told to wait for the check-in, no help with the booking reported | Nothing, according to the Product Owner |
 | 2 | Not done | | | |
 | 3 | Not done | | | |
 
