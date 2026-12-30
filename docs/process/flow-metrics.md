@@ -1,6 +1,6 @@
 # Flow Metrics — CampusDesk
 
-Definitions are in [kanban-policy.md](kanban-policy.md). Source is the Linear CampusDesk MVP state history and the linked GitHub pull requests. The snapshot was captured on **2026-12-29 at 01:58 (UTC+3)**. It is logged as the December 28 end-of-day row, because the board had not changed since 22:09 on December 28. Dates and times use the campus time zone.
+Definitions are in [kanban-policy.md](kanban-policy.md). Source is the Linear CampusDesk MVP state history and the linked GitHub pull requests. The snapshot was captured on **2026-12-30 at 13:50 (UTC+3)**. It is logged as the December 29 end-of-day row, because no item had changed status since 21:08 on December 29. Dates and times use the campus time zone.
 
 - Cycle time begins on entry to In Progress and ends on entry to Done.
 - Review wait is the total time in Review. Times are rounded to the nearest minute for display.
@@ -24,12 +24,13 @@ The December 13–18 rows are end-of-day reconstructions from Linear. December 1
 | 2026-12-21 | 0 | 1 | 0 | 1 | 24 | No |
 | 2026-12-27 | 0 | 0 | 1 | 1 | 24 | No |
 | 2026-12-28 | 5 | 3 | 0 | 3 | 44 | Yes — In Progress > 2 per person (Ali: 3) |
+| 2026-12-29 | 3 | 3 | 2 | 5 | 45 | Yes — In Progress > 2 per person (Ali: 3) |
 
 The original December 13 row was an earlier snapshot (To do 9, In Progress 1, Review 3, Done 0). The December 15 16:30 snapshot had To do 7, In Progress 1, Review 4, Done 13. The December 19 18:45 snapshot in PR #26 had To do 1, In Progress 2, Review 6, Done 16. These dated observations are retained here alongside the reconstructed daily counts.
 
 ## Cycle time and review wait
 
-The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 19 Sprint 3 items completed by the cutoff. CD-3 was cancelled.
+The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 20 Sprint 3 items completed by the cutoff. CD-3 was cancelled.
 
 | Issue | Owner | Entered In Progress (MM-DD hh:mm) | Entered Review | Entered Done | Review wait | Cycle time | Peer approval on initial PR |
 |---|---|---|---|---|---|---|---|
@@ -77,6 +78,7 @@ The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 
 | CD-52 | Ali | 12-28 20:18 | 12-28 20:39 | 12-28 22:04 | 1 h 25 min | 1 h 46 min | Yes ([#52](https://github.com/AliAliyev0/campusdesk/pull/52)) |
 | CD-53 | Ali | 12-28 19:06 | 12-28 19:07 | 12-28 19:21 | 14 min | 15 min | No ([#46](https://github.com/AliAliyev0/campusdesk/pull/46)) |
 | CD-54 | Ali | 12-28 21:56 | 12-28 22:01 | 12-28 22:08 | 7 min | 11 min | Yes ([#57](https://github.com/AliAliyev0/campusdesk/pull/57)) |
+| CD-55 | Ali | 12-29 15:30 | 12-29 16:19 | 12-29 21:08 | 4 h 49 min | 5 h 38 min | Yes ([#62](https://github.com/AliAliyev0/campusdesk/pull/62)) |
 
 *CD-5 went directly from To do to Review. Its three-minute cycle time is a proxy using the first active state, because no In Progress interval was recorded. CD-11's initial PR #13 lacked peer approval. Its later corrective PR #14 was approved. The primary approval metric counts the initial merge, in agreement with Ali's updated baseline. A secondary measure including corrective PRs is also reported.*
 
@@ -84,13 +86,13 @@ The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 
 
 ## Summary
 
-| Measure | Sprint 1 (13 completed items) | Sprint 2 (12 completed items) | Sprint 3 (19 completed items at the cutoff) |
+| Measure | Sprint 1 (13 completed items) | Sprint 2 (12 completed items) | Sprint 3 (20 completed items at the cutoff) |
 |---|---:|---:|---:|
-| Median Review wait | 11 min | 38 h 25 min | 17 min |
-| Maximum Review wait | 41 h 18 min | 102 h 16 min | 2 h 52 min |
-| Share of total cycle time in Review | 99.2% | 66.0% | 85.0% |
-| Items with peer approval on initial PR | 6/13 | 11/12 | 7/19 |
-| Items with peer approval on final or corrective PR | 7/13 | 12/12 | 7/19 |
+| Median Review wait | 11 min | 38 h 25 min | 19 min |
+| Maximum Review wait | 41 h 18 min | 102 h 16 min | 4 h 49 min |
+| Share of total cycle time in Review | 99.2% | 66.0% | 85.2% |
+| Items with peer approval on initial PR | 6/13 | 11/12 | 8/20 |
+| Items with peer approval on final or corrective PR | 7/13 | 12/12 | 8/20 |
 
 The daily counts show that Review exceeded its limit on every completed day from December 16 to 18. At 22:40 on December 19, the review queue had been cleared. The remaining Sprint 2 item was CD-26.
 
@@ -101,15 +103,17 @@ The daily counts show that Review exceeded its limit on every completed day from
 | 2026-12-07 – 2026-12-13 | 11 | Sprint 1 launch |
 | 2026-12-14 – 2026-12-20 | 13 so far | 2 on December 15, 3 on December 17 and 8 on December 19 through 22:40 |
 | 2026-12-21 – 2026-12-27 | 1 | CD-26 on December 27 |
-| 2026-12-28 – 2027-01-03 | 19 so far | 19 on December 28 |
+| 2026-12-28 – 2027-01-03 | 20 so far | 19 on December 28 and 1 on December 29 |
 
 ## Work item age at cutoff
 
 | Issue | Owner | Status | Entered In Progress | Age |
 |---|---|---|---|---|
-| [CD-36](https://linear.app/campusdesk/issue/CD-36) | Ali | In Progress | 12-28 15:42 | 0 days |
-| [CD-38](https://linear.app/campusdesk/issue/CD-38) | Ali | In Progress | 12-28 22:09 | 0 days |
-| [CD-40](https://linear.app/campusdesk/issue/CD-40) | Ali | In Progress | 12-28 16:02 | 0 days |
+| [CD-33](https://linear.app/campusdesk/issue/CD-33) | Tahircan | Review | — (direct to Review 12-29 15:34) | 0 days |
+| [CD-36](https://linear.app/campusdesk/issue/CD-36) | Ali | In Progress | 12-28 15:42 | 1 day |
+| [CD-38](https://linear.app/campusdesk/issue/CD-38) | Ali | In Progress | 12-28 22:09 | 1 day |
+| [CD-40](https://linear.app/campusdesk/issue/CD-40) | Ali | In Progress | 12-28 16:02 | 1 day |
+| [CD-42](https://linear.app/campusdesk/issue/CD-42) | Tahircan | Review | 12-29 16:30 | 0 days |
 
 ## Evidence
 
