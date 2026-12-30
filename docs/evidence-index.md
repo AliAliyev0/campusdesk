@@ -9,7 +9,7 @@
 | Proposal | [proposal.md](proposal.md) | Done |
 | Requirements | [srs.md](requirements/srs.md), [stakeholder-analysis.md](requirements/stakeholder-analysis.md) | SRS v1.2 |
 | Requirement change | [change-log.md](requirements/change-log.md) (CR-1, CR-2), PR [#17](https://github.com/AliAliyev0/campusdesk/pull/17), PR [#28](https://github.com/AliAliyev0/campusdesk/pull/28) | Done |
-| Diagrams | [diagrams/](diagrams/README.md) | Room lock missing in the booking diagrams |
+| Diagrams | [diagrams/](diagrams/README.md) | Done; the features of CR-2 are not in the booking diagrams |
 | TDD | [cycles.md](tdd/cycles.md); Red, Green and Refactor commits are kept, not squashed | Done |
 | Fault injection | [fault-injection.md](tdd/fault-injection.md) | Done |
 | Acceptance tests | [acceptance-tests.md](requirements/acceptance-tests.md) | AT-1 to AT-4 |

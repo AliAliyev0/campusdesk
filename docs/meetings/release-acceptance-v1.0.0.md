@@ -1,6 +1,6 @@
 # Release Acceptance — v1.0.0 (CD-38)
 
-> **Not carried out yet.** The steps are prepared. The empty columns are filled in while the Product Owner goes through the release.
+> **Not carried out yet.** The steps are prepared. The empty columns are filled in while the Product Owner goes through the release. On 2026-12-30 the steps were tried in advance with a script in Chrome, on `a225f54`, and gave the expected results. This only checked the list; it does not replace the acceptance.
 
 | Field | Content |
 |---|---|

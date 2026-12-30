@@ -44,7 +44,7 @@ CR-2 asked for nine features (CD-44 to CD-52), was approved on 2026-12-28 and ra
 
 ## 5. Design
 
-Requests go through a REST API to a service that applies the rules in a fixed order, locks the student and date, then the room, and saves the reservation. Flyway manages the schema. Diagrams: [diagrams/](../diagrams/README.md). The room lock from CD-17 is not shown in the booking diagrams yet.
+Requests go through a REST API to a service that applies the rules in a fixed order, locks the student and date, then the room, and saves the reservation. Flyway manages the schema. Diagrams: [diagrams/](../diagrams/README.md). The booking diagrams show both locks, but not the features of CR-2.
 
 ## 6. Testing
 
@@ -132,7 +132,7 @@ Known limitations:
 
 ## Appendix: demo plan (15 minutes)
 
-Speakers are decided by the team. Each member explains their own part.
+Speakers are decided by the team. Each member explains their own part. The clicks and the words for each part are in the [demo script](demo-script.md).
 
 | Time | Part | Shown |
 |---|---|---|
