@@ -67,7 +67,7 @@ TDD: 18 cycles with separate Red and Green commits. Six of them also have a Refa
 | NFR-6 Deployability | New person starts it in ≤ 15 min | **To complete** (CD-34) |
 | NFR-7 Password storage | BCrypt only, no plain text | Met; accounts are in-memory demo accounts |
 
-NFR-1 and NFR-2 are measured again on the release. Details: [nfr-results.md](nfr-results.md).
+NFR-1, NFR-2 and NFR-7 were measured again on the release candidate (`a143637`): worst p95 131 ms and 153 ms. Details: [nfr-results.md](nfr-results.md).
 
 ## 7. Delivery
 

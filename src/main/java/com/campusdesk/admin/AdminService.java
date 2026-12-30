@@ -40,7 +40,8 @@ public class AdminService {
 
     /** All reservations that match the given filters; a filter that is null is not applied (SR-13). */
     @Transactional(readOnly = true)
-    public List<AdminReservation> listReservations(Long roomId, LocalDate date, ReservationStatus status) {
+    public List<AdminReservation> listReservations(Long roomId, LocalDate date, LocalDate from, LocalDate to,
+            ReservationStatus status) {
         Specification<Reservation> filter = (reservation, query, criteria) -> criteria.conjunction();
         if (roomId != null) {
             filter = filter.and((reservation, query, criteria) ->
@@ -48,6 +49,14 @@ public class AdminService {
         }
         if (date != null) {
             filter = filter.and((reservation, query, criteria) -> criteria.equal(reservation.get("date"), date));
+        }
+        if (from != null) {
+            filter = filter.and((reservation, query, criteria) ->
+                    criteria.greaterThanOrEqualTo(reservation.get("date"), from));
+        }
+        if (to != null) {
+            filter = filter.and((reservation, query, criteria) ->
+                    criteria.lessThanOrEqualTo(reservation.get("date"), to));
         }
         if (status != null) {
             filter = filter.and((reservation, query, criteria) -> criteria.equal(reservation.get("status"), status));

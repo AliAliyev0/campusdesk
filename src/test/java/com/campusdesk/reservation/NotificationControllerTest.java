@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** CD-47: notifications about cancelled and upcoming reservations (SR-23), with a clock set by the tests. */
-@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.remind.cron=-"})
+@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.remind.cron=-", "campusdesk.complete-ended.cron=-"})
 @AutoConfigureMockMvc
 @Testcontainers
 class NotificationControllerTest {

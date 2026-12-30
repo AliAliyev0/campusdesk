@@ -7,6 +7,8 @@ Software Engineering semester project (Topic 1). Students check room/lab availab
 |---|---|
 | Jalil Guliyev (@JalilG0) | Full-stack developer |
 | Ali Aliyev (@AliAliyev0) | Product Owner, QA, DevOps |
+| Tahircan Sert (@tahircnsrt) | Backend developer |
+| Furkan Metin (@devopfurkan1) | Frontend developer |
 
 Method: **Kanban** (see [docs/process/kanban-policy.md](docs/process/kanban-policy.md)).
 Work management: Linear. Final delivery: **2026-12-31**.
@@ -46,13 +48,18 @@ Start a local demo with sample rooms and reservations:
 SPRING_PROFILES_ACTIVE=availability-demo docker compose up --build -d
 ```
 
-Open [CampusDesk](http://localhost:8080). The page shows the rooms of the building. Pick a day and drag the
-time between 08:00 and 22:00: a room is lit when it is free for the chosen time, dark when it is taken,
-and has its roof on when it is closed. The light outside follows the time of day. Choose a room to move closer
-to it. Only confirmed reservations fill a time slot. The demo profile creates sample data when the room table is
-empty and keeps the data in the local database volume.
+Open [CampusDesk](http://localhost:8080). It shows the university building in 3D. Each floor is a room and each window half an hour between 08:00 and
+22:00. A window is lit when the room is free and dark when it is taken. It needs JavaScript, WebGL 2 and a window that is at
+least 900 pixels wide. On phones, in small windows and without WebGL 2, plain pages (`/rooms.html`) with the same functions,
+rules and data open by themselves.
 
-The page uses `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
+On the plain pages, pick a day and drag the time: a room is lit when it is free for the chosen time, dark when it is
+taken, and has its roof on when it is closed. Choose a room to move closer to it.
+
+Only confirmed reservations fill a time slot. The demo profile creates sample data when the room table is
+empty and keeps the data in the local database volume. The sections below name the buttons of the plain pages.
+
+Both use `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
 The API returns a room's closure status alongside its schedule.
 
 ## Try booking as a student
@@ -160,8 +167,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` on Java 21 for eve
 
 | | Classes |
 |---|---|
-| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService`, `CheckInService`, `NotificationService`, `WaitingListService`,`ReservationCompletionService`,
- `RoomClosureService`, `ClosingEffectService`, `UsageStatisticsService` and `ReservationStatus`, which apply the rules and the status transitions |
+| In the 80 % limit | Everything in `reservation.rules`, plus `ReservationBookingService`, `ReservationCancellationService`, `CheckInService`, `NotificationService`, `WaitingListService`, `ReservationCompletionService`, `RoomClosureService`, `ClosingEffectService`, `UsageStatisticsService` and `ReservationStatus`, which apply the rules and the status transitions |
 | Reported, but not in the limit | Controllers, security configuration, availability view, demo data, JPA entities and repositories: they hold no business rules and are covered by API and integration tests |
 
 The overlap condition (SR-6) is a database query in `ReservationRepository`, so JaCoCo cannot measure it. It is covered by the overlap cases in `ReservationBookingServiceTest` and by the PostgreSQL integration tests.
@@ -178,6 +184,16 @@ docker compose -p campusdesk-test down                       # stop the test env
 
 When the health check fails, the script exits with an error and prints the command that restores the last healthy version. Backup, rollback and the rules for database migrations: `docs/process/rollback.md`.
 
+## Third-party files
+The files are part of the repository, so CampusDesk loads nothing from other servers.
+
+| File | Version | Licence |
+|---|---|---|
+| [three.js](https://threejs.org) in `src/main/resources/static/vendor/three/`, draws the campus view | 0.182.0 | MIT, see `LICENSE` in the same folder |
+| Instrument Sans in `src/main/resources/static/fonts/` | – | SIL Open Font License 1.1, see `OFL.txt` in the same folder |
+
+The campus view has no build step. `CampusFilesTest` follows its imports and links and fails when a file is missing or not public.
+
 ## Repository layout
 | Path | Content |
 |---|---|
@@ -192,5 +208,5 @@ When the health check fails, the script exits with an error and prints the comma
 - `main` = release, `dev` = integration. No direct pushes.
 - One short-lived branch per Linear issue, created from `dev` (e.g. `cd-12-overlap-rule`).
 - Issue ID in branch name, commits and PR title (`CD-12: ...`).
-- Every PR is reviewed by the other member and CI must be green before merge.
+- Every PR is reviewed by another member and CI must be green before merge.
 - TDD: Red, Green and Refactor are separate commits; keep Red revisions (do not squash them away).

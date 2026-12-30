@@ -1,0 +1,66 @@
+/* The rooms of a day: the days at the top, the chosen time at the bottom, signs on the square. */
+
+/* ---- days ---- */
+.days { display: flex; align-items: baseline; gap: 1.6rem; }
+.days b { margin-right: .5rem; font-weight: 600; }
+.days .choices { flex-wrap: nowrap; gap: 1.6rem; }
+.days .step { min-width: 1.6rem; font-size: 1.6rem; line-height: 1; text-align: center; }
+
+/* ---- the chosen time ---- */
+#dock .statement { min-width: 13rem; }
+#dock .big { min-width: 24rem; }
+#dock .big h2 { font-size: 3.25rem; letter-spacing: -.04em; line-height: 1.05; }
+#dock .big p { max-width: 52rem; margin-top: .5rem; font-size: 1.25rem; }
+#dock .solid.main { min-width: 9rem; }
+#dock select { max-width: 100%; padding: .25rem 1.7rem .25rem 0; border: 0; border-radius: 0; appearance: none; cursor: pointer; color: #fff; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right .2rem center / .8rem; }
+#dock select option { background: #fff; color: var(--ink); }
+#dock .room { padding-block: 0; font-size: 1.75rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+#dock .room:hover, .repeat select:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+/* ---- start, length, repeat and what the windows mean ---- */
+.tools { flex: 1 0 100%; display: flex; align-items: center; gap: 1rem 2.5rem; min-height: 2.4rem; font-size: 1.0625rem; }
+.tools label { display: flex; align-items: center; gap: .9rem; white-space: nowrap; }
+.tools .start { flex: 1; min-width: 14rem; }
+.start input { flex: 1; min-width: 0; height: 1.6rem; margin: 0; appearance: none; background: none; cursor: pointer; }
+.start input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #fff var(--done), rgba(255, 255, 255, .35) var(--done)); }
+.start input::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .35); }
+.start input::-webkit-slider-thumb { width: 1.25rem; height: 1.25rem; margin-top: calc(2px - .625rem); border-radius: 50%; appearance: none; background: #fff; }
+.start input::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 0; border-radius: 50%; background: #fff; }
+.legend { display: flex; gap: 1.3rem; white-space: nowrap; }
+.legend span::before { content: ""; display: inline-block; width: .75rem; height: 1.05rem; margin-right: .5rem; border: 1px solid rgba(255, 255, 255, .7); vertical-align: -.15rem; }
+.legend .free::before { border-color: #ffd592; background: #ffd592; }
+.legend .taken::before { background: repeating-linear-gradient(#1d4351 0 2px, #0b2530 2px 4px); }
+.legend .yours::before { background: #fff; }
+.legend .over::before { background: #04141d; }
+
+/* ---- gate and tower ---- */
+.gate { display: grid; justify-items: start; gap: 1.1rem; }
+.gate h1 { font-size: 5.125rem; font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+.gate h1:focus-visible { outline: 0; box-shadow: none; }
+.gate p { min-height: 1.4em; font-size: 1.375rem; }
+.strip { position: relative; flex: 0 1 22rem; min-width: 15rem; height: 4.6rem; }
+.strip::before, .strip .left { content: ""; position: absolute; top: 2rem; height: 6px; }
+.strip::before { left: 0; right: 0; background: rgba(255, 255, 255, .3); }
+.strip .left { background: #f0602c; }
+.strip .now { position: absolute; top: calc(2rem - 7px); width: 4px; height: 20px; margin-left: -2px; background: #fff; }
+.strip b, .strip span { position: absolute; transform: translateX(-50%); font-size: 1.0625rem; white-space: nowrap; }
+.strip b { top: 0; font-weight: 600; }
+.strip span { bottom: 0; }
+
+/* From a room the header can be in front of the evening sun. */
+body:has(#dock[data-view="room"])[data-tone="light"] header { text-shadow: 0 0 .7rem rgba(var(--deep), .8), 0 0 .2rem rgba(var(--deep), .5); }
+
+/* ---- signs ---- */
+.sign.tag.before > span { left: auto; right: -1.4rem; }
+.sign.week { margin-top: -.4rem; font-size: 1.25rem; text-shadow: 0 1px 6px rgba(var(--deep), .9); }
+[data-tone="dark"] .sign.week { color: var(--ink); text-shadow: none; }
+.sign.inside { align-items: center; font-size: 1.25rem; }
+.sign.bright { color: #2a1a08; }
+
+/* A narrow window keeps the chosen time and its buttons in one line. */
+@media (max-aspect-ratio: 3 / 2) {
+    #dock .time { font-size: 5rem; }
+    #dock .statement { min-width: 12rem; }
+    #dock .strip { flex-basis: 14rem; min-width: 12rem; }
+    .tools { flex-wrap: wrap; }
+}

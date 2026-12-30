@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -54,8 +55,22 @@ class LoginPageTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/", "/app.css", "/common.js", "/scene.js", "/availability.js", "/scene/base.webp",
-            "/scene/day-base.webp", "/scene/lab-lit.webp", "/scene/study-b-closed.webp", "/fonts/instrument-sans-latin.woff2"})
+            "/scene/day-base.webp", "/scene/lab-lit.webp", "/scene/study-b-closed.webp", "/fonts/instrument-sans-latin.woff2",
+            "/rooms.html", "/campus/app.js", "/campus/campus.css", "/vendor/three/three.module.min.js",
+            "/pages.css", "/scene/campus.webp"})
     void pageFilesArePublic(String path) throws Exception {
         mvc.perform(get(path)).andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/admin.html", "/admin.js", "/usage.html", "/usage.js"})
+    void adminPagesAskAVisitorToSignIn(String path) throws Exception {
+        mvc.perform(get(path).accept(MediaType.TEXT_HTML)).andExpect(redirectedUrl("http://localhost/login"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/api/admin/reservations", "/api/admin/closures", "/api/admin/usage"})
+    void adminDataIsNotPublic(String path) throws Exception {
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
     }
 }

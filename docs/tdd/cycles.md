@@ -22,6 +22,10 @@ Each business rule is developed test-first. Red and Green are separate commits, 
 | 14 | CD-50 | Weekly reservations: at most 4 weeks, all or none (SR-26) | Ali | `557a4f7` — 7 of 7 selected tests failed (run locally) | `bc41c81` — CI green | none needed |
 | 15 | CD-51 | Waiting list: all are told, the first to book gets the time (SR-27) | Ali | `092055a` — 11 of 11 selected tests failed (run locally) | `7c6feaa` — CI green, 211 tests | none needed |
 | 16 | CD-54 | Review findings: check-in to short reservations, repeated message about a closed room (SR-21, SR-24) | Ali | `b0c7e45` — 2 of 16 selected tests failed (run locally) | `a204e58` — 214 of 214 passed (run locally) | none needed |
+| 17 | CD-55 | Admin list: filter by a period (SR-13) | Ali | `5b827ce` — 1 of 12 selected tests failed (replayed locally) | `cf69e9e` — 12 of 12 passed (replayed locally) | none needed |
+| 18 | CD-55 | Campus view: every file exists, is public, and is sent compressed and only after a change | Ali | `b86a106` — 7 of 27 selected tests failed (run locally) | `a26d3b4` — 231 of 231 passed (run locally after the pages of `d2785de`, with the campus files that were committed later) | none needed |
+| 19 | CD-42 | Automatic completion: ended Confirmed reservations transition to Completed (SR-17, A-5) | Tahir | `9ca4ceb` | `f8ddb82` | none needed (`aea46f5` adds H1–H4, E1–E14) |
+
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -335,12 +339,37 @@ Jalil found both bugs in the reviews of #48 and #54.
 | The same after the student has read the message | One new message |
 
 **Green** (`a204e58`). The end of the check-in period is calculated in one place for the rule and the page. A reservation of 15 minutes or less is not released when the student does not come: it is over before the check-in period ends.
-| 17 | CD-42 | Automatic completion: ended Confirmed reservations transition to Completed (SR-17, A-5) | Tahircan | `9ca4ceb` | `f8ddb82` | none needed (`aea46f5` adds H1–H4, E1–E14) |
+## Cycle 17 — Admin list for a period (CD-55)
 
+**Red** (`5b827ce`). The new test failed: the list ignored `from` and `to`.
 
-## Cycle 17 — Automatic completion of ended reservations (CD-42)
+| Case | Expected |
+|---|---|
+| First and last day | Reservations of both days and between them, not the day before or after |
+| Only a first day / only a last day | Everything from that day / everything up to that day |
+| Period and room | Only this room in the period |
 
-**Red** \9ca4ceb`).` Added `ReservationCompletionTest` plus regression tests across `AdminControllerTest`, `PastReservationsTest`, `ReservationCancellationControllerTest`, `BookingQuotaTest`, and `UsageStatisticsTest` covering H1–H4 and E1–E14.
+**Green** (`cf69e9e`).
+
+## Cycle 18 — Files of the campus view (CD-55)
+
+The campus view consists of many files without a build step. A forgotten file or a missing permission would only show in the browser.
+
+**Red** (`b86a106`). 7 of 27 tests failed. The 7 new cases for the admin pages and admin data passed from the start: they guard the protection while the list of public files grows.
+
+| Case | Expected |
+|---|---|
+| Every import and every file named in `index.html` and `campus/*.js`, and in the files that these load | Exists and opens without an account; other pages open with an account |
+| `/rooms.html`, `/campus/*`, `/vendor/three/*` | Public |
+| Admin pages / admin data, not signed in | Sign-in page / HTTP 401 |
+| The 3D library, asked for with gzip | Sent compressed |
+| The 3D library again, unchanged | HTTP 304, not sent again |
+
+**Green** (`a26d3b4`). Compression reduces the two files of the library from 736 KB to 185 KB. Before, no page file was kept by the browser, because the security default forbids it for every answer.
+
+## Cycle 19 — Automatic completion of ended reservations (CD-42)
+
+**Red** (`9ca4ceb`). Added `ReservationCompletionTest` plus regression tests across `AdminControllerTest`, `PastReservationsTest`, `ReservationCancellationControllerTest`, `BookingQuotaTest`, and `UsageStatisticsTest` covering H1–H4 and E1–E14.
 
 | Case | Expected |
 |---|---|
@@ -351,4 +380,5 @@ Jalil found both bugs in the reviews of #48 and #54.
 | Short reservation without check-in | Completed at end time |
 | Completed reservation in admin list, past bookings, cancellation, quota, and usage | Filtered by Completed, shown in past bookings, cannot be cancelled by admin or student, does not consume daily quota, keeps booked hours in usage |
 
-**Green** \f8ddb82`).` Added `ReservationCompletionService` (scheduled via `campusdesk.complete-ended.cron`, disabled with `-` in tests) to transition ended `Confirmed` reservations to `Completed`.
+**Green** (`f8ddb82`). Added `ReservationCompletionService` (scheduled via `campusdesk.complete-ended.cron`, disabled with `-` in tests) to transition ended `Confirmed` reservations to `Completed`.
+

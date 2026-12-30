@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** CD-45: check-in and release of missed reservations (SR-21) on PostgreSQL 16, with a clock set by the tests. */
-@SpringBootTest(properties = "campusdesk.release-missed.cron=-")
+@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.complete-ended.cron=-"})
 @AutoConfigureMockMvc
 @Testcontainers
 class CheckInControllerTest {

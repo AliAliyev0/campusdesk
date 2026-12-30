@@ -37,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** CD-49: rooms closed from a first to a last day (SR-25), with a clock set by the tests. */
-@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.remind.cron=-"})
+@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.remind.cron=-", "campusdesk.complete-ended.cron=-"})
 @AutoConfigureMockMvc
 @Testcontainers
 class RoomClosureTest {
