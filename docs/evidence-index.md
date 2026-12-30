@@ -17,11 +17,11 @@
 | CI | [ci.yml](../.github/workflows/ci.yml), [runs](https://github.com/AliAliyev0/campusdesk/actions) | Available |
 | Merge blocked by a failing test | PR [#10](https://github.com/AliAliyev0/campusdesk/pull/10) | Done |
 | Deployment and rollback | [rollback.md](process/rollback.md), [deploy-test.sh](../scripts/deploy-test.sh) | Done |
-| Non-functional requirements | [nfr-results.md](reports/nfr-results.md) | NFR-4 and NFR-6 open |
+| Non-functional requirements | [nfr-results.md](reports/nfr-results.md) | NFR-4 partly shown, NFR-6 open |
 | Defects | [defect-log.md](defects/defect-log.md) | Done; F-1 (plain pages only), F-2, F-4 and F-5 open |
 | Kanban process | [kanban-policy.md](process/kanban-policy.md), [flow-metrics.md](process/flow-metrics.md), [improvements.md](process/improvements.md) | Final figures open |
 | Risks | [risk-register.md](process/risk-register.md) | Status of 2026-12-28; final review open |
-| Reviews with the Product Owner | [meetings/](meetings/README.md) | [Release review](meetings/release-acceptance-v1.0.0.md) (CD-38) prepared, not carried out |
+| Reviews with the Product Owner | [meetings/](meetings/README.md) | [Release review](meetings/release-acceptance-v1.0.0.md) (CD-38) carried out on 2026-12-30, review open |
 | Reports | [interim-report.md](reports/interim-report.md), [final-report.md](reports/final-report.md) | Final report is a draft |
 | Setup guide and independent setup | CD-33, CD-34 | *Open* |
 | Release | Tag `v1.0.0`, its commit and its green CI run; [release notes](releases/v1.0.0.md) | *Open*, notes are a draft |

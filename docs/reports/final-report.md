@@ -46,6 +46,20 @@ CR-2 asked for nine features (CD-44 to CD-52), was approved on 2026-12-28 and ra
 
 Requests go through a REST API to a service that applies the rules in a fixed order, locks the student and date, then the room, and saves the reservation. Flyway manages the schema. Diagrams: [diagrams/](../diagrams/README.md). The booking diagrams show both locks, but not the features of CR-2.
 
+### How a reservation runs, from booking to end
+
+| # | When | What happens | Status |
+|---|---|---|---|
+| 1 | Any time before the start | The student chooses a room, a day, a start and a length, and presses *Book*. If the time is taken, the page says until when, and offers the next free time or the waiting list | – |
+| 2 | At once | The server checks the length (30 minutes to 2 hours), the opening hours (08:00 to 22:00), closed rooms and days, the limit of two per day, and overlaps. If a rule is broken, nothing is stored and the student reads the reason | Requested, then Confirmed |
+| 3 | 2 hours before the start | The student gets a reminder in *Notifications*. A booking made later than that gets none | Confirmed |
+| 4 | Until 1 hour before the start | The student can cancel. The time is free again and the waiting students are told | Cancelled |
+| 5 | 15 minutes before until 15 minutes after the start | The student presses *I'm here*, **once**. The facilities office sees the time of the check-in | Confirmed |
+| 6 | More than 15 minutes after the start, without check-in | The system releases the room within about a minute and records *No check-in* | Cancelled |
+| 7 | At the end | The reservation is over and moves to *Past bookings*. There is no second check-in and no check-out | Completed; stored automatically with CD-42 |
+
+The facilities office can cancel a reservation with a reason. The student is told and reads the reason.
+
 ## 6. Testing
 
 | Level | What | Result |
@@ -67,7 +81,7 @@ TDD: 20 cycles with separate Red and Green commits. Six of them also have a Refa
 | NFR-1 Availability request | 95 % ≤ 1 s, 50 users | Met: worst p95 185 ms |
 | NFR-2 Reservation request | 95 % ≤ 2 s, 20 users | Met: worst p95 299 ms |
 | NFR-3 Integrity | 1 of 100 requests, 10 of 10 runs | Met |
-| NFR-4 Usability | First booking ≤ 2 min, at least 3 users | **To complete** |
+| NFR-4 Usability | First booking ≤ 2 min, at least 3 users | Partly shown: three people booked in an informal trial. The time was not measured; one whole visit was estimated at 3 to 4 minutes ([details](nfr-results.md#nfr-4-usability-check)) |
 | NFR-5 Rule coverage | ≥ 80 % | Met: 100 % |
 | NFR-6 Deployability | New person starts it in ≤ 15 min | **To complete** (CD-34) |
 | NFR-7 Password storage | BCrypt only, no plain text | Met; accounts are in-memory demo accounts |
@@ -123,7 +137,7 @@ Known limitations:
 
 | Part | Depends on |
 |---|---|
-| Usability result (NFR-4) | Three test users, CD-36 |
+| Usability time (NFR-4) | Timed check with three users, CD-36; otherwise it stays *partly shown* |
 | Setup time (NFR-6) | CD-33, CD-34 |
 | Release acceptance and version | CD-38, CD-39 |
 | Final Milestone 3 flow figures | End of Milestone 3 |

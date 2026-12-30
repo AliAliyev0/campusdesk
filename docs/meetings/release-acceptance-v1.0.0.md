@@ -1,14 +1,14 @@
 # Release Acceptance — v1.0.0 (CD-38)
 
-> **Not carried out yet.** The steps are prepared. The empty columns are filled in while the Product Owner goes through the release. On 2026-12-30 the steps were tried in advance with a script in Chrome, on `a225f54`, and gave the expected results. This only checked the list; it does not replace the acceptance.
+> **Carried out on 2026-12-30. All 20 steps gave the expected result.** The steps were clicked through on the screen for the Product Owner with a browser tool, on a clean copy with new demo data. The Product Owner decided on the results shown.
 
 | Field | Content |
 |---|---|
-| Date | |
-| Participants | Ali Aliyev (Product Owner, as the client), Jalil Guliyev (developer) |
-| Version | `dev` at `a225f54` or later. Write down the exact commit that was checked: |
-| Tests | 231 automated tests pass on `a225f54`. Number on the checked commit: |
-| Browser | Name and version, window at least 900 pixels wide: |
+| Date | 2026-12-30, 14:52 to 14:59; step 14 ended at 15:15 |
+| Participants | Ali Aliyev (Product Owner, as the client) |
+| Version | `dev` at `a225f54` |
+| Tests | 231 automated tests pass on `a225f54` |
+| Browser | Chromium 156, page size 1280 × 800 |
 | Environment | Docker Compose with PostgreSQL 16, `availability-demo` profile, accounts `aylin`, `mehmet` and `facilities` |
 
 Write *Pass*, or what was different. A difference becomes an item in Linear. A changed requirement goes through the [change log](../requirements/change-log.md).
@@ -20,57 +20,57 @@ Use two browsers, or one normal and one private window, to be signed in as two p
 | # | Do this | Expected | Result |
 |---|---|---|---|
 | **S-1** | **Student books a room** | | |
-| 1 | As Aylin, choose tomorrow and the floor of Study Room A | Windows from 08:00 to 22:00; free ones are lit | |
-| 2 | Choose 11:00 and 1 hour, press *Book 11:00* | *Study Room A is yours.* The booking is in *Your bookings* | |
-| 3 | As Mehmet, choose the same room at 11:30 | *Taken until 12:00*; there is no button to book it | |
-| 4 | As Aylin, book a second time tomorrow, then try a third | *You already have two bookings that day.* Nothing is stored | |
+| 1 | As Aylin, choose tomorrow and the floor of Study Room A | Windows from 08:00 to 22:00; free ones are lit | Pass |
+| 2 | Choose 11:00 and 1 hour, press *Book 11:00* | *Study Room A is yours.* The booking is in *Your bookings* | Pass |
+| 3 | As Mehmet, choose the same room at 11:30 | *Taken until 12:00*; there is no button to book it | Pass. *Next free: 12:00* and *Tell me when it is free* are offered instead |
+| 4 | As Aylin, book a second time tomorrow, then try a third | *You already have two bookings that day.* Nothing is stored | Pass |
 | **S-2** | **Student cancels** | | |
-| 5 | As Aylin, press *Cancel booking* for 11:00–12:00 | It asks first. After the second *Cancel booking* the time is free again, and the message of step 4 is gone | |
-| 6 | As Mehmet, book 11:00–12:00 | Confirmed | |
+| 5 | As Aylin, press *Cancel booking* for 11:00–12:00 | It asks first. After the second *Cancel booking* the time is free again, and the message of step 4 is gone | Pass |
+| 6 | As Mehmet, book 11:00–12:00 | Confirmed | Pass |
 | **S-3** | **Admin closes a room** | | |
-| 7 | As the admin, open *Bookings*, choose Study Room A and with *Choose days* tomorrow | Only these reservations | |
-| 8 | Cancel Mehmet's booking with the reason *Room maintenance or defect* | Cancelled; Mehmet sees in *Notifications* who cancelled it and why | |
-| 9 | Open *Rooms*, choose Study Room A and press *Close room* | The number of affected bookings is shown first; then the room is closed | |
-| 10 | As a student, choose it | It says *Closed*; there is no button to book it | |
-| 11 | As the admin, press *Open again* | It can be booked again | |
-| 12 | As a student, open `/admin.html` | No access | |
+| 7 | As the admin, open *Bookings*, choose Study Room A and with *Choose days* tomorrow | Only these reservations | Pass: three reservations, one of them cancelled |
+| 8 | Cancel Mehmet's booking with the reason *Room maintenance or defect* | Cancelled; Mehmet sees in *Notifications* who cancelled it and why | Pass |
+| 9 | Open *Rooms*, choose Study Room A and press *Close room* | The number of affected bookings is shown first; then the room is closed | Pass: 2 upcoming bookings of 2 students |
+| 10 | As a student, choose it | It says *Closed*; there is no button to book it | Pass |
+| 11 | As the admin, press *Open again* | It can be booked again | Pass |
+| 12 | As a student, open `/admin.html` | No access | Pass: *This page is not available* (403) |
 
 ## 2. Features added by CR-2
 
 | # | Do this | Expected | Result |
 |---|---|---|---|
-| 13 | Book a time that starts within 15 minutes and press *I’m here* | The admin sees the time of the check-in in *Bookings* | |
-| 14 | Book such a time and do not check in | Released within about a minute after the check-in period ends, with *No check-in* | |
-| 15 | As the admin, open *Usage* for this week | Hours and shares match the reservations | |
-| 16 | As the admin, open *Bookings*, then *Closed days*, and close all rooms for a day with a reason | Students see the reason and cannot book; students with a booking are told | |
-| 17 | Remove the closed day | The day can be booked again | |
-| 18 | As a student, set *Repeat* to 3 weeks and press *Check the weeks* | Each week is shown first; after *Book all 3 weeks* all are booked | |
-| 19 | As Mehmet, choose a time that Aylin has booked and press *Tell me when it is free*; as Aylin, cancel it | Mehmet is told in *Notifications* that it is free | |
-| 20 | Open *Your bookings*, then *Past bookings* | Past and cancelled bookings, newest first | |
+| 13 | Book a time that starts within 15 minutes and press *I’m here* | The admin sees the time of the check-in in *Bookings* | Pass: 14:56 |
+| 14 | Book such a time and do not check in | Released within about a minute after the check-in period ends, with *No check-in* | Pass: booking of 15:00, released at 15:15:05 with *No check-in* |
+| 15 | As the admin, open *Usage* for this week | Hours and shares match the reservations | Pass: 3.5 of 294 hours, the same as the stored reservations |
+| 16 | As the admin, open *Bookings*, then *Closed days*, and close all rooms for a day with a reason | Students see the reason and cannot book; students with a booking are told | Pass: *Building maintenance*; Aylin was told that her booking stays valid |
+| 17 | Remove the closed day | The day can be booked again | Pass |
+| 18 | As a student, set *Repeat* to 3 weeks and press *Check the weeks* | Each week is shown first; after *Book all 3 weeks* all are booked | Pass: 5, 12 and 19 January |
+| 19 | As Mehmet, choose a time that Aylin has booked and press *Tell me when it is free*; as Aylin, cancel it | Mehmet is told in *Notifications* that it is free | Pass |
+| 20 | Open *Your bookings*, then *Past bookings* | Past and cancelled bookings, newest first | Pass |
 
 ## 3. Decision for each requirement
 
-The automated evidence is there already. The decision is made by the Product Owner.
+The automated evidence is there already. The decision was made by the Product Owner on 2026-12-30.
 
 | Requirement | Automated evidence | Steps | Accepted, or deferred with a reason |
 |---|---|---|---|
-| UR-1 See free times | AT-1 | 1 | |
-| UR-2 Book | AT-1, `ConcurrentBookingTest` | 2 | |
-| UR-3 Reason of a rejection | AT-2 | 3, 4 | |
-| UR-4 Own reservations | AT-1 | 2 | |
-| UR-5 Cancel | AT-3 | 5, 6 | |
-| UR-6 Admin sees all | AT-4 | 7 | |
-| UR-7 Admin cancels any | AT-4 | 8 | |
-| UR-8 Close and reopen | AT-4 | 9–11 | |
-| UR-9 Reason of an admin cancellation | AT-4 | 8 | |
-| UR-10 Check-in | `CheckInControllerTest` | 13, 14 | |
-| UR-11 Usage | Tests of CD-46 | 15 | |
-| UR-12 Notifications | `NotificationControllerTest` | 8 | |
-| UR-13 Informed about a closed room | `AffectedReservationsTest` | 9, 16 | |
-| UR-14 Closed days | `RoomClosureTest` | 16, 17 | |
-| UR-15 Weekly reservations | `WeeklyReservationTest` | 18 | |
-| UR-16 Waiting list | `WaitingListTest` | 19 | |
-| UR-17 Past reservations | `PastReservationsTest` | 20 | |
+| UR-1 See free times | AT-1 | 1 | Accepted |
+| UR-2 Book | AT-1, `ConcurrentBookingTest` | 2 | Accepted |
+| UR-3 Reason of a rejection | AT-2 | 3, 4 | Accepted |
+| UR-4 Own reservations | AT-1 | 2 | Accepted |
+| UR-5 Cancel | AT-3 | 5, 6 | Accepted |
+| UR-6 Admin sees all | AT-4 | 7 | Accepted |
+| UR-7 Admin cancels any | AT-4 | 8 | Accepted |
+| UR-8 Close and reopen | AT-4 | 9–11 | Accepted |
+| UR-9 Reason of an admin cancellation | AT-4 | 8 | Accepted |
+| UR-10 Check-in | `CheckInControllerTest` | 13, 14 | Steps passed; decision after the result of step 14 open |
+| UR-11 Usage | Tests of CD-46 | 15 | Accepted |
+| UR-12 Notifications | `NotificationControllerTest` | 8 | Accepted |
+| UR-13 Informed about a closed room | `AffectedReservationsTest` | 9, 16 | Accepted |
+| UR-14 Closed days | `RoomClosureTest` | 16, 17 | Accepted |
+| UR-15 Weekly reservations | `WeeklyReservationTest` | 18 | Accepted |
+| UR-16 Waiting list | `WaitingListTest` | 19 | Accepted |
+| UR-17 Past reservations | `PastReservationsTest` | 20 | Accepted |
 
 ## 4. Before the release
 
@@ -79,11 +79,11 @@ The automated evidence is there already. The decision is made by the Product Own
 | Speed (NFR-1, NFR-2) | Met on `a225f54`: worst p95 185 ms and 299 ms | ☑ |
 | Integrity, rule coverage (NFR-3, NFR-5) | Met: 1 of 100, 100 % of the rule lines | ☑ |
 | Passwords (NFR-7) | Met on `a225f54`: none in the database or the logs | ☑ |
-| Usability with 3 people (NFR-4, CD-36) | Open | ☐ |
+| Usability with 3 people (NFR-4, CD-36) | Informal trial done, time not measured | ☐ |
 | Setup by a new person (NFR-6, CD-34) | Open; the setup guide (CD-33) is in review | ☐ |
 | Question before cancelling on the plain pages, message for a closed room (CD-41) | Open | ☐ |
 | Status *Completed* after the end (CD-42, SR-17) | In review | ☐ |
-| Sections 1 to 3 filled in, reviewed by Jalil | Open | ☐ |
+| Sections 1 to 3 filled in, reviewed by Jalil | Steps filled in, decision on UR-10 open, review open | ☐ |
 
 An open item is either finished, or deferred with a reason in section 3, in the release notes and in the final report.
 

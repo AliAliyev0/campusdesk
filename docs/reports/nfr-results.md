@@ -9,7 +9,7 @@ Measured on 2026-12-28 on `dev` at `0b4ac66` and repeated on later versions, las
 | NFR-1 Availability request | 95 % ≤ 1 s, 50 concurrent users | Worst run: p95 249 ms, 0 errors | **Met** |
 | NFR-2 Reservation request | 95 % ≤ 2 s, 20 concurrent users | Worst run: p95 493 ms, 0 errors | **Met** |
 | NFR-3 Integrity | Exactly 1 of 100 simultaneous requests Confirmed, 10 of 10 runs | 1 of 100 in all 10 runs | **Met** |
-| NFR-4 Usability | First booking ≤ 2 min without help, ≥ 3 test users | Not measured: needs three people who have not used the system | **Open** |
+| NFR-4 Usability | First booking ≤ 2 min without help, ≥ 3 test users | Three people booked and cancelled in an informal trial. No clock was used; for one of them the whole visit was estimated at 3 to 4 minutes | **Partly shown** |
 | NFR-5 Rule coverage | ≥ 80 % of lines, reported in CI | 100 % (427 of 427 lines, 2026-12-28) | **Met** |
 | NFR-6 Deployability | New person starts the release in ≤ 15 min | Measured in CD-34 | **Open** |
 | NFR-7 Password storage | BCrypt hashes only; no plain text in database or logs | No password found in either | **Met**, see the note below |
@@ -87,7 +87,24 @@ After the first run the database held exactly 400 new Confirmed reservations. A 
 
 **Note:** accounts are demo accounts held in memory, so the database stores no user accounts and no hashes at all. The demo password itself is public: it is in the source code and only active in the `availability-demo` profile. Before real use, accounts would have to be stored in the database or come from the university sign-in.
 
-## NFR-4 Usability check: how to run it
+## NFR-4 Usability check
+
+### Informal trial
+
+Reported by the Product Owner on 2026-12-30, after the trial. Three friends of the Product Owner tried the system. The names are left out for privacy.
+
+| Point | Result |
+|---|---|
+| Sign-in | Done by the Product Owner before the trial |
+| Booking | All three booked a time they chose, according to the Product Owner without difficulty |
+| Cancelling | All three cancelled, after the Product Owner had shown them how |
+| Opinion | They liked the pages and found booking easy |
+| Path of one person | Looked around first, tried a time that was taken, saw that it was taken, booked another one and checked in with *I’m here* |
+| Time | **Not measured.** The Product Owner estimates 3 to 4 minutes for this whole path, most of it for getting to know the page. No estimate for the other two |
+
+This shows that new users can book. It does not show that the target of 2 minutes is met: nobody took the time, no notes were made during the trial, and the only estimate is above 2 minutes. That estimate covers more than the booking, so it does not show that the target is missed either.
+
+### Timed check: how to run it
 
 1. Three people who have not seen CampusDesk. Give each the web address and a demo account, and the task: "Book Study Room A tomorrow for one hour."
 2. Start the clock when the page is open. Stop it when the page shows the confirmed booking. Do not help.
