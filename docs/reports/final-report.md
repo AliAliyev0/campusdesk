@@ -137,13 +137,31 @@ Known limitations:
 
 **Ali Aliyev.** "I learned that Kanban does not suit me. I would choose Scrum next time. The hardest part was waiting for another member's approval before work could be finished. I expect a QA to do these checks, or the Product Owner if there is no QA, and the Product Owner to decide what is added later. I missed such clear responsibilities in our way of working, and it felt like unnecessary effort.
 
+"We planned almost the whole project at the beginning. As the Product Owner I missed some points, and 15 items were added later. The board allowed that, but we had no fixed moment to look at the plan again. In Scrum, the planning at the start of each Sprint would have given me that moment.
+
 "We were few people, so I was the Product Owner and also worked on the software. As the Product Owner I could merge my own work. That was faster, but it caused problems: without a second pair of eyes, mistakes are easy to miss.
 
-"The front end was not my strong side, and I used to leave it to Jalil. In this project I also worked on that part: the admin view and later the campus view, where a student sees the free times on the building and books there. Besides that, my work was the requirements, the tests, the pipeline and the release."
+"The front end was not my strong side, and I used to leave it to Jalil. In this project I also worked on that part, with AI assistance: the admin view and later the campus view, where a student sees the free times on the building and books there. Besides that, my work was the requirements, the tests, the pipeline and the release."
 
 The figures of section 8 show both points. The median review wait in Milestone 2 was 38 h 25 min. 23 pull requests were merged without a peer approval; the later review of 21 of them found two bugs in the code.
 
 The other members: **To complete.**
+
+### Use of AI assistance
+
+AI assistants were used throughout the project.
+
+| Area | Used for |
+|---|---|
+| Requirements and documents | Drafts of the proposal, SRS, diagrams, reports and process records |
+| Code | Large parts of the implementation, including the features of CR-2 and the campus view |
+| Tests | Unit, integration and acceptance tests, test-first cycles, load tests |
+| GitHub and Linear | Creating and checking pull requests, submitting approvals and merging on a member's instruction, updating the board |
+| Release acceptance | Clicking through the steps; the Product Owner decided on the results |
+
+- **Checked by** automated tests and CI, reviews by team members and trials in the browser. Decisions on scope, rules and design were made by the team.
+- **Corrected:** three analysed defects found in code review (section 9), and several interface designs that the Product Owner rejected.
+- Each member remains responsible for explaining their own part.
 
 ## 11. To complete before delivery
 
@@ -154,6 +172,7 @@ The other members: **To complete.**
 | Release version | CD-39. The acceptance (CD-38) was carried out on 2026-12-30, its review is open |
 | Final Milestone 3 flow figures | End of Milestone 3 |
 | Contributions of the new members | Their work |
+| Use of AI assistance: confirm or correct the table in section 10 | Jalil, Tahircan, Furkan |
 | What the other members learned | Jalil, Tahircan, Furkan |
 
 ## Appendix: demo plan (15 minutes)
