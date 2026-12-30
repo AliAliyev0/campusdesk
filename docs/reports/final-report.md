@@ -133,16 +133,24 @@ Known limitations:
 | Tahircan Sert | Joined 2026-12-27 | Setup guide and reset script (CD-33, PR #61), automatic status *Completed* (CD-42, PR #63); both in review. **To complete** |
 | Furkan Metin | Joined 2026-12-27 | **To complete:** planned CD-41 |
 
+### What each member learned
+
+**Ali Aliyev.** "I learned that Kanban does not suit me. I would choose Scrum next time. The hardest part was waiting for another member's approval before work could be finished. I expect a QA to do these checks, or the Product Owner if there is no QA, and the Product Owner to decide what is added later. I missed such clear responsibilities in our way of working, and it felt like unnecessary effort."
+
+The waiting is visible in the figures of section 8: the median review wait in Milestone 2 was 38 h 25 min.
+
+The other members: **To complete.**
+
 ## 11. To complete before delivery
 
 | Part | Depends on |
 |---|---|
 | Usability time (NFR-4) | Timed check with three users, CD-36; otherwise it stays *partly shown* |
 | Setup time (NFR-6) | CD-33, CD-34 |
-| Release acceptance and version | CD-38, CD-39 |
+| Release version | CD-39. The acceptance (CD-38) was carried out on 2026-12-30, its review is open |
 | Final Milestone 3 flow figures | End of Milestone 3 |
 | Contributions of the new members | Their work |
-| What each member learned | Each member |
+| What the other members learned | Jalil, Tahircan, Furkan |
 
 ## Appendix: demo plan (15 minutes)
 
