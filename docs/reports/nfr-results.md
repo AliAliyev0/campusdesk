@@ -1,6 +1,6 @@
 # NFR Measurement Results (CD-36)
 
-Measured on 2026-12-28 on `dev` at `0b4ac66`. Targets are defined in SRS §4.
+Measured on 2026-12-28 on `dev` at `0b4ac66` and repeated on later versions, last on 2026-12-30 at `a225f54`. Targets are defined in SRS §4.
 
 ## Summary
 
@@ -25,6 +25,18 @@ The admin view (CD-28) was not part of this version, so the load and password ch
 | NFR-1, 3 runs | 131 ms, 89 ms, 61 ms | **Met** |
 | NFR-2, first run after the start and 3 more | 153 ms, 99 ms, 93 ms, 68 ms | **Met**; each run stored exactly 400 reservations |
 | NFR-7 | Demo password in `pg_dump`: 0 matches, in the logs: 0 matches | **Met** |
+
+### Current version, 2026-12-30
+
+`dev` at `a225f54` with the campus view, on the same machine with a fresh database. Future reservations were removed between the booking runs. Every request succeeded.
+
+| Check | p95 of each run | Result |
+|---|---|---|
+| NFR-1, 3 runs | 164 ms, 87 ms, 185 ms | **Met** |
+| NFR-2, first run after the start and 3 more | 244 ms, 133 ms, 170 ms, 299 ms | **Met**; each run stored exactly 400 reservations |
+| NFR-7 | Demo password in `pg_dump`: 0 matches, in the logs: 0 matches | **Met** |
+
+The figures differ between runs and days because other programs were running on the same machine. All are far below the targets.
 
 ## Environment
 

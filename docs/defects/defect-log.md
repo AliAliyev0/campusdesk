@@ -53,7 +53,7 @@ It is already applied to the coverage limit (CD-30, PR #36), which was run with 
 
 ## 5. Open defects
 
-Found in PO review #2 on 2026-12-19 (`docs/meetings/2026-12-19-po-review-2.md`). None blocks the intended use.
+Found in PO review #2 on 2026-12-19 (`docs/meetings/2026-12-19-po-review-2.md`). None blocks the intended use. The campus view (CD-55) asks before cancelling, so F-1 only remains on the plain pages (`/rooms.html`). F-3 is solved: since CD-43 the plain pages show a closed room as *Closed*, and so does the campus view.
 
 | Finding | Defect | Severity | Item |
 |---|---|---|---|
