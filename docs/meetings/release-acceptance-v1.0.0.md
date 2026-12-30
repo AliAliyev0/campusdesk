@@ -79,7 +79,7 @@ The automated evidence is there already. The decision was made by the Product Ow
 | Speed (NFR-1, NFR-2) | Met on `a225f54`: worst p95 185 ms and 299 ms | ☑ |
 | Integrity, rule coverage (NFR-3, NFR-5) | Met: 1 of 100, 100 % of the rule lines | ☑ |
 | Passwords (NFR-7) | Met on `a225f54`: none in the database or the logs | ☑ |
-| Usability with 3 people (NFR-4, CD-36) | Informal trial done; 1 of 3 timed users, about 1 min 30 s | ☐ |
+| Usability with 3 people (NFR-4, CD-36) | Partly met: 1 of 3 timed users, about 1 min 30 s. Closed by the Product Owner as a known limitation, no time for two more before the delivery | ☑ |
 | Setup by a new person (NFR-6, CD-34) | Open; the setup guide (CD-33) is in review | ☐ |
 | Question before cancelling on the plain pages, message for a closed room (CD-41) | Open | ☐ |
 | Status *Completed* after the end (CD-42, SR-17) | In review | ☐ |

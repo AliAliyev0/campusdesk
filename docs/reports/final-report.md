@@ -81,7 +81,7 @@ TDD: 20 cycles with separate Red and Green commits. Six of them also have a Refa
 | NFR-1 Availability request | 95 % ≤ 1 s, 50 users | Met: worst p95 185 ms |
 | NFR-2 Reservation request | 95 % ≤ 2 s, 20 users | Met: worst p95 299 ms |
 | NFR-3 Integrity | 1 of 100 requests, 10 of 10 runs | Met |
-| NFR-4 Usability | First booking ≤ 2 min, at least 3 users | Partly shown: three people booked in an informal trial. The time was not measured; one whole visit was estimated at 3 to 4 minutes. One of three timed users has booked since, in about 1 min 30 s ([details](nfr-results.md#nfr-4-usability-check)) |
+| NFR-4 Usability | First booking ≤ 2 min, at least 3 users | Partly met: 1 of 3 timed users, about 1 min 30 s. Three more people booked in an informal trial without a clock ([details](nfr-results.md#nfr-4-usability-check)) |
 | NFR-5 Rule coverage | ≥ 80 % | Met: 100 % |
 | NFR-6 Deployability | New person starts it in ≤ 15 min | **To complete** (CD-34) |
 | NFR-7 Password storage | BCrypt only, no plain text | Met; accounts are in-memory demo accounts |
@@ -120,6 +120,7 @@ Known limitations:
 - Accounts are two demo students and one demo administrator held in memory.
 - Closed days still count as opening time in the usage statistics, so a room that was closed shows a lower share.
 - Performance was measured on one laptop, with the load scripts on the same machine.
+- Usability (NFR-4) was timed with one user instead of three.
 - The campus view needs WebGL 2 and a window of at least 900 pixels. Otherwise the plain pages open.
 - Finished reservations keep the status Confirmed in the database (CD-42). The campus view already shows them as over.
 - On the plain pages a booking is cancelled without a question; the campus view asks first. The message for a closed room differs from the SRS (CD-41).
@@ -167,7 +168,6 @@ AI assistants were used throughout the project.
 
 | Part | Depends on |
 |---|---|
-| Usability time (NFR-4) | Timed check with three users, CD-36; otherwise it stays *partly shown* |
 | Setup time (NFR-6) | CD-33, CD-34 |
 | Release version | CD-39. The acceptance (CD-38) was carried out on 2026-12-30, its review is open |
 | Final Milestone 3 flow figures | End of Milestone 3 |

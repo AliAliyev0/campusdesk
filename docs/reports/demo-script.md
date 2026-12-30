@@ -44,7 +44,7 @@ For the rehearsal and the final demo (CD-40). The names are a proposal: each mem
 | How do you know that two people cannot book the same time? | `ConcurrentBookingTest`: 100 requests at once, ten times, exactly one booking each time. It runs on every push. |
 | What does a student do after booking? | A reminder comes 2 hours before the start. Cancelling is possible until 1 hour before. From 15 minutes before until 15 minutes after the start the student presses *I'm here*, once. Without it the room is free again about a minute later. |
 | What if somebody leaves early? | The room stays booked until the end. There is no check-out; it is an idea for a later version. |
-| Did real users try it? | Three friends of the Product Owner booked and cancelled. Nobody took the time, so the report says *partly shown*, not *met*. |
+| Did real users try it? | Three friends of the Product Owner booked and cancelled, without a clock. A fourth new user was timed: about 1 min 30 s, the target is 2 minutes. The requirement asks for three timed users, so the report says *partly met*. |
 | Did you use AI? | Yes, throughout: documents, code, tests and pull requests. Section 10 of the final report says where, and how we checked it. Each of us explains their own part. |
 | Would you use Kanban again? | Ali would choose Scrum, for the planning at the start of each Sprint and clear roles. Waiting for approval was our own rule, not a rule of Kanban. |
 | Who was the client? | The team. There was no external client, and the proposal says so. |

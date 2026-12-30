@@ -9,7 +9,7 @@ Measured on 2026-12-28 on `dev` at `0b4ac66` and repeated on later versions, las
 | NFR-1 Availability request | 95 % ≤ 1 s, 50 concurrent users | Worst run: p95 249 ms, 0 errors | **Met** |
 | NFR-2 Reservation request | 95 % ≤ 2 s, 20 concurrent users | Worst run: p95 493 ms, 0 errors | **Met** |
 | NFR-3 Integrity | Exactly 1 of 100 simultaneous requests Confirmed, 10 of 10 runs | 1 of 100 in all 10 runs | **Met** |
-| NFR-4 Usability | First booking ≤ 2 min without help, ≥ 3 test users | Three people booked and cancelled in an informal trial. No clock was used; for one of them the whole visit was estimated at 3 to 4 minutes. After that, 1 of 3 timed users booked in about 1 min 30 s | **Partly shown** |
+| NFR-4 Usability | First booking ≤ 2 min without help, ≥ 3 test users | Three people booked and cancelled in an informal trial. No clock was used; for one of them the whole visit was estimated at 3 to 4 minutes. After that, 1 of 3 timed users booked in about 1 min 30 s | **Partly met** |
 | NFR-5 Rule coverage | ≥ 80 % of lines, reported in CI | 100 % (427 of 427 lines, 2026-12-28) | **Met** |
 | NFR-6 Deployability | New person starts the release in ≤ 15 min | Measured in CD-34 | **Open** |
 | NFR-7 Password storage | BCrypt hashes only; no plain text in database or logs | No password found in either | **Met**, see the note below |
@@ -113,10 +113,12 @@ This shows that new users can book. It does not show that the target of 2 minute
 | Test user | Date | Time | Help needed? | What was unclear |
 |---|---|---|---|---|
 | 1 | 2026-12-30 | about 1 min 30 s | Told to wait for the check-in, no help with the booking reported | Not reported |
-| 2 | | | | |
-| 3 | | | | |
+| 2 | Not done | | | |
+| 3 | Not done | | | |
 
 The time of user 1 was reported by the Product Owner and includes the check-in. The database of the trial site holds the reservation: Study Room A, 15:45 to 16:15, checked in at 15:40. The user chose the time freely instead of the task in step 1.
+
+**Decision of the Product Owner, 2026-12-30:** the check is closed as *partly met*. The one timed user was within 2 minutes, but the requirement asks for three. There was no time for two more before the delivery. It is a known limitation of v1.0.0.
 
 ## NFR-6 Setup: trial of the commands
 
