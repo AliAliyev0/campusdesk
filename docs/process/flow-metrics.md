@@ -30,7 +30,7 @@ The original December 13 row was an earlier snapshot (To do 9, In Progress 1, Re
 
 ## Cycle time and review wait
 
-The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 20 Sprint 3 items completed by the cutoff. CD-3 was cancelled.
+The table covers the 13 completed Milestone 1 items and 12 Milestone 2 items, and the 20 Milestone 3 items completed by the cutoff. CD-3 was cancelled.
 
 | Issue | Owner | Entered In Progress (MM-DD hh:mm) | Entered Review | Entered Done | Review wait | Cycle time | Peer approval on initial PR |
 |---|---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@ The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 
 
 ## Summary
 
-| Measure | Sprint 1 (13 completed items) | Sprint 2 (12 completed items) | Sprint 3 (20 completed items at the cutoff) |
+| Measure | Milestone 1 (13 completed items) | Milestone 2 (12 completed items) | Milestone 3 (20 completed items at the cutoff) |
 |---|---:|---:|---:|
 | Median Review wait | 11 min | 38 h 25 min | 19 min |
 | Maximum Review wait | 41 h 18 min | 102 h 16 min | 4 h 49 min |
@@ -94,13 +94,13 @@ The table covers the 13 completed Sprint 1 items and 12 Sprint 2 items, and the 
 | Items with peer approval on initial PR | 6/13 | 11/12 | 8/20 |
 | Items with peer approval on final or corrective PR | 7/13 | 12/12 | 8/20 |
 
-The daily counts show that Review exceeded its limit on every completed day from December 16 to 18. At 22:40 on December 19, the review queue had been cleared. The remaining Sprint 2 item was CD-26.
+The daily counts show that Review exceeded its limit on every completed day from December 16 to 18. At 22:40 on December 19, the review queue had been cleared. The remaining Milestone 2 item was CD-26.
 
 ## Weekly throughput
 
 | Week | Items Done | Note |
 |---|---:|---|
-| 2026-12-07 – 2026-12-13 | 11 | Sprint 1 launch |
+| 2026-12-07 – 2026-12-13 | 11 | Milestone 1 launch |
 | 2026-12-14 – 2026-12-20 | 13 so far | 2 on December 15, 3 on December 17 and 8 on December 19 through 22:40 |
 | 2026-12-21 – 2026-12-27 | 1 | CD-26 on December 27 |
 | 2026-12-28 – 2027-01-03 | 20 so far | 19 on December 28 and 1 on December 29 |
