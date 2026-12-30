@@ -135,9 +135,13 @@ Known limitations:
 
 ### What each member learned
 
-**Ali Aliyev.** "I learned that Kanban does not suit me. I would choose Scrum next time. The hardest part was waiting for another member's approval before work could be finished. I expect a QA to do these checks, or the Product Owner if there is no QA, and the Product Owner to decide what is added later. I missed such clear responsibilities in our way of working, and it felt like unnecessary effort."
+**Ali Aliyev.** "I learned that Kanban does not suit me. I would choose Scrum next time. The hardest part was waiting for another member's approval before work could be finished. I expect a QA to do these checks, or the Product Owner if there is no QA, and the Product Owner to decide what is added later. I missed such clear responsibilities in our way of working, and it felt like unnecessary effort.
 
-The waiting is visible in the figures of section 8: the median review wait in Milestone 2 was 38 h 25 min.
+"We were few people, so I was the Product Owner and also worked on the software. As the Product Owner I could merge my own work. That was faster, but it caused problems: without a second pair of eyes, mistakes are easy to miss.
+
+"The front end was not my strong side, and I used to leave it to Jalil. In this project I also worked on that part: the admin view and later the campus view, where a student sees the free times on the building and books there. Besides that, my work was the requirements, the tests, the pipeline and the release."
+
+The figures of section 8 show both points. The median review wait in Milestone 2 was 38 h 25 min. 23 pull requests were merged without a peer approval; the later review of 21 of them found two bugs in the code.
 
 The other members: **To complete.**
 
