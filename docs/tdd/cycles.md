@@ -335,3 +335,20 @@ Jalil found both bugs in the reviews of #48 and #54.
 | The same after the student has read the message | One new message |
 
 **Green** (`a204e58`). The end of the check-in period is calculated in one place for the rule and the page. A reservation of 15 minutes or less is not released when the student does not come: it is over before the check-in period ends.
+| 17 | CD-42 | Automatic completion: ended Confirmed reservations transition to Completed (SR-17, A-5) | Tahircan | `9ca4ceb` | `f8ddb82` | none needed (`aea46f5` adds H1–H4, E1–E14) |
+
+
+## Cycle 17 — Automatic completion of ended reservations (CD-42)
+
+**Red** \9ca4ceb`).` Added `ReservationCompletionTest` plus regression tests across `AdminControllerTest`, `PastReservationsTest`, `ReservationCancellationControllerTest`, `BookingQuotaTest`, and `UsageStatisticsTest` covering H1–H4 and E1–E14.
+
+| Case | Expected |
+|---|---|
+| Ended Confirmed reservation (at or after end time, yesterday, closing time, after midnight) | Transitioned to Completed |
+| Still running (1 s before end), tomorrow, or second of back-to-back reservations | Stays Confirmed |
+| Running the job again on an already Completed reservation | Changes nothing (returns 0) |
+| Cancelled or missed reservation | Stays Cancelled (missed flag kept) |
+| Short reservation without check-in | Completed at end time |
+| Completed reservation in admin list, past bookings, cancellation, quota, and usage | Filtered by Completed, shown in past bookings, cannot be cancelled by admin or student, does not consume daily quota, keeps booked hours in usage |
+
+**Green** \f8ddb82`).` Added `ReservationCompletionService` (scheduled via `campusdesk.complete-ended.cron`, disabled with `-` in tests) to transition ended `Confirmed` reservations to `Completed`.
