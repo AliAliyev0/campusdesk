@@ -83,15 +83,19 @@ NFR-1, NFR-2 and NFR-7 are the results of 2026-12-30 on `a225f54`. Two earlier v
 
 ## 8. Process
 
-| Measure | Sprint 1 (13 items) | Sprint 2 (12 items) | Sprint 3 (20 items, until December 29) |
+We used Kanban: continuous flow, WIP limits and pull, without sprints. 39 work items were planned on 2026-12-13 and ordered along three milestones, which are target dates of the course and not iterations. New work could enter the board at any time. 15 items were added later: two from the second Product Owner review, ten for CR-2, two for the interface and one from code reviews. Each has a date and a source ([backlog plan](../process/linear-backlog-plan.md#items-added-later)).
+
+The milestones were named *Sprint 1* to *Sprint 3* until 2026-12-30. The name was misleading and was corrected; dates and items did not change.
+
+| Measure | Milestone 1 (13 items) | Milestone 2 (12 items) | Milestone 3 (20 items, until December 29) |
 |---|---:|---:|---:|
 | Median review wait | 11 min | 38 h 25 min | 19 min |
 | Items with peer approval on the first pull request | 6 of 13 | 11 of 12 | 8 of 20 |
 
 - **Bottleneck:** Review, because each approval depended on one other person.
-- **Improvement #1:** peer approval rose from 46 % to 92 % in Sprint 2, but reviews did not get faster. In Sprint 3 it fell to 40 %, because 12 items were merged without waiting for a reviewer.
+- **Improvement #1:** peer approval rose from 46 % to 92 % in Milestone 2, but reviews did not get faster. In Milestone 3 it fell to 40 %, because 12 items were merged without waiting for a reviewer.
 - **Improvement #2:** new checks must be seen failing once. This rose from 1 of 3 to 4 of 4.
-- **Exceptions:** 37 of the 60 pull requests merged until 2026-12-29 have a peer approval, among them all since #50. The other 23 were merged by the Product Owner without one: seven in Sprint 1, #22 (its commits were approved later as part of #30) and 15 on December 27 and 28. Jalil reviewed 21 of these afterwards, on December 28, and found two bugs in the code and several mistakes in documents. The list and the later reviews are in the [Kanban policy](../process/kanban-policy.md#merges-without-a-peer-approval).
+- **Exceptions:** 37 of the 60 pull requests merged until 2026-12-29 have a peer approval, among them all since #50. The other 23 were merged by the Product Owner without one: seven in Milestone 1, #22 (its commits were approved later as part of #30) and 15 on December 27 and 28. Jalil reviewed 21 of these afterwards, on December 28, and found two bugs in the code and several mistakes in documents. The list and the later reviews are in the [Kanban policy](../process/kanban-policy.md#merges-without-a-peer-approval).
 
 ## 9. Defects and limitations
 
@@ -122,7 +126,7 @@ Known limitations:
 | Usability result (NFR-4) | Three test users, CD-36 |
 | Setup time (NFR-6) | CD-33, CD-34 |
 | Release acceptance and version | CD-38, CD-39 |
-| Final Sprint 3 flow figures | End of Sprint 3 |
+| Final Milestone 3 flow figures | End of Milestone 3 |
 | Contributions of the new members | Their work |
 | What each member learned | Each member |
 

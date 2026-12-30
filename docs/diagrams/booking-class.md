@@ -1,9 +1,9 @@
 # Booking class diagram
 
-The class diagram covers the Sprint 2 booking increment. The HTTP entry point is
+The class diagram covers the Milestone 2 booking increment. The HTTP entry point is
 implemented in [CD-16 / PR #23](https://github.com/AliAliyev0/campusdesk/pull/23).
 The entities, relationships and opening-hours, duration, and overlap rules are
-already present in the Sprint 1 service.
+already present in the Milestone 1 service.
 
 ```mermaid
 classDiagram
