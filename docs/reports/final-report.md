@@ -81,7 +81,7 @@ TDD: 20 cycles with separate Red and Green commits. Six of them also have a Refa
 | NFR-1 Availability request | 95 % ≤ 1 s, 50 users | Met: worst p95 185 ms |
 | NFR-2 Reservation request | 95 % ≤ 2 s, 20 users | Met: worst p95 299 ms |
 | NFR-3 Integrity | 1 of 100 requests, 10 of 10 runs | Met |
-| NFR-4 Usability | First booking ≤ 2 min, at least 3 users | Partly shown: three people booked in an informal trial. The time was not measured; one whole visit was estimated at 3 to 4 minutes ([details](nfr-results.md#nfr-4-usability-check)) |
+| NFR-4 Usability | First booking ≤ 2 min, at least 3 users | Partly shown: three people booked in an informal trial. The time was not measured; one whole visit was estimated at 3 to 4 minutes. One of three timed users has booked since, in about 1 min 30 s ([details](nfr-results.md#nfr-4-usability-check)) |
 | NFR-5 Rule coverage | ≥ 80 % | Met: 100 % |
 | NFR-6 Deployability | New person starts it in ≤ 15 min | **To complete** (CD-34) |
 | NFR-7 Password storage | BCrypt only, no plain text | Met; accounts are in-memory demo accounts |
