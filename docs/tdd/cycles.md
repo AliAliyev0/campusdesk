@@ -25,6 +25,7 @@ Each business rule is developed test-first. Red and Green are separate commits, 
 | 17 | CD-55 | Admin list: filter by a period (SR-13) | Ali | `5b827ce` — 1 of 12 selected tests failed (replayed locally) | `cf69e9e` — 12 of 12 passed (replayed locally) | none needed |
 | 18 | CD-55 | Campus view: every file exists, is public, and is sent compressed and only after a change | Ali | `b86a106` — 7 of 27 selected tests failed (run locally) | `a26d3b4` — 231 of 231 passed (run locally after the pages of `d2785de`, with the campus files that were committed later) | none needed |
 | 19 | CD-42 | Automatic completion: ended Confirmed reservations transition to Completed (SR-17, A-5) | Tahircan | `9ca4ceb` — 2 of 5 selected tests failed (replayed locally) | `f8ddb82` — 5 of 5 passed (replayed locally) | none needed; `aea46f5` adds the other test cases |
+| 20 | CD-41 | Message for a closed room is exactly *Room is closed* (SR-14, S-3) | Furkan, Tahircan | `6fca12e` — 1 of 10 selected tests failed (replayed locally) | `50f32ec` — 10 of 10 passed (replayed locally) | none needed; `c6eca06` adds the other test cases |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -383,3 +384,21 @@ The campus view consists of many files without a build step. A forgotten file or
 | Cancelled or missed reservation | Stays Cancelled (missed flag kept) |
 | Short reservation without check-in | Completed at end time |
 | Completed reservation in admin list, past bookings, cancellation, quota, and usage | Filtered by Completed, shown in past bookings, cannot be cancelled by admin or student, does not consume daily quota, keeps booked hours in usage |
+
+## Cycle 20 — Message for a closed room (CD-41)
+
+**Red** (`6fca12e`). `closedRoomAndPastTimesCannotBeBooked` expects *Room is closed*, as in scenario S-3 of the SRS. It failed, because the answer was *This room is closed for booking.*
+
+**Green** (`50f32ec`). The text in `ReservationBookingService.checkDate` is changed.
+
+**After Green** (`c6eca06`). Five tests were added after the code. They protect the order of the checks:
+
+| Case | Expected |
+|---|---|
+| Room closed and open again | Can be booked |
+| Closed room that also has a closed day | *Room is closed* |
+| Closed room, checked for 3 weeks | Every week shows *Room is closed*, nothing is stored |
+| Closed room, time in the past | *Room is closed* |
+| Closed room, 3 hours | *Maximum duration is 2 hours*, because the times are checked first |
+
+The question before cancelling, the other part of CD-41, is only in the page (`availability.js`). It has no automated test and was tried in the browser.

@@ -150,18 +150,20 @@ class ReservationControllerTest {
 
         assertThat(reservations.count()).isZero();
     }
+
     // B2: The room was closed and is open again -> 201, Confirmed
     @Test
     void reopenedRoomCanBeBooked() throws Exception {
         Room reopened = rooms.save(new Room("Reopened", false));
-        reopened.setOpen(true); // Eğer setter adı farklıysa (ör. reopen()) ona göre güncelleyin
+        reopened.setOpen(true);
         rooms.save(reopened);
 
         mvc.perform(booking(reopened.getId(), tomorrow, "10:00", "11:00").with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("Confirmed"));
     }
- // B6: The room is closed and the time is in the past -> Room is closed (checked first)
+
+    // B6: The room is closed and the time is in the past -> Room is closed (checked first)
     @Test
     void closedRoomInPastReturnsRoomIsClosed() throws Exception {
         Room closed = rooms.save(new Room("Closed", false));
@@ -173,7 +175,8 @@ class ReservationControllerTest {
 
         assertThat(reservations.count()).isZero();
     }
-// B7: The room is closed and the student asks for 3 hours -> Maximum duration is 2 hours
+
+    // B7: The room is closed and the student asks for 3 hours -> Maximum duration is 2 hours
     @Test
     void closedRoomWithThreeHoursReturnsMaximumDuration() throws Exception {
         Room closed = rooms.save(new Room("Closed", false));

@@ -68,15 +68,9 @@ function isOwn(room, slot) {
 /** Describes a room at the chosen time: its state in the picture, a short note and a sentence. */
 function describe({ room, slots, closedReason }, from = start) {
     const to = from + length;
-        if (!room.open || closedReason) {
-        const reasonText = closedReason ? ': ' + closedReason : '';
-        return {
-            state: 'closed',
-            note: 'Closed' + reasonText,
-            sentence: room.name + ' is closed' + reasonText
-        };
+    if (!room.open || closedReason) {
+        return { state: 'closed', note: 'Closed', sentence: room.name + ' is closed' };
     }
-
     if (from < firstBookable()) {
         return { state: 'dark', note: 'Over', sentence: clock(from) + ' is over' };
     }
@@ -418,6 +412,7 @@ function showDay(value, keepFocus = false) {
 function setBusy(value) {
     busy = value;
     form.querySelectorAll('button, input, select').forEach(control => { control.disabled = value; });
+    renderBookings();
     if (!value && selected) {
         render();
     }
@@ -561,6 +556,7 @@ function renderBooking(booking) {
         }));
     } else if (state === 'Confirmed') {
         if (confirmingId === booking.id) {
+            actions.classList.add('asking');
             const box = element('div', 'closing');
             const question = element('p', '', 'Cancel ' + name + '?');
             const keepBtn = button('Keep booking', () => {
@@ -570,6 +566,7 @@ function renderBooking(booking) {
             }, { label: 'Keep booking of ' + name });
             const yesBtn = button('Yes, cancel it', () => {
                 confirmingId = null;
+                refocusId = booking.id;
                 cancelBooking(booking);
             }, { className: 'danger', label: 'Yes, cancel ' + name });
             yesBtn.disabled = busy;
@@ -584,7 +581,7 @@ function renderBooking(booking) {
             }, { className: 'danger', label: 'Cancel booking of ' + name });
             cancelBtn.disabled = busy;
             actions.append(cancelBtn);
-            if (refocusId === booking.id) {
+            if (refocusId === booking.id && !busy) {
                 refocusId = null;
                 queueMicrotask(() => cancelBtn.focus({ preventScroll: true }));
             }

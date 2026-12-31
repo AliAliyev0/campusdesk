@@ -260,6 +260,10 @@ button.room-label:hover strong { border-color: var(--edge); }
 
 .row-actions.told { flex-direction: column; align-items: end; gap: 0; max-width: 22rem; text-align: right; }
 .row-actions.bad { color: var(--danger); }
+.booking-row > .row-actions.asking { grid-row: auto; grid-column: 1 / -1; }
+.asking .closing { flex: 1; margin: 0; padding: .25rem 0 .5rem; }
+.asking .closing p { flex-basis: 16rem; }
+.asking button { min-height: 2.75rem; }
 .booking-row strong small { display: block; font-weight: 400; }
 .booking-row small, td small { color: var(--muted); font-size: .92rem; }
 

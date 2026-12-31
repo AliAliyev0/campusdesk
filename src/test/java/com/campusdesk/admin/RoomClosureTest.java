@@ -162,7 +162,8 @@ class RoomClosureTest {
                 .andExpect(status().isForbidden());
         list("ADMIN").andExpect(status().isOk());
     }
- // B4: The room is closed, and there is also a closed day -> Room is closed
+
+    // B4: The room is closed, and there is also a closed day -> Room is closed
     @Test
     void closedRoomWithClosedDayReturnsRoomIsClosed() throws Exception {
         Room closed = rooms.save(new Room("Closed Room", false));
@@ -172,6 +173,7 @@ class RoomClosureTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.detail").value("Room is closed"));
     }
+
     private boolean tableExists() {
         return database.queryForObject(
                 "select count(*) from information_schema.tables where table_name = 'room_closures'", Integer.class) > 0;
