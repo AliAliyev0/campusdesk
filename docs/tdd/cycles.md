@@ -24,8 +24,7 @@ Each business rule is developed test-first. Red and Green are separate commits, 
 | 16 | CD-54 | Review findings: check-in to short reservations, repeated message about a closed room (SR-21, SR-24) | Ali | `b0c7e45` — 2 of 16 selected tests failed (run locally) | `a204e58` — 214 of 214 passed (run locally) | none needed |
 | 17 | CD-55 | Admin list: filter by a period (SR-13) | Ali | `5b827ce` — 1 of 12 selected tests failed (replayed locally) | `cf69e9e` — 12 of 12 passed (replayed locally) | none needed |
 | 18 | CD-55 | Campus view: every file exists, is public, and is sent compressed and only after a change | Ali | `b86a106` — 7 of 27 selected tests failed (run locally) | `a26d3b4` — 231 of 231 passed (run locally after the pages of `d2785de`, with the campus files that were committed later) | none needed |
-| 19 | CD-42 | Automatic completion: ended Confirmed reservations transition to Completed (SR-17, A-5) | Tahir | `9ca4ceb` | `f8ddb82` | none needed (`aea46f5` adds H1–H4, E1–E14) |
-
+| 19 | CD-42 | Automatic completion: ended Confirmed reservations transition to Completed (SR-17, A-5) | Tahircan | `9ca4ceb` — 2 of 5 selected tests failed (replayed locally) | `f8ddb82` — 5 of 5 passed (replayed locally) | none needed; `aea46f5` adds the other test cases |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -339,6 +338,7 @@ Jalil found both bugs in the reviews of #48 and #54.
 | The same after the student has read the message | One new message |
 
 **Green** (`a204e58`). The end of the check-in period is calculated in one place for the rule and the page. A reservation of 15 minutes or less is not released when the student does not come: it is over before the check-in period ends.
+
 ## Cycle 17 — Admin list for a period (CD-55)
 
 **Red** (`5b827ce`). The new test failed: the list ignored `from` and `to`.
@@ -369,7 +369,11 @@ The campus view consists of many files without a build step. A forgotten file or
 
 ## Cycle 19 — Automatic completion of ended reservations (CD-42)
 
-**Red** (`9ca4ceb`). Added `ReservationCompletionTest` plus regression tests across `AdminControllerTest`, `PastReservationsTest`, `ReservationCancellationControllerTest`, `BookingQuotaTest`, and `UsageStatisticsTest` covering H1–H4 and E1–E14.
+**Red** (`9ca4ceb`). Added `ReservationCompletionTest` with 5 tests (H1, E1, E3, E4, E8). Two failed, because ended reservations stayed Confirmed: the one that has just ended and the one from yesterday.
+
+**Green** (`f8ddb82`). Added `ReservationCompletionService` (scheduled via `campusdesk.complete-ended.cron`, disabled with `-` in tests) to transition ended `Confirmed` reservations to `Completed`.
+
+**After Green** (`aea46f5`). The other cases were added after the code: more tests in `ReservationCompletionTest` and regression tests in `AdminControllerTest`, `PastReservationsTest`, `ReservationCancellationControllerTest`, `BookingQuotaTest` and `UsageStatisticsTest`. Together the tests cover H1–H4 and E1–E14:
 
 | Case | Expected |
 |---|---|
@@ -379,6 +383,3 @@ The campus view consists of many files without a build step. A forgotten file or
 | Cancelled or missed reservation | Stays Cancelled (missed flag kept) |
 | Short reservation without check-in | Completed at end time |
 | Completed reservation in admin list, past bookings, cancellation, quota, and usage | Filtered by Completed, shown in past bookings, cannot be cancelled by admin or student, does not consume daily quota, keeps booked hours in usage |
-
-**Green** (`f8ddb82`). Added `ReservationCompletionService` (scheduled via `campusdesk.complete-ended.cron`, disabled with `-` in tests) to transition ended `Confirmed` reservations to `Completed`.
-
