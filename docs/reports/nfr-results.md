@@ -10,7 +10,7 @@ Measured on 2026-12-28 on `dev` at `0b4ac66` and repeated on later versions, las
 | NFR-2 Reservation request | 95 % ≤ 2 s, 20 concurrent users | Worst run: p95 493 ms, 0 errors | **Met** |
 | NFR-3 Integrity | Exactly 1 of 100 simultaneous requests Confirmed, 10 of 10 runs | 1 of 100 in all 10 runs | **Met** |
 | NFR-4 Usability | First booking ≤ 2 min without help, ≥ 3 test users | Three people booked and cancelled in an informal trial. No clock was used; for one of them the whole visit was estimated at 3 to 4 minutes. After that, 1 of 3 timed users booked in about 1 min 30 s | **Partly met** |
-| NFR-5 Rule coverage | ≥ 80 % of lines, reported in CI | 100 % (427 of 427 lines, 2026-12-28) | **Met** |
+| NFR-5 Rule coverage | ≥ 80 % of lines, reported in CI | 100 % (435 of 435 lines, 2026-12-31) | **Met** |
 | NFR-6 Deployability | New person starts the release in ≤ 15 min | Technical trial opened the app in 1 min 2 s and confirmed a demo booking in 1 min 50 s | **Open**, independent first-time setup pending (CD-34) |
 | NFR-7 Password storage | BCrypt hashes only; no plain text in database or logs | No password found in either | **Met**, see the note below |
 

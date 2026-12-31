@@ -3,7 +3,7 @@
 **Course:** Software Engineering semester project · **Method:** Kanban · **Final delivery:** 2026-12-31
 **Repository:** https://github.com/AliAliyev0/campusdesk · **Evidence:** [evidence-index.md](../evidence-index.md)
 
-> **Version for v1.0.0, 2026-12-31.** It describes `dev` after #66. The acceptance and the measurements of speed and passwords were made on `a225f54`; after that, the application only gained the automatic status *Completed* (CD-42). Section 11 lists what is still open.
+> **Version for v1.0.0, 2026-12-31.** It describes `dev` after #68. The acceptance and the measurements of speed and passwords were made on `a225f54`; after that, the application only gained the automatic status *Completed* (CD-42) and, on the plain pages, the question before cancelling and the message for a closed room (CD-41). Section 11 lists what is still open.
 
 ## 1. Summary
 
@@ -64,7 +64,7 @@ The facilities office can cancel a reservation with a reason. The student is tol
 
 | Level | What | Result |
 |---|---|---|
-| Unit, service, API, PostgreSQL integration and acceptance tests | 249 tests | Pass |
+| Unit, service, API, PostgreSQL integration and acceptance tests | 254 tests | Pass |
 | Acceptance tests over HTTP | 4 scenarios: book, conflict, cancel and rebook, admin closes a room | Pass in CI |
 | Concurrency | 100 simultaneous requests, 10 rounds | Exactly 1 booking each time |
 | Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (435 of 435) |
@@ -72,7 +72,7 @@ The facilities office can cancel a reservation with a reason. The student is tol
 
 No automated test clicks through the pages. `CampusFilesTest` checks that every file of the campus view exists and opens. The view itself was tried by hand and with scripts in Chrome, and its navigation also in WebKit, the engine of Safari. It was not tried in Firefox or with a screen reader.
 
-TDD: 21 cycles with separate Red and Green commits. Six of them also have a Refactor commit, the others needed none ([cycles.md](../tdd/cycles.md)).
+TDD: 22 cycles with separate Red and Green commits. Six of them also have a Refactor commit, the others needed none ([cycles.md](../tdd/cycles.md)).
 
 ### Non-functional requirements
 
@@ -122,7 +122,6 @@ Known limitations:
 - Performance was measured on one laptop, with the load scripts on the same machine.
 - Usability (NFR-4) was timed with one user instead of three.
 - The campus view needs WebGL 2 and a window of at least 900 pixels. Otherwise the plain pages open.
-- On the plain pages a booking is cancelled without a question; the campus view asks first. The message for a closed room differs from the SRS. Both belong to CD-41, which was not finished in time and is deferred.
 - No first-time user has tried the setup guide (NFR-6). It was timed by a script only.
 
 ## 10. Team and contributions
@@ -132,7 +131,7 @@ Known limitations:
 | Jalil Guliyev | Developer | Application skeleton, domain model, overlap and opening-hours rules, availability view, reservation and cancellation flow, concurrency, quota, stakeholder analysis (CD-4, #7), diagrams, measured improvement of the review process (CD-26, #30), reviews |
 | Ali Aliyev | Product Owner, QA, DevOps | Requirements, change request, duration and cancellation rules, CI/CD, admin view, the nine features of CR-2, campus view, integration and acceptance tests, NFR measurements, baseline and follow-up of the review measurement (CD-26, #22 and #33), defect log, rollback |
 | Tahircan Sert | Joined 2026-12-27 | Setup guide and script that resets the demo data (CD-33, PR #61); automatic status *Completed* with its integration tests, and the check-in time in past bookings (CD-42, PR #63) |
-| Furkan Metin | Joined 2026-12-27 | CD-41 was planned and is deferred. Nothing was merged until 2026-12-31 |
+| Furkan Metin | Joined 2026-12-27 | On the plain pages, the question before cancelling with keyboard focus and protection against a double click; the message *Room is closed* with its tests (CD-41, PR #68; joint commits with Tahircan, layout and button fixes by Ali) |
 
 ### What each member learned
 
@@ -154,7 +153,9 @@ The figures of section 8 show both points. The median review wait in Milestone 2
 
 "The hardest parts were the Docker and WSL installation on Windows, the conflicts in documents such as `cycles.md` when I merged `dev`, and adding the setting for the scheduled job to the other tests. Next time I would plan that setting and the document updates from the start, and check earlier after a merge."
 
-**Furkan Metin.** No text was received until 2026-12-31.
+**Furkan Metin.** "I added the step that asks before a booking is cancelled, with keyboard focus and protection against a double click. I also changed the message for a closed room to *Room is closed* and wrote the tests for it.
+
+"I learned the Git flow with branches and pull requests, how to follow tasks in Linear, and to pay attention to details such as the focus when I change existing code. The hardest parts were moving the focus to the right button when the question opens and closes, and keeping commits and branches in order in the terminal. Next time I would first read all acceptance criteria in Linear, and plan the tests and the branch more calmly before starting."
 
 ### Use of AI assistance
 
@@ -179,9 +180,9 @@ AI assistants were used throughout the project.
 |---|---|
 | Independent first-time setup (NFR-6) | Setup guide merged in CD-33. Technical timings recorded in CD-34. Independent first-time setup remains open. |
 | Release version | The tag `v1.0.0` is set after this report is merged (CD-39). The acceptance (CD-38) is finished |
-| Milestone 3 flow figures | Final for the 24 finished items. CD-34, CD-39 and CD-40 were still in work, CD-41 is deferred |
+| Milestone 3 flow figures | Final for the 24 items finished until December 31, 17:50. CD-34 and CD-39 were still *To do*, CD-40 and CD-41 were *In Progress*. CD-41 was finished later that evening and is not in the figures |
+| Rehearsal of the demo (CD-40) | Not recorded yet ([demo script](demo-script.md)) |
 | Use of AI assistance (section 10) | Not yet confirmed by Tahircan and Furkan |
-| What Furkan learned | Not received |
 
 ## Appendix: demo plan (15 minutes)
 
