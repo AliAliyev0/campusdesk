@@ -1,6 +1,6 @@
 # Evidence Index — CampusDesk
 
-**Draft, 2026-12-30.** Rows marked *Open* are completed with the release (CD-39).
+**2026-12-31.** The row marked *Open* is completed with the release (CD-39).
 
 | Topic | Evidence | Status |
 |---|---|---|
@@ -18,10 +18,10 @@
 | Merge blocked by a failing test | PR [#10](https://github.com/AliAliyev0/campusdesk/pull/10) | Done |
 | Deployment and rollback | [rollback.md](process/rollback.md), [deploy-test.sh](../scripts/deploy-test.sh) | Done |
 | Non-functional requirements | [nfr-results.md](reports/nfr-results.md) | NFR-4 partly met, NFR-6 open |
-| Defects | [defect-log.md](defects/defect-log.md) | Done; F-1 (plain pages only), F-2, F-4 and F-5 open |
-| Kanban process | [kanban-policy.md](process/kanban-policy.md), [flow-metrics.md](process/flow-metrics.md), [improvements.md](process/improvements.md) | Final figures open |
-| Risks | [risk-register.md](process/risk-register.md) | Status of 2026-12-28; final review open |
-| Reviews with the Product Owner | [meetings/](meetings/README.md) | [Release review](meetings/release-acceptance-v1.0.0.md) (CD-38) carried out on 2026-12-30, review open |
-| Reports | [interim-report.md](reports/interim-report.md), [final-report.md](reports/final-report.md) | Final report is a draft |
-| Setup guide and independent setup | CD-33, CD-34 | *Open* |
-| Release | Tag `v1.0.0`, its commit and its green CI run; [release notes](releases/v1.0.0.md) | *Open*, notes are a draft |
+| Defects | [defect-log.md](defects/defect-log.md) | Done; F-1 (plain pages only) and F-4 open, deferred with CD-41 |
+| Kanban process | [kanban-policy.md](process/kanban-policy.md), [flow-metrics.md](process/flow-metrics.md), [improvements.md](process/improvements.md) | Figures of 2026-12-31, 17:50 |
+| Risks | [risk-register.md](process/risk-register.md) | Final review on 2026-12-31 |
+| Reviews with the Product Owner | [meetings/](meetings/README.md) | [Release review](meetings/release-acceptance-v1.0.0.md) (CD-38) carried out on 2026-12-30, checked by Jalil on 2026-12-31 |
+| Reports | [interim-report.md](reports/interim-report.md), [final-report.md](reports/final-report.md) | Done |
+| Setup guide and independent setup | [INSTALL.md](../INSTALL.md), [reset-demo.sh](../scripts/reset-demo.sh), [timed trial](reports/nfr-results.md#december-31-technical-setup-and-first-booking) | Guide done; no first-time user has tried it |
+| Release | Tag `v1.0.0`, its commit and its green CI run; [release notes](releases/v1.0.0.md) | *Open* |

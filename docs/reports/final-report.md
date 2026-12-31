@@ -3,7 +3,7 @@
 **Course:** Software Engineering semester project · **Method:** Kanban · **Final delivery:** 2026-12-31
 **Repository:** https://github.com/AliAliyev0/campusdesk · **Evidence:** [evidence-index.md](../evidence-index.md)
 
-> **Draft, 2026-12-30.** It describes the version planned for v1.0.0: `dev` at `a225f54`, that is all pull requests until #60, and #62. Parts marked **To complete** depend on work that is not finished. Section 11 lists them.
+> **Version for v1.0.0, 2026-12-31.** It describes `dev` after #66. The acceptance and the measurements of speed and passwords were made on `a225f54`; after that, the application only gained the automatic status *Completed* (CD-42). Section 11 lists what is still open.
 
 ## 1. Summary
 
@@ -56,7 +56,7 @@ Requests go through a REST API to a service that applies the rules in a fixed or
 | 4 | Until 1 hour before the start | The student can cancel. The time is free again and the waiting students are told | Cancelled |
 | 5 | 15 minutes before until 15 minutes after the start | The student presses *I'm here*, **once**. The facilities office sees the time of the check-in | Confirmed |
 | 6 | More than 15 minutes after the start, without check-in | The system releases the room within about a minute and records *No check-in* | Cancelled |
-| 7 | At the end | The reservation is over and moves to *Past bookings*. There is no second check-in and no check-out | Shown as over. At `a225f54` the database keeps Confirmed; Completed is stored only when CD-42 is part of the release |
+| 7 | Within about a minute after the end | The reservation is over and moves to *Past bookings*. There is no second check-in and no check-out | Completed |
 
 The facilities office can cancel a reservation with a reason. The student is told and reads the reason.
 
@@ -64,15 +64,15 @@ The facilities office can cancel a reservation with a reason. The student is tol
 
 | Level | What | Result |
 |---|---|---|
-| Unit, service, API, PostgreSQL integration and acceptance tests | 231 tests | Pass |
+| Unit, service, API, PostgreSQL integration and acceptance tests | 249 tests | Pass |
 | Acceptance tests over HTTP | 4 scenarios: book, conflict, cancel and rebook, admin closes a room | Pass in CI |
 | Concurrency | 100 simultaneous requests, 10 rounds | Exactly 1 booking each time |
-| Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (427 of 427) |
+| Coverage of rule code | JaCoCo, limit 80 % in CI | 100 % of lines (435 of 435) |
 | Fault injection | 3 faults in the cancellation rule | All 3 detected |
 
 No automated test clicks through the pages. `CampusFilesTest` checks that every file of the campus view exists and opens. The view itself was tried by hand and with scripts in Chrome, and its navigation also in WebKit, the engine of Safari. It was not tried in Firefox or with a screen reader.
 
-TDD: 20 cycles with separate Red and Green commits. Six of them also have a Refactor commit, the others needed none ([cycles.md](../tdd/cycles.md)).
+TDD: 21 cycles with separate Red and Green commits. Six of them also have a Refactor commit, the others needed none ([cycles.md](../tdd/cycles.md)).
 
 ### Non-functional requirements
 
@@ -92,7 +92,7 @@ NFR-1, NFR-2 and NFR-7 are the results of 2026-12-30 on `a225f54`. Two earlier v
 
 - CI builds and tests every push. On `dev` and `main` it also builds an image, deploys it to a test environment, checks its health and only then publishes it.
 - A failing test blocks the merge (shown in PR #10).
-- Until 2026-12-30, 14:00, there were 252 completed CI runs: 207 successful, 8 failed, 37 cancelled. The 8 failures were intended: six TDD Red commits and the two runs of PR #10.
+- Until 2026-12-31, 17:50, there were 296 completed CI runs: 236 successful, 8 failed, 52 cancelled. The 8 failures were intended: six TDD Red commits and the two runs of PR #10.
 - Two bad versions were deployed and rolled back. A version whose migration only adds was undone in 13 s. One that renames a column needed the backup ([rollback.md](../process/rollback.md)).
 
 ## 8. Process
@@ -101,15 +101,15 @@ We used Kanban: continuous flow, WIP limits and pull, without sprints. 39 work i
 
 The milestones were named *Sprint 1* to *Sprint 3* until 2026-12-30. The name was misleading and was corrected; dates and items did not change.
 
-| Measure | Milestone 1 (13 items) | Milestone 2 (12 items) | Milestone 3 (20 items, until December 29) |
+| Measure | Milestone 1 (13 items) | Milestone 2 (12 items) | Milestone 3 (24 items, until December 31, 17:50) |
 |---|---:|---:|---:|
-| Median review wait | 11 min | 38 h 25 min | 19 min |
-| Items with peer approval on the first pull request | 6 of 13 | 11 of 12 | 8 of 20 |
+| Median review wait | 11 min | 38 h 25 min | 20 min |
+| Items with peer approval on the first pull request | 6 of 13 | 11 of 12 | 11 of 24 |
 
 - **Bottleneck:** Review, because each approval depended on one other person.
-- **Improvement #1:** peer approval rose from 46 % to 92 % in Milestone 2, but reviews did not get faster. In Milestone 3 it fell to 40 %, because 12 items were merged without waiting for a reviewer.
+- **Improvement #1:** peer approval rose from 46 % to 92 % in Milestone 2, but reviews did not get faster. In Milestone 3 it fell to 46 %, because 13 items were merged without waiting for a reviewer.
 - **Improvement #2:** new checks must be seen failing once. This rose from 1 of 3 to 4 of 4.
-- **Exceptions:** 37 of the 60 pull requests merged until 2026-12-29 have a peer approval, among them all since #50. The other 23 were merged by the Product Owner without one: seven in Milestone 1, #22 (its commits were approved later as part of #30) and 15 on December 27 and 28. Jalil reviewed 21 of these afterwards, on December 28, and found two bugs in the code and several mistakes in documents. The list and the later reviews are in the [Kanban policy](../process/kanban-policy.md#merges-without-a-peer-approval).
+- **Exceptions:** 42 of the 65 pull requests merged until #66 have a peer approval, among them all since #50. The other 23 were merged by the Product Owner without one: seven in Milestone 1, #22 (its commits were approved later as part of #30) and 15 on December 27 and 28. Jalil reviewed 21 of these afterwards, on December 28, and found two bugs in the code and several mistakes in documents. The list and the later reviews are in the [Kanban policy](../process/kanban-policy.md#merges-without-a-peer-approval).
 
 ## 9. Defects and limitations
 
@@ -122,8 +122,8 @@ Known limitations:
 - Performance was measured on one laptop, with the load scripts on the same machine.
 - Usability (NFR-4) was timed with one user instead of three.
 - The campus view needs WebGL 2 and a window of at least 900 pixels. Otherwise the plain pages open.
-- Finished reservations keep the status Confirmed in the database (CD-42). The campus view already shows them as over.
-- On the plain pages a booking is cancelled without a question; the campus view asks first. The message for a closed room differs from the SRS (CD-41).
+- On the plain pages a booking is cancelled without a question; the campus view asks first. The message for a closed room differs from the SRS. Both belong to CD-41, which was not finished in time and is deferred.
+- No first-time user has tried the setup guide (NFR-6). It was timed by a script only.
 
 ## 10. Team and contributions
 
@@ -131,8 +131,8 @@ Known limitations:
 |---|---|---|
 | Jalil Guliyev | Developer | Application skeleton, domain model, overlap and opening-hours rules, availability view, reservation and cancellation flow, concurrency, quota, stakeholder analysis (CD-4, #7), diagrams, measured improvement of the review process (CD-26, #30), reviews |
 | Ali Aliyev | Product Owner, QA, DevOps | Requirements, change request, duration and cancellation rules, CI/CD, admin view, the nine features of CR-2, campus view, integration and acceptance tests, NFR measurements, baseline and follow-up of the review measurement (CD-26, #22 and #33), defect log, rollback |
-| Tahircan Sert | Joined 2026-12-27 | Setup guide and script that resets the demo data (CD-33, PR #61); automatic status *Completed* with its integration tests, and the check-in time in past bookings (CD-42, PR #63). Both are in review |
-| Furkan Metin | Joined 2026-12-27 | **To complete:** planned CD-41 |
+| Tahircan Sert | Joined 2026-12-27 | Setup guide and script that resets the demo data (CD-33, PR #61); automatic status *Completed* with its integration tests, and the check-in time in past bookings (CD-42, PR #63) |
+| Furkan Metin | Joined 2026-12-27 | CD-41 was planned and is deferred. Nothing was merged until 2026-12-31 |
 
 ### What each member learned
 
@@ -154,7 +154,7 @@ The figures of section 8 show both points. The median review wait in Milestone 2
 
 "The hardest parts were the Docker and WSL installation on Windows, the conflicts in documents such as `cycles.md` when I merged `dev`, and adding the setting for the scheduled job to the other tests. Next time I would plan that setting and the document updates from the start, and check earlier after a merge."
 
-**Furkan Metin: To complete.**
+**Furkan Metin.** No text was received until 2026-12-31.
 
 ### Use of AI assistance
 
@@ -173,16 +173,15 @@ AI assistants were used throughout the project.
 - **Corrected:** three analysed defects found in code review (section 9), and several interface designs that the Product Owner rejected.
 - Each member remains responsible for explaining their own part.
 
-## 11. To complete before delivery
+## 11. Open at delivery
 
-| Part | Depends on |
+| Part | State |
 |---|---|
 | Independent first-time setup (NFR-6) | Setup guide merged in CD-33. Technical timings recorded in CD-34. Independent first-time setup remains open. |
-| Release version | CD-39. The acceptance (CD-38) was carried out on 2026-12-30, its review is open |
-| Final Milestone 3 flow figures | End of Milestone 3 |
-| Contributions of the new members | Merge of #61 and #63, CD-41 |
-| Use of AI assistance: confirm or correct the table in section 10 | Tahircan, Furkan |
-| What Furkan learned | Furkan |
+| Release version | The tag `v1.0.0` is set after this report is merged (CD-39). The acceptance (CD-38) is finished |
+| Milestone 3 flow figures | Final for the 24 finished items. CD-34, CD-39 and CD-40 were still in work, CD-41 is deferred |
+| Use of AI assistance (section 10) | Not yet confirmed by Tahircan and Furkan |
+| What Furkan learned | Not received |
 
 ## Appendix: demo plan (15 minutes)
 

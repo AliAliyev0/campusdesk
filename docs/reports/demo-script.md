@@ -29,7 +29,7 @@ For the rehearsal and the final demo (CD-40). The names are a proposal: each mem
 | 11:00 | Ali | CR-1 in the [change log](../requirements/change-log.md) | "At most two bookings per day came later. The estimate said no schema change. Tests with simultaneous requests showed that we needed a lock." |
 | 11:45 | Ali | D-1 in the [defect log](../defects/defect-log.md) | "The rule was tested and right, but nobody called it. A review found it. Since then a new check must be seen failing once." |
 | 12:30 | Ali | Linear board, [flow metrics](../process/flow-metrics.md) | "Kanban: no sprints, a limit on work in progress, and members pull work. Three milestones were target dates. The bottleneck was Review." |
-| 13:15 | Tahircan, Furkan | Their pull requests | Their own work: setup guide and automatic completion (Tahircan), cancel question (Furkan). **To complete when merged** |
+| 13:15 | Tahircan | #61 and #63 | Own work: the setup guide with the reset script, and reservations that become Completed by themselves. The question before cancelling on the plain pages (CD-41, Furkan) was not finished and is deferred. |
 | 14:00 | Ali | Section 9 of the [final report](final-report.md) | "What it cannot do yet: no university sign-in, no e-mail, no phone design." |
 | 14:30 | All | – | Questions |
 
