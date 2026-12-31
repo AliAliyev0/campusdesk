@@ -1,0 +1,58 @@
+/* The usage of the rooms: buttons over the columns and floors of the campus, texts at the bottom, numbers on the left. */
+/* The columns stand lower than the building, so the shade starts below them. */
+[data-shade~="usage"] #shade-bottom { background: linear-gradient(180deg, rgba(var(--deep), 0) 74%, rgba(var(--deep), .8) 80%, rgba(var(--deep), .92)); }
+#top:has(.usage-period) { top: 5.1rem; right: var(--margin); color: #fff; }
+.usage-period { display: grid; justify-items: end; gap: .6rem; }
+.usage-days { display: flex; gap: 1.2rem; font-size: 1.0625rem; }
+.usage-days label { display: flex; align-items: center; gap: .5rem; }
+.usage-days input { min-height: 2.6rem; padding: .2rem .7rem; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 6px; background: rgb(var(--deep)); color: #fff; color-scheme: dark; }
+
+#side:has(.usage-campus) { pointer-events: none; }
+#side > .usage-campus { animation: none; }
+.usage-campus { font-weight: 500; text-shadow: 0 1px 6px rgba(var(--deep), .9); }
+.usage-legend { position: fixed; left: calc(var(--margin) + 9.2rem); top: 4.75rem; display: flex; gap: .9rem; font-size: 1.1875rem; font-weight: 400; }
+.usage-legend span::before { content: ""; display: inline-block; width: .95rem; height: .95rem; margin-right: .55rem; background: #f0602c; vertical-align: -.06em; }
+.usage-legend span + span::before { background: #16222a; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .75); }
+
+.usage-column, .usage-room { position: fixed; left: 0; top: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: #fff; text-shadow: inherit; white-space: nowrap; cursor: pointer; pointer-events: auto; }
+.usage-column:disabled { opacity: 1; }
+.usage-column span { position: absolute; left: 0; width: 100%; text-align: center; line-height: 1.15; }
+.usage-column .above { bottom: calc(100% + .45rem); font-size: 1.125rem; }
+.usage-column .below { top: calc(100% + .3rem); font-size: .97rem; }
+.usage-column small { display: block; margin-top: .1rem; font-size: .97rem; font-weight: 400; }
+.usage-column.strong .above, .usage-column:hover .above, .usage-column:hover .below { font-weight: 700; }
+.usage-column.faint span, .usage-weekday.faint { opacity: .55; }
+.usage-room:hover { box-shadow: 0 0 0 2px rgba(255, 255, 255, .75); }
+.usage-room span { position: absolute; top: 50%; left: 0; padding: .2rem .5rem .2rem 0; border-radius: 4px; font-size: 1.125rem; font-weight: 400; transform: translateY(-50%); }
+.usage-room b { margin-right: .9rem; font-size: 1.375rem; font-weight: 600; letter-spacing: -.01em; }
+.usage-room .plate { padding-left: .6rem; background: rgb(var(--deep)); }
+.usage-weekday { font-size: 1.0625rem; font-weight: 500; text-shadow: 0 1px 6px rgba(var(--deep), .9); }
+
+.usage-statement h2 { font-size: 3rem; letter-spacing: -.04em; line-height: 1.1; }
+.usage-path { display: flex; flex-wrap: wrap; }
+#dock:has(.usage-path) { row-gap: .3rem; }
+#dock > .usage-path { flex: 0 0 100%; }
+.usage-path > :not(:first-child)::before { content: "›"; display: inline-block; margin: 0 .6rem; }
+.usage-path button { padding: 0; border: 0; background: none; font-weight: 600; cursor: pointer; }
+.usage-path button:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+.usage-statement:has(+ .usage-bookings) h2 { font-size: 2.6rem; }
+#side h1.usage-long { font-size: 2.75rem; }
+.usage-bookings li button { display: grid; grid-template-columns: 8.4rem minmax(0, 1fr) 7rem 8.3rem; gap: .8rem; width: 100%; padding: .3rem .75rem; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.usage-bookings li button:hover { background: rgba(255, 255, 255, .12); }
+.usage-bookings :focus-visible, .list:focus-visible { outline-offset: -3px; box-shadow: none; }
+.usage-bookings b { font-weight: 600; }
+.usage-bookings span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dock .usage-bookings { flex: 0 1 34rem; }
+#side .usage-bookings li button { padding-block: .6rem; }
+
+#side:has(.usage-numbers) { top: 7.6rem; gap: .9rem; }
+.usage-numbers { width: 100%; border-collapse: collapse; }
+.usage-numbers th { font-weight: 400; text-align: left; }
+.usage-numbers thead th, .usage-numbers td { padding-left: .7rem; text-align: right; }
+.usage-numbers thead th { padding-bottom: .5rem; font-size: .97rem; line-height: 1.2; vertical-align: bottom; }
+.usage-numbers tbody th { padding: .13rem 0; line-height: 1.2; white-space: nowrap; }
+.usage-numbers th b { display: block; font-size: 1.25rem; font-weight: 600; }
+.usage-numbers th span { font-size: .94rem; }
+.usage-numbers td { font-size: 1.1875rem; white-space: nowrap; }
+.usage-numbers td:nth-child(2) { font-size: 1.5rem; font-weight: 600; }

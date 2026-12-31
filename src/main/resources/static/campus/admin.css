@@ -1,0 +1,66 @@
+/* Rooms, bookings and closed days of the facilities office. */
+
+/* ---- days at the top ---- */
+#top .day-bar { display: flex; align-items: baseline; gap: 0 1.5rem; }
+#top .day-bar .choices { flex-wrap: nowrap; }
+.choice.arrow { padding: 0 .6rem; font-size: 1.625rem; line-height: 1; }
+#top[data-view="admin-shown"] { top: 5.4rem; right: var(--margin); max-width: 40vw; font-size: 1.125rem; text-align: right; }
+
+/* ---- the bottom of the rooms ---- */
+#dock[data-view="admin-day"] h2, #dock[data-view="admin-room"] h2, #dock[data-view="admin-failed"] h2 { font-size: 2.875rem; letter-spacing: -.04em; line-height: 1.05; }
+#dock[data-view="admin-day"] p, #dock[data-view="admin-room"] p { margin-top: .6rem; }
+#dock[data-view="admin-booking"] .statement { min-width: 14rem; }
+#dock > .problem { flex-basis: 100%; }
+.steps { display: flex; align-items: center; gap: .8rem; }
+.outline.step { min-width: 3rem; padding: 0; font-size: 1.375rem; }
+.cancelling { display: flex; align-items: center; gap: 2.5rem; }
+.reasons { flex-direction: column; align-items: flex-start; gap: .1rem; }
+.reasons .choice { padding: .15rem 0; }
+.cancelling .cancel-note { display: grid; justify-items: start; gap: .3rem; width: 23rem; }
+.cancel-note .field { width: 100%; }
+.cancel-note textarea { width: 100%; line-height: 1.35; resize: none; }
+.decide { display: grid; justify-items: center; gap: .3rem; }
+.sign.to-left > span { right: -1.4rem; left: auto; }
+
+/* ---- lists on the left ---- */
+#side[data-view^="admin"] { top: 7.4rem; width: min(41.5rem, 47vw); gap: 1.1rem; }
+#side[data-view^="admin"] > * { flex: none; }
+#side .list-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1.5rem; }
+#side .filters { display: grid; gap: .4rem; }
+#side .filters .choices { gap: .2rem 1.6rem; }
+#side .period-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; }
+#side .period-filter .field { display: flex; align-items: center; gap: .5rem; }
+#side .period-filter .choices { gap: .2rem 1.2rem; }
+.period-filter > span { display: flex; gap: .8rem; }
+#side .period-filter input { width: 8.9rem; min-height: 2.3rem; padding: .2rem .4rem; }
+#side[data-view="admin-bookings"] > .list { flex: 0 1 auto; margin-top: -.9rem; }
+#side .list h2 { padding: .9rem 0 .3rem; font-size: 1.1875rem; font-weight: 600; letter-spacing: 0; }
+#side .list > h2:first-child { padding-top: .2rem; }
+.booking-row { display: grid; grid-template-columns: 8.4rem 7.6rem minmax(4.6rem, 1fr) 6.4rem minmax(7.4rem, 1.3fr); align-items: baseline; gap: 0 .9rem; width: 100%; margin: 0; padding: .5rem 0; border: 0; border-radius: 6px; background: none; text-align: left; }
+.booking-row > * { overflow-wrap: anywhere; }
+.booking-row > :last-child { text-shadow: 0 0 .5rem rgb(var(--deep)), 0 0 .2rem rgb(var(--deep)); }
+.booking-row b, .booking-row .came { font-weight: 600; }
+.booking-row .warn { display: -webkit-box; overflow: hidden; color: var(--warn); font-weight: 600; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+button.booking-row { cursor: pointer; }
+button.booking-row:hover, button.booking-row:focus-visible { background: rgba(255, 255, 255, .12); }
+button.booking-row:focus-visible { outline-offset: -3px; box-shadow: none; }
+.booking-row.titles { padding: 0; font-size: 1rem; }
+#side .list-foot .plain { min-height: 2rem; }
+
+/* ---- closed days ---- */
+.closing-about { margin-top: .7rem; font-size: 1.1875rem; }
+.closing { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.75rem; }
+.closing input, .closing select { width: 100%; }
+.closing .closing-result { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.5rem; min-height: 3.4rem; }
+.closing .solid { flex: none; }
+.closing-result p { font-size: 1.0625rem; line-height: 1.35; }
+.closing-result .done { font-weight: 600; }
+#side[data-view="admin-closures"] > .closures { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+/* ---- narrower windows, such as 1024 x 768: the building begins closer to the left ---- */
+@media (max-aspect-ratio: 3/2) {
+    #dock[data-view="admin-day"] h2, #dock[data-view="admin-room"] h2, #dock[data-view="admin-failed"] h2 { font-size: 2.375rem; }
+    #side[data-view^="admin"] { width: 45vw; }
+    .booking-row { grid-template-columns: 7.7rem 7rem minmax(4.4rem, 1fr) 5.9rem minmax(5.6rem, 1.1fr); gap: 0 .6rem; font-size: 1rem; }
+    .booking-row.titles { font-size: .9375rem; }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in – CampusDesk</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/pages.css">
+</head>
+<body class="sign-in">
+    <a class="brand" href="/">CampusDesk</a>
+    <main>
+        <h1>Sign in</h1>
+        <p class="lead">See a light? Take a seat.</p>
+        <form method="post" action="/login">
+            <input name="_csrf" type="hidden" value="{{csrf}}">
+            <label for="username">Username</label>
+            <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required
+                   autofocus>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+                   aria-describedby="problem">
+            <p id="problem" class="problem" role="alert">{{error}}</p>
+            <div class="actions">
+                <button class="solid" type="submit">Sign in</button>
+                <a class="plain" href="/">Look around without signing in</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

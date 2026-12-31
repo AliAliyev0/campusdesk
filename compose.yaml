@@ -1,0 +1,32 @@
+services:
+  app:
+    image: ${APP_IMAGE:-campusdesk:local}
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      TZ: ${CAMPUSDESK_TIME_ZONE:-Europe/Istanbul}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-campusdesk}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-campusdesk}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-campusdesk}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-campusdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-campusdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-campusdesk}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:
