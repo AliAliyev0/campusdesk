@@ -117,7 +117,7 @@ class ReservationControllerTest {
         Room closed = rooms.save(new Room("Closed", false));
         mvc.perform(booking(closed.getId(), tomorrow, "10:00", "11:00").with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.detail").value("This room is closed for booking."));
+                .andExpect(jsonPath("$.detail").value("Room is closed"));
         mvc.perform(booking(room.getId(), tomorrow.minusDays(2), "10:00", "11:00")
                 .with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isUnprocessableEntity())
