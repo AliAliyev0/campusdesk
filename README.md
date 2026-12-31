@@ -1,4 +1,5 @@
 # CampusDesk — Study Room & Laboratory Reservation
+> For local setup, demo data, and troubleshooting instructions, see [INSTALL.md](INSTALL.md).
 
 Software Engineering semester project (Topic 1). Students check room/lab availability, reserve a time slot, cancel; an administrator sees all reservations and can cancel or close a room.
 
