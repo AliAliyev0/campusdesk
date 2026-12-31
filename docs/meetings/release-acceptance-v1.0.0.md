@@ -6,7 +6,7 @@
 |---|---|
 | Date | 2026-12-30, 14:52 to 14:59; step 14 ended at 15:15 |
 | Participants | Ali Aliyev (Product Owner, as the client). Jalil Guliyev did not take part |
-| Joint walkthrough with Jalil (CD-38) | **Open.** Date and result are recorded here when it takes place |
+| Check by Jalil (CD-38) | A joint walkthrough did not take place. On 2026-12-31 Jalil repeated steps 7 to 9, then checked `dev` independently and reported 16 passed tests. The Product Owner accepted this in place of the walkthrough |
 | Version | `dev` at `a225f54` |
 | Tests | 231 automated tests pass on `a225f54` |
 | Browser | Chromium 156, page size 1280 × 800 |
@@ -79,16 +79,16 @@ The automated evidence is there already. The decision was made by the Product Ow
 
 ## 4. Before the release
 
-| Check | State on 2026-12-30 | Done |
+| Check | State on 2026-12-31 | Done |
 |---|---|---|
 | Speed (NFR-1, NFR-2) | Met on `a225f54`: worst p95 185 ms and 299 ms | ☑ |
 | Integrity, rule coverage (NFR-3, NFR-5) | Met: 1 of 100, 100 % of the rule lines | ☑ |
 | Passwords (NFR-7) | Met on `a225f54`: none in the database or the logs | ☑ |
 | Usability with 3 people (NFR-4, CD-36) | Partly met: 1 of 3 timed users, about 1 min 30 s. Closed by the Product Owner as a known limitation, no time for two more before the delivery | ☑ |
-| Setup by a new person (NFR-6, CD-34) | Open; the setup guide (CD-33) is in review | ☐ |
-| Question before cancelling on the plain pages, message for a closed room (CD-41) | Open | ☐ |
-| Status *Completed* after the end (CD-42, SR-17) | In review | ☐ |
-| Sections 1 to 3 filled in, reviewed by Jalil | Filled in; review open | ☐ |
+| Setup by a new person (NFR-6, CD-34) | Deferred: no first-time user was available. Timed by a script: open in 1 min 2 s, first booking in 1 min 50 s | ☑ |
+| Question before cancelling on the plain pages, message for a closed room (CD-41) | Deferred: not finished in time. The campus view asks before cancelling | ☑ |
+| Status *Completed* after the end (CD-42, SR-17) | Merged in #63. In the running application an ended reservation became Completed within about a minute | ☑ |
+| Sections 1 to 3 filled in, reviewed by Jalil | Approved in #65 | ☑ |
 
 An open item is either finished, or deferred with a reason in section 3, in the release notes and in the final report.
 
