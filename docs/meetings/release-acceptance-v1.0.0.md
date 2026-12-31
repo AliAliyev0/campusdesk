@@ -5,7 +5,8 @@
 | Field | Content |
 |---|---|
 | Date | 2026-12-30, 14:52 to 14:59; step 14 ended at 15:15 |
-| Participants | Ali Aliyev (Product Owner, as the client) |
+| Participants | Ali Aliyev (Product Owner, as the client). Jalil Guliyev did not take part |
+| Joint walkthrough with Jalil (CD-38) | **Open.** Date and result are recorded here when it takes place |
 | Version | `dev` at `a225f54` |
 | Tests | 231 automated tests pass on `a225f54` |
 | Browser | Chromium 156, page size 1280 × 800 |
@@ -30,10 +31,14 @@ Use two browsers, or one normal and one private window, to be signed in as two p
 | **S-3** | **Admin closes a room** | | |
 | 7 | As the admin, open *Bookings*, choose Study Room A and with *Choose days* tomorrow | Only these reservations | Pass: three reservations, one of them cancelled |
 | 8 | Cancel Mehmet's booking with the reason *Room maintenance or defect* | Cancelled; Mehmet sees in *Notifications* who cancelled it and why | Pass |
-| 9 | Open *Rooms*, choose Study Room A and press *Close room* | The number of affected bookings is shown first; then the room is closed | Pass: 2 upcoming bookings of 2 students |
+| 9 | Open *Rooms*, choose Study Room A and press *Close room* | The number of affected bookings is shown first; then the room is closed | Pass: 2 upcoming bookings of 2 students: Aylin tomorrow, and Mehmet today at 15:00, booked before step 1 for step 14 (see below) |
 | 10 | As a student, choose it | It says *Closed*; there is no button to book it | Pass |
 | 11 | As the admin, press *Open again* | It can be booked again | Pass |
 | 12 | As a student, open `/admin.html` | No access | Pass: *This page is not available* (403) |
+
+**Order of the session.** The booking for step 14 needs time to run out, so it was made first: at 14:52 Mehmet booked Study Room A for the same day at 15:00. It was still to come at step 9, and the number counts every upcoming booking of the room, not only those of one day. Steps 2 to 9 alone give 1 booking of 1 student.
+
+Repeated on 2026-12-31 through the API on `a225f54` with new demo data and such a booking on the same day: three reservations at step 7, one of them cancelled; 2 bookings of 2 students at step 9.
 
 ## 2. Features added by CR-2
 

@@ -51,12 +51,12 @@ Requests go through a REST API to a service that applies the rules in a fixed or
 | # | When | What happens | Status |
 |---|---|---|---|
 | 1 | Any time before the start | The student chooses a room, a day, a start and a length, and presses *Book*. If the time is taken, the page says until when, and offers the next free time or the waiting list | – |
-| 2 | At once | The server checks the length (30 minutes to 2 hours), the opening hours (08:00 to 22:00), closed rooms and days, the limit of two per day, and overlaps. If a rule is broken, nothing is stored and the student reads the reason | Requested, then Confirmed |
+| 2 | At once | The server checks the length (the end is after the start, at most 2 hours; the campus view offers 30 minutes to 2 hours), the opening hours (08:00 to 22:00), closed rooms and days, the limit of two per day, and overlaps. If a rule is broken, nothing is stored and the student reads the reason | Requested, then Confirmed |
 | 3 | 2 hours before the start | The student gets a reminder in *Notifications*. A booking made later than that gets none | Confirmed |
 | 4 | Until 1 hour before the start | The student can cancel. The time is free again and the waiting students are told | Cancelled |
 | 5 | 15 minutes before until 15 minutes after the start | The student presses *I'm here*, **once**. The facilities office sees the time of the check-in | Confirmed |
 | 6 | More than 15 minutes after the start, without check-in | The system releases the room within about a minute and records *No check-in* | Cancelled |
-| 7 | At the end | The reservation is over and moves to *Past bookings*. There is no second check-in and no check-out | Completed; stored automatically with CD-42 |
+| 7 | At the end | The reservation is over and moves to *Past bookings*. There is no second check-in and no check-out | Shown as over. At `a225f54` the database keeps Confirmed; Completed is stored only when CD-42 is part of the release |
 
 The facilities office can cancel a reservation with a reason. The student is told and reads the reason.
 
@@ -129,8 +129,8 @@ Known limitations:
 
 | Member | Role | Contribution so far |
 |---|---|---|
-| Jalil Guliyev | Developer | Application skeleton, domain model, overlap and opening-hours rules, availability view, reservation and cancellation flow, concurrency, quota, diagrams, reviews |
-| Ali Aliyev | Product Owner, QA, DevOps | Requirements, change request, duration and cancellation rules, CI/CD, admin view, the nine features of CR-2, campus view, integration and acceptance tests, NFR measurements, defect log, rollback |
+| Jalil Guliyev | Developer | Application skeleton, domain model, overlap and opening-hours rules, availability view, reservation and cancellation flow, concurrency, quota, stakeholder analysis (CD-4, #7), diagrams, measured improvement of the review process (CD-26, #30), reviews |
+| Ali Aliyev | Product Owner, QA, DevOps | Requirements, change request, duration and cancellation rules, CI/CD, admin view, the nine features of CR-2, campus view, integration and acceptance tests, NFR measurements, baseline and follow-up of the review measurement (CD-26, #22 and #33), defect log, rollback |
 | Tahircan Sert | Joined 2026-12-27 | Setup guide and script that resets the demo data (CD-33, PR #61); automatic status *Completed* with its integration tests, and the check-in time in past bookings (CD-42, PR #63). Both are in review |
 | Furkan Metin | Joined 2026-12-27 | **To complete:** planned CD-41 |
 
