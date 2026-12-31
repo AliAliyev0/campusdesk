@@ -126,6 +126,7 @@
                                 <include>com/campusdesk/reservation/CheckInService*</include>
                                 <include>com/campusdesk/reservation/NotificationService*</include>
                                 <include>com/campusdesk/reservation/WaitingListService*</include>
+                                <include>com/campusdesk/reservation/ReservationCompletionService*</include>
                                 <include>com/campusdesk/reservation/ReservationStatus*</include>
                             </includes>
                             <rules>

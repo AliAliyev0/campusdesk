@@ -2,8 +2,13 @@ package com.campusdesk.admin;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.Clock;
+import java.time.ZoneId;
+  
+
 
 import com.campusdesk.reservation.Reservation;
+import com.campusdesk.reservation.ReservationCompletionService;
 import com.campusdesk.reservation.ReservationRepository;
 import com.campusdesk.reservation.ReservationStatus;
 import com.campusdesk.reservation.Room;
@@ -17,19 +22,21 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.hamcrest.Matchers.contains;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** CD-46: the usage figures of known reservations, calculated by hand (SR-22), on PostgreSQL 16. */
-@SpringBootTest(properties = "campusdesk.release-missed.cron=-")
+@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.complete-ended.cron=-"})
 @AutoConfigureMockMvc
 @Testcontainers
 class UsageStatisticsTest {
@@ -49,6 +56,13 @@ class UsageStatisticsTest {
 
     @Autowired
     private ReservationRepository reservations;
+
+    @Autowired
+    private ReservationCompletionService completions;
+
+    @MockitoBean
+    private Clock clock;
+
 
     private Room lab;
     private Room study;
@@ -182,6 +196,28 @@ class UsageStatisticsTest {
             mvc.perform(get(path).with(user("aylin").roles("STUDENT"))).andExpect(status().isForbidden());
         }
         mvc.perform(get("/usage.html").accept(MediaType.TEXT_HTML)).andExpect(status().is3xxRedirection());
+    }
+    @Test // E14
+    void bookedHoursStayTheSameWhenJobCompletesReservation() throws Exception {
+        ZoneId zone = ZoneId.systemDefault();
+        when(clock.getZone()).thenReturn(zone);
+        when(clock.instant()).thenReturn(MONDAY.atTime(11, 0).atZone(zone).toInstant());
+
+        save(confirmed(lab, MONDAY, "10:00", "11:00"));
+
+        usage(MONDAY, MONDAY)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total.bookedMinutes").value(60))
+                .andExpect(jsonPath("$.total.confirmed").value(1))
+                .andExpect(jsonPath("$.total.completed").value(0));
+
+        completions.completeEnded();
+
+        usage(MONDAY, MONDAY)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total.bookedMinutes").value(60))
+                .andExpect(jsonPath("$.total.confirmed").value(0))
+                .andExpect(jsonPath("$.total.completed").value(1));
     }
 
     private ResultActions usage(LocalDate from, LocalDate to) throws Exception {

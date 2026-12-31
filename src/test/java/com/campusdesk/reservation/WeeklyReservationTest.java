@@ -39,7 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** CD-50: the same room and time for several weeks (SR-26), with a clock set by the tests. */
-@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.remind.cron=-"})
+@SpringBootTest(properties = {"campusdesk.release-missed.cron=-", "campusdesk.remind.cron=-", "campusdesk.complete-ended.cron=-"})
 @AutoConfigureMockMvc
 @Testcontainers
 class WeeklyReservationTest {
