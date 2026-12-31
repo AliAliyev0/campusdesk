@@ -28,6 +28,8 @@ let length = 60;
 let dayRequest;
 let busy = false;
 let series = [];
+let confirmingId = null;
+let refocusId = null;
 
 const scene = createScene(stage, place => {
     const day = days.find(({ room }) => placeOf(room) === place);
@@ -66,9 +68,15 @@ function isOwn(room, slot) {
 /** Describes a room at the chosen time: its state in the picture, a short note and a sentence. */
 function describe({ room, slots, closedReason }, from = start) {
     const to = from + length;
-    if (!room.open || closedReason) {
-        return { state: 'closed', note: 'Closed', sentence: room.name + ' is closed' };
+        if (!room.open || closedReason) {
+        const reasonText = closedReason ? ': ' + closedReason : '';
+        return {
+            state: 'closed',
+            note: 'Closed' + reasonText,
+            sentence: room.name + ' is closed' + reasonText
+        };
     }
+
     if (from < firstBookable()) {
         return { state: 'dark', note: 'Over', sentence: clock(from) + ' is over' };
     }
@@ -536,7 +544,7 @@ function stateOf(booking) {
 function renderBooking(booking) {
     const row = element('li', 'booking-row');
     const actions = element('div', 'row-actions');
-    const name = booking.roomName + ', ' + dayName(booking.date) + ', ' + booking.start;
+    const name = booking.roomName + ', ' + dayName(booking.date) + ', ' + booking.start + ' – ' + booking.end;
     const state = stateOf(booking);
     const say = (text, detail) => {
         actions.classList.add('told');
@@ -552,9 +560,35 @@ function renderBooking(booking) {
             className: 'primary', label: 'I’m here: check in to ' + name
         }));
     } else if (state === 'Confirmed') {
-        actions.append(button('Cancel booking', () => cancelBooking(booking), {
-            className: 'danger', label: 'Cancel booking of ' + name
-        }));
+        if (confirmingId === booking.id) {
+            const box = element('div', 'closing');
+            const question = element('p', '', 'Cancel ' + name + '?');
+            const keepBtn = button('Keep booking', () => {
+                confirmingId = null;
+                refocusId = booking.id;
+                renderBookings();
+            }, { label: 'Keep booking of ' + name });
+            const yesBtn = button('Yes, cancel it', () => {
+                confirmingId = null;
+                cancelBooking(booking);
+            }, { className: 'danger', label: 'Yes, cancel ' + name });
+            yesBtn.disabled = busy;
+            keepBtn.disabled = busy;
+            box.append(question, keepBtn, yesBtn);
+            actions.append(box);
+            queueMicrotask(() => keepBtn.focus({ preventScroll: true }));
+        } else {
+            const cancelBtn = button('Cancel booking', () => {
+                confirmingId = booking.id;
+                renderBookings();
+            }, { className: 'danger', label: 'Cancel booking of ' + name });
+            cancelBtn.disabled = busy;
+            actions.append(cancelBtn);
+            if (refocusId === booking.id) {
+                refocusId = null;
+                queueMicrotask(() => cancelBtn.focus({ preventScroll: true }));
+            }
+        }
     }
     const room = element('strong', '', booking.roomName);
     if (booking.status === 'Confirmed' && !booking.checkedInAt) {
@@ -572,7 +606,10 @@ function renderBookings() {
     const isCurrent = booking => (booking.status === 'Confirmed' || booking.missed || cancellationReason(booking))
         && (booking.date > now.date || (booking.date === now.date && minutes(booking.end) > now.minute));
     const current = bookings.filter(isCurrent);
-    const key = JSON.stringify([bookings, current.map(stateOf), current.length]);
+    if (confirmingId !== null && !current.some(b => b.id === confirmingId && stateOf(b) === 'Confirmed')) {
+        confirmingId = null;
+    }
+    const key = JSON.stringify([bookings, current.map(stateOf), current.length, confirmingId, busy]);
     if (key === shownBookings) {
         return current;
     }
