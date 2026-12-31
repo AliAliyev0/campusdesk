@@ -1,8 +1,10 @@
 # Linear Backlog Plan — CampusDesk
 
 Workspace: `linear.app/campusdesk` · Team: **CampusDesk (key CD)** · Method: Kanban
-Statuses: Backlog → To do → In Progress → Review → Done (+ Canceled). WIP: To do 15 (current sprint only), In Progress 3 (max 2/person), Review 3.
-Final delivery: **2026-12-31**. The six course checkpoints are compressed into three sprints, created as project milestones (Kanban does not need cycles).
+Statuses: Backlog → To do → In Progress → Review → Done (+ Canceled). WIP: To do 15 (current milestone only), In Progress 3 (max 2/person), Review 3.
+Final delivery: **2026-12-31**. The six course checkpoints are compressed into three project milestones (Kanban does not need cycles).
+
+> Plan of 2026-12-13. The milestones were named *Sprint 1* to *Sprint 3* until 2026-12-30; their dates and items are unchanged. Work that was added later is listed at the end.
 
 Owners: **Jalil** = full-stack developer · **Ali** = Product Owner, QA, DevOps. Every PR is reviewed by the other member.
 
@@ -18,15 +20,15 @@ Feature · Requirements · TDD · Testing · CI/CD · Docs · Process
 ## Milestones
 | Milestone | Target | Goal |
 |---|---|---|
-| Sprint 1 · Launch & first increment | 2026-12-19 | Proposal, client input, board, skeleton + CI, first TDD cycles, availability view, SRS v1 |
-| Sprint 2 · Integrated increment & change | 2026-12-25 | Booking + cancellation, concurrency, interim report (12-22), quota rule change, integration tests, test deployment |
-| Sprint 3 · Release & final | 2026-12-31 | Admin view, acceptance tests, coverage, fault injection, setup guide, rollback, release v1.0.0, final report & demo |
+| Milestone 1 · Launch & first increment | 2026-12-19 | Proposal, client input, board, skeleton + CI, first TDD cycles, availability view, SRS v1 |
+| Milestone 2 · Integrated increment & change | 2026-12-25 | Booking + cancellation, concurrency, interim report (12-22), quota rule change, integration tests, test deployment |
+| Milestone 3 · Release & final | 2026-12-31 | Admin view, acceptance tests, coverage, fault injection, setup guide, rollback, release v1.0.0, final report & demo |
 
 ## Issues
 
 The numbers below are those of this plan. The Linear ID is one higher: item 1 is CD-2.
 
-### Sprint 1 · Launch & first increment
+### Milestone 1 · Launch & first increment
 | # | Title | Owner | Label | Priority | Acceptance criteria |
 |---|---|---|---|---|---|
 | 1 | Write and submit project proposal | Ali | Process | Urgent | Proposal (EN) covers team, Kanban rationale, client, problem, scope, deferred features, stakeholders, risks, stack, 3 candidate requirements, 1 scenario, 1 testable rule; sent to instructor; stored in `docs/`. |
@@ -44,7 +46,7 @@ The numbers below are those of this plan. The Linear ID is one higher: item 1 is
 | 13 | SRS v1 | Ali | Requirements | Urgent | ≥6 user, ≥12 system, ≥4 measurable NFRs, 3 detailed scenarios, 2 form-based specs, 1 decision table; each requirement has ID, statement, classification, source, rationale, priority, dependencies, status, version, verification. |
 | 14 | Use case and state diagrams | Ali | Requirements | Medium | Use case with system boundary and actors; reservation state diagram matches statuses in #8. |
 
-### Sprint 2 · Integrated increment & change
+### Milestone 2 · Integrated increment & change
 | # | Title | Owner | Label | Priority | Acceptance criteria |
 |---|---|---|---|---|---|
 | 15 | Create reservation flow, API and UI (feature 2) | Jalil | Feature | Urgent | Student picks slot and books; all rules applied; rejection reason shown; status Confirmed on success. |
@@ -60,7 +62,7 @@ The numbers below are those of this plan. The Linear ID is one higher: item 1 is
 | 25 | Process improvement #1 with before/after evidence | Ali | Process | Medium | Problem found from flow metrics, action taken, measured effect recorded in `improvements.md`. |
 | 26 | Client review #2: SRS and working increment | Ali | Requirements | Medium | Feedback, issues found and decisions recorded; requirements updated. |
 
-### Sprint 3 · Release & final
+### Milestone 3 · Release & final
 | # | Title | Owner | Label | Priority | Acceptance criteria |
 |---|---|---|---|---|---|
 | 27 | Admin view: all reservations, cancel, close room (feature 4) | Jalil | Feature | Urgent | Admin lists/filter reservations, cancels any, closes a room so no new bookings are accepted; non-admins denied. |
@@ -76,3 +78,17 @@ The numbers below are those of this plan. The Linear ID is one higher: item 1 is
 | 37 | Client acceptance review | Ali | Requirements | High | Client walks through the release; acceptance or deferred items recorded. |
 | 38 | Release v1.0.0 and evidence index | Ali | CI/CD | Urgent | `v1.0.0` tag tied to a green CI run; evidence index links repo, board, SRS, diagrams, TDD, CI, defects, changes. |
 | 39 | Final report and 15-minute demo rehearsal | Ali | Docs | Urgent | Report covers scope, decisions, changes, testing, limitations; demo rehearsed once; both members can explain their contributions. |
+
+## Items added later
+
+Kanban allows new work at any time. The dates are those on which the items were created in Linear.
+
+| Added | Items | Source |
+|---|---|---|
+| 2026-12-19 | CD-41, CD-42 | Findings of PO review #2 |
+| 2026-12-28 | CD-43 | Product Owner: redesign of the pages |
+| 2026-12-28 | CD-44 to CD-52, and CD-53 for the record | Requirement change CR-2 |
+| 2026-12-28 | CD-54 | Findings of the later reviews |
+| 2026-12-29 | CD-55 | Product Owner: campus view in 3D |
+
+CD-3 (client interview) was cancelled, because the team acts as the client.

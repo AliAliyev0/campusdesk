@@ -4,7 +4,7 @@
 **Status date:** 2026-12-19 · **Due:** 2026-12-22 · **Final delivery:** 2026-12-31
 **Repository:** https://github.com/AliAliyev0/campusdesk · **Board:** Linear project *CampusDesk MVP*
 
-> Figures in this report are as of 2026-12-19 (board, pull requests, CI history, test and NFR results on `dev` at `de585af`).
+> Figures in this report are as of 2026-12-19 (board, pull requests, CI history, test and NFR results on `dev` at `de585af`). *Sprint 1* to *Sprint 3* are the names that the three Kanban milestones had at that time; they were not Scrum sprints (proposal §2).
 
 ## 1. Summary
 

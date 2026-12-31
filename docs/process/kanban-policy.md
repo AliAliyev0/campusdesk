@@ -4,12 +4,22 @@
 | Column | Entry rule | Exit rule | WIP limit |
 |---|---|---|---|
 | Backlog | Any idea or request, PO orders it | Has acceptance criteria and is small enough (≤ 2 days) | — |
-| To do | Belongs to the current sprint milestone, acceptance criteria written, dependencies known | A member pulls it | 15 |
+| To do | Belongs to the current milestone, acceptance criteria written, dependencies known | A member pulls it | 15 |
 | In Progress | Branch created from `dev` | PR opened, CI green | 3 (max 2 per person) |
 | Review | PR open, waiting for another member | Review approved and merged to `dev` | 3 |
 | Done | Meets the Definition of Done | — | — |
 
 **Blocked** items stay in their column and carry the `Blocked` label with the reason in a comment. A WIP breach is recorded in `flow-metrics.md`.
+
+## Planning and new work
+
+We work in a continuous flow, without sprints. There is no fixed iteration, no sprint commitment and no velocity.
+
+- **Milestones** are three target dates of the course: 2026-12-19, 2026-12-25 and 2026-12-31. They group work and order the backlog. An item that is not finished on a date simply stays on the board. The proposal of 2026-12-13 already defines them this way. They were named *Sprint 1* to *Sprint 3* until 2026-12-30, and dated documents still use these names. The dates and the items did not change with the name.
+- **Replenishment:** the Product Owner moves items from Backlog to To do when a milestone comes near or To do runs empty. Members pull from there when the WIP limits allow it.
+- **New work can enter at any time.** It needs a source, for example a review finding or a change request, and it gets its own item. A changed requirement also goes through the [change log](../requirements/change-log.md). The Product Owner decides its order.
+
+39 items were planned on 2026-12-13. 15 were added later; the [backlog plan](linear-backlog-plan.md#items-added-later) lists them with date and source.
 
 ## Work item
 One work item = one user-visible behaviour, rule, document section or pipeline change that can be reviewed in a single PR.

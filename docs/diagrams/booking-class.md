@@ -1,9 +1,10 @@
 # Booking class diagram
 
-The class diagram covers the Sprint 2 booking increment. The HTTP entry point is
+The class diagram covers the Milestone 2 booking increment. The HTTP entry point is
 implemented in [CD-16 / PR #23](https://github.com/AliAliyev0/campusdesk/pull/23).
 The entities, relationships and opening-hours, duration, and overlap rules are
-already present in the Sprint 1 service.
+already present in the Milestone 1 service. The room lock (CD-17) and the daily quota (CD-23)
+are included; the features of CR-2 are not.
 
 ```mermaid
 classDiagram
@@ -38,6 +39,7 @@ classDiagram
     class RoomRepository {
         <<interface>>
         +findById(roomId) Optional
+        +findForBookingById(roomId) Optional, locks the room
     }
     class ReservationRepository {
         <<interface>>
@@ -50,6 +52,10 @@ classDiagram
     class OpeningHoursRule {
         +check(start, end)
     }
+    class DailyBookingQuota {
+        +lock(studentUsername, dates)
+        +check(studentUsername, date)
+    }
 
     Room "1" <-- "0..*" Reservation : room
     Reservation "0..*" --> "1" ReservationStatus : status
@@ -57,7 +63,10 @@ classDiagram
     ReservationController --> ReservationBookingService : creates booking
     ReservationBookingService --> DurationRule
     ReservationBookingService --> OpeningHoursRule
+    ReservationBookingService --> DailyBookingQuota
+    ReservationBookingService --> RoomRepository : locks room
     ReservationBookingService --> ReservationRepository
+    DailyBookingQuota --> ReservationRepository : locks and counts
     ReservationBookingService ..> Reservation : creates and confirms
     RoomRepository ..> Room : loads
     ReservationRepository ..> Reservation : persists

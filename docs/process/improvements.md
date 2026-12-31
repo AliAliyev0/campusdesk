@@ -8,7 +8,7 @@ Each improvement starts from a problem observed in [flow-metrics.md](flow-metric
 
 ### Problem
 
-The Sprint 1 baseline identified long review waits and a high share of cycle time in Review. Two items (CD-12 and CD-13) waited for approximately 41 hours. Seven of 13 items had no peer-approved initial PR. CD-11 subsequently received approval for its corrective PR #14. The Review WIP limit of 3 was breached on December 15.
+The Milestone 1 baseline identified long review waits and a high share of cycle time in Review. Two items (CD-12 and CD-13) waited for approximately 41 hours. Seven of 13 items had no peer-approved initial PR. CD-11 subsequently received approval for its corrective PR #14. The Review WIP limit of 3 was breached on December 15.
 
 ### Action from December 16
 
@@ -19,7 +19,7 @@ The baseline in PR #22 proposed the following team routine.
 3. Prioritize reviewing when the Review column reaches its WIP limit of 3.
 4. Use peer approval for merges and record the reason for any emergency admin merge.
 
-The GitHub review history records the peer-approval practice. Reviewer assignments and approvals are present for all 11 completed Sprint 2 items. The Linear history also shows that review queue limits were exceeded and some reviews waited several days. There is no separate attendance log for the two daily review slots.
+The GitHub review history records the peer-approval practice. Reviewer assignments and approvals are present for all 11 completed Milestone 2 items. The Linear history also shows that review queue limits were exceeded and some reviews waited several days. There is no separate attendance log for the two daily review slots.
 
 ### Measured effect
 
@@ -61,7 +61,7 @@ Keep the peer-review rule and reviewer notification. Adjust the team routine so 
 - **Peer approval:** the rule still holds. The only pull request reviewed and merged in this period (#30) was approved by the other member. It also contained the commits of #22.
 - **Hidden queue:** the board showed an empty Review column while two pull requests were waiting. #31 belongs to an item that is already Done, and #32 has no board item in Review.
 
-**Conclusion:** improvement #1 achieved its approval goal but did not make reviews faster. Review remains the bottleneck. Two points are proposed as input for improvement #2 (CD-37): keep a board item in Review for every open pull request, and agree on a maximum review wait for the final sprint.
+**Conclusion:** improvement #1 achieved its approval goal but did not make reviews faster. Review remains the bottleneck. Two points are proposed as input for improvement #2 (CD-37): keep a board item in Review for every open pull request, and agree on a maximum review wait for the final milestone.
 
 The underlying issue history, per-item review waits and peer-approved PR references are in [flow-metrics.md](flow-metrics.md).
 
@@ -74,10 +74,10 @@ The underlying issue history, per-item review waits and peer-approved PR referen
 | #31, #32, #33 | Opened 12-19 to 12-25 | 3 of 3 | 187 h 32 min, 187 h 6 min and 45 h 30 min |
 | #34 | 12-27 | 0 of 1 | Merged by the Product Owner after 9 min |
 | #35 | 12-27 | 1 of 1 | 5 min |
-| #36 – #41 (Sprint 3) | 12-28 | 0 of 6 | Merged by the Product Owner after 3 to 17 min |
+| #36 – #41 (Milestone 3) | 12-28 | 0 of 6 | Merged by the Product Owner after 3 to 17 min |
 
 - **Bottleneck:** Review. Every approval depends on one person, and the three oldest reviews were given together on December 27.
-- **Seven exceptions:** #34 and #36–#41 were merged with admin rights and without a peer review, so that Sprint 3 could go on. CI was green on each of #36–#41. This breaks point 4 of the routine in improvement #1 and point 3 of the Definition of Done. The queue got shorter because the review was skipped, not because reviews became faster.
+- **Seven exceptions:** #34 and #36–#41 were merged with admin rights and without a peer review, so that Milestone 3 could go on. CI was green on each of #36–#41. This breaks point 4 of the routine in improvement #1 and point 3 of the Definition of Done. The queue got shorter because the review was skipped, not because reviews became faster.
 - **Limit breach:** Review held five items on December 28, with a limit of 3.
 
 **Proposed actions.** On 2026-12-28 Jalil accepted actions 1 and 3 in the review of #42. Actions 2 and 4 are still open:
@@ -93,7 +93,7 @@ Action 1 was carried out on 2026-12-28: Jalil reviewed 21 pull requests after th
 
 ### Problem
 
-The defect log (CD-32) shows one pattern in all three analysed defects: a check was only tried where it works. Of the three checks introduced in Sprints 1 and 2, two could not stop a bad version, and only code review noticed it.
+The defect log (CD-32) shows one pattern in all three analysed defects: a check was only tried where it works. Of the three checks introduced in Milestones 1 and 2, two could not stop a bad version, and only code review noticed it.
 
 ### Action from December 28
 
@@ -103,7 +103,7 @@ New point 7 in the Definition of Done: a new check, test script or pipeline gate
 
 Measure: checks that were seen failing on purpose before their pull request was opened.
 
-| Before (Sprints 1 and 2) | Seen failing? | After (Sprint 3, until December 28) | Seen failing? |
+| Before (Milestones 1 and 2) | Seen failing? | After (Milestone 3, until December 28) | Seen failing? |
 |---|---|---|---|
 | CI blocks a merge on a failing test (CD-8) | Yes, PR #10 | Coverage limit (CD-30) | Yes, fails at 18 % |
 | Availability load test (CD-21) | No: exit code 0 on failure (D-3) | Booking load test (CD-36) | Yes, exit code 1 on rejected bookings |
