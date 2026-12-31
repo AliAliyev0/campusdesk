@@ -59,6 +59,6 @@ Found in PO review #2 on 2026-12-19 (`docs/meetings/2026-12-19-po-review-2.md`).
 |---|---|---|---|
 | F-1 | *Cancel booking* cancels without asking for confirmation | Medium | CD-41 |
 | F-2 | Reservations stay Confirmed after their end time | Medium | CD-42 (fixed: `f8ddb82`, `aea46f5`) |
-| F-3 | Slots of a closed room are shown as "Free" | Low | CD-41 |
+| F-3 | Slots of a closed room are shown as "Free" | Low | Solved by CD-43 |
 | F-4 | Closed-room message differs from the SRS | Low | CD-41 |
-| F-5 | Old error message stays after a cancellation | Low | CD-41 |
+| F-5 | Old error message stays after a cancellation | Low | Solved by the redesign: the message is replaced (checked 2026-12-29) |
