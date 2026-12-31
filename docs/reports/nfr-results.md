@@ -11,7 +11,7 @@ Measured on 2026-12-28 on `dev` at `0b4ac66` and repeated on later versions, las
 | NFR-3 Integrity | Exactly 1 of 100 simultaneous requests Confirmed, 10 of 10 runs | 1 of 100 in all 10 runs | **Met** |
 | NFR-4 Usability | First booking ≤ 2 min without help, ≥ 3 test users | Three people booked and cancelled in an informal trial. No clock was used; for one of them the whole visit was estimated at 3 to 4 minutes. After that, 1 of 3 timed users booked in about 1 min 30 s | **Partly met** |
 | NFR-5 Rule coverage | ≥ 80 % of lines, reported in CI | 100 % (427 of 427 lines, 2026-12-28) | **Met** |
-| NFR-6 Deployability | New person starts the release in ≤ 15 min | Measured in CD-34 | **Open** |
+| NFR-6 Deployability | New person starts the release in ≤ 15 min | Technical trial opened the app in 1 min 2 s and confirmed a demo booking in 1 min 50 s | **Open**, independent first-time setup pending (CD-34) |
 | NFR-7 Password storage | BCrypt hashes only; no plain text in database or logs | No password found in either | **Met**, see the note below |
 
 The admin view (CD-28) was not part of this version, so the load and password checks were repeated.
@@ -131,6 +131,20 @@ On 2026-12-30 the start commands were run by a script on the machine above, in a
 | Start until the health check reports UP | 22 s |
 
 The base images were already on the machine, and nothing had to be installed or read. So this shows only that the commands take little of the 15 minutes. NFR-6 stays open until a new person has followed the setup guide (CD-34).
+
+### December 31 technical setup and first booking
+
+The technical trial started from a fresh clone of `dev` at `1984922` with an empty PostgreSQL volume. The machine ran macOS 26.3.1 on Apple Silicon, with Git 2.50.1, Docker Engine 29.2.1 and Compose v5.0.2 already installed. Docker base images were available. The application image was built without the build cache and started under the `availability-demo` profile. Port 8080 was occupied, so the [setup guide](../../INSTALL.md) workaround using `APP_PORT=8081` was used.
+
+| Checkpoint | Time |
+|---|---:|
+| Clone | 3 s |
+| Application image build without the build cache | 48 s |
+| Start to health response `UP` | 9 s |
+| Clone to CampusDesk open in Chromium | **1 min 2 s** |
+| Clone to first confirmed demo booking visible in *Your bookings* | **1 min 50 s** |
+
+Chromium 160 used the narrow-screen view. The first-booking time includes retries after adjusting browser automation selectors. This automated technical trial verifies startup and booking on an existing development machine. An independent first-time participant was unavailable, so NFR-6 remains unverified. [CD-34 trial record](https://linear.app/campusdesk/issue/CD-34#comment-38a4c083-88a3-4432-a027-7fc932a90817)
 
 ## Repeat the load tests
 

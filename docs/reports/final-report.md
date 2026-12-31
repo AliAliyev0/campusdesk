@@ -83,7 +83,7 @@ TDD: 20 cycles with separate Red and Green commits. Six of them also have a Refa
 | NFR-3 Integrity | 1 of 100 requests, 10 of 10 runs | Met |
 | NFR-4 Usability | First booking ≤ 2 min, at least 3 users | Partly met: 1 of 3 timed users, about 1 min 30 s. Three more people booked in an informal trial without a clock ([details](nfr-results.md#nfr-4-usability-check)) |
 | NFR-5 Rule coverage | ≥ 80 % | Met: 100 % |
-| NFR-6 Deployability | New person starts it in ≤ 15 min | **To complete** (CD-34) |
+| NFR-6 Deployability | New person starts it in ≤ 15 min | The app opened in 1 min 2 s and the first demo booking was confirmed in 1 min 50 s in the technical trial. **Independent first-time setup remains unverified** ([measurement](nfr-results.md#december-31-technical-setup-and-first-booking), CD-34) |
 | NFR-7 Password storage | BCrypt only, no plain text | Met; accounts are in-memory demo accounts |
 
 NFR-1, NFR-2 and NFR-7 are the results of 2026-12-30 on `a225f54`. Two earlier versions were measured on 2026-12-28; their worst p95 were 249 ms and 493 ms, then 131 ms and 153 ms. Details: [nfr-results.md](nfr-results.md).
@@ -177,7 +177,7 @@ AI assistants were used throughout the project.
 
 | Part | Depends on |
 |---|---|
-| Setup time (NFR-6) | CD-33, CD-34 |
+| Independent first-time setup (NFR-6) | Setup guide merged in CD-33. Technical timings recorded in CD-34. Independent first-time setup remains open. |
 | Release version | CD-39. The acceptance (CD-38) was carried out on 2026-12-30, its review is open |
 | Final Milestone 3 flow figures | End of Milestone 3 |
 | Contributions of the new members | Merge of #61 and #63, CD-41 |
