@@ -167,6 +167,19 @@ class WeeklyReservationTest {
                     .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
         }
     }
+ // B5: Closed room checked for 3 weeks -> every week shows Room is closed, nothing saved
+    @Test
+    void closedRoomShowsRoomIsClosedForAllThreeWeeks() throws Exception {
+        Room closed = rooms.save(new Room("Closed Room", false));
+
+        send("/api/reservations/weekly/check", "aylin",
+                "{\"roomId\": %d, \"date\": \"%s\", \"start\": \"10:00\", \"end\": \"11:00\", \"weeks\": 3}"
+                        .formatted(closed.getId(), TODAY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].problem", contains("Room is closed", "Room is closed", "Room is closed")));
+
+        assertThat(reservations.count()).isZero();
+    }
 
     private void setTime(String time) {
         ZoneId zone = ZoneId.systemDefault();
