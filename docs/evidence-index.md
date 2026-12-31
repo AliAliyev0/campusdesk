@@ -1,6 +1,6 @@
 # Evidence Index — CampusDesk
 
-**2026-12-31.** The row marked *Open* is completed with the release (CD-39).
+**2026-12-31**, release v1.0.0.
 
 | Topic | Evidence | Status |
 |---|---|---|
@@ -24,4 +24,4 @@
 | Reviews with the Product Owner | [meetings/](meetings/README.md) | [Release review](meetings/release-acceptance-v1.0.0.md) (CD-38) carried out on 2026-12-30, checked by Jalil on 2026-12-31 |
 | Reports | [interim-report.md](reports/interim-report.md), [final-report.md](reports/final-report.md) | Done |
 | Setup guide and independent setup | [INSTALL.md](../INSTALL.md), [reset-demo.sh](../scripts/reset-demo.sh), [timed trial](reports/nfr-results.md#december-31-technical-setup-and-first-booking) | Guide done; no first-time user has tried it |
-| Release | Tag `v1.0.0`, its commit and its green CI run; [release notes](releases/v1.0.0.md) | *Open* |
+| Release | Tag [`v1.0.0`](https://github.com/AliAliyev0/campusdesk/releases/tag/v1.0.0) on commit `5cded21`, CI run [53008913433](https://github.com/AliAliyev0/campusdesk/actions/runs/53008913433); [release notes](releases/v1.0.0.md) | Done |
