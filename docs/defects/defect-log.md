@@ -51,14 +51,14 @@ All three defects have the same pattern: **the part was checked only where it wo
 
 It is already applied to the coverage limit (CD-30, PR #36), which was run with one test class only and failed at 18 %, and to the booking load test (CD-36), which exits with 1 on rejected bookings.
 
-## 5. Open defects
+## 5. Findings of PO review #2
 
-Found in PO review #2 on 2026-12-19 (`docs/meetings/2026-12-19-po-review-2.md`). None blocks the intended use. The campus view (CD-55) asks before cancelling, so F-1 only remains on the plain pages (`/rooms.html`). F-3 is solved: since CD-43 the plain pages show a closed room as *Closed*, and so does the campus view.
+Found in PO review #2 on 2026-12-19 (`docs/meetings/2026-12-19-po-review-2.md`). None blocks the intended use. The campus view (CD-55) asks before cancelling, and since CD-41 the plain pages (`/rooms.html`) ask too. All five findings are fixed. F-3 is solved: since CD-43 the plain pages show a closed room as *Closed*, and so does the campus view.
 
 | Finding | Defect | Severity | Item |
 |---|---|---|---|
-| F-1 | *Cancel booking* cancels without asking for confirmation | Medium | CD-41 |
+| F-1 | *Cancel booking* cancels without asking for confirmation | Medium | CD-41 (fixed: `be5ce82`, `d5abb47`) |
 | F-2 | Reservations stay Confirmed after their end time | Medium | CD-42 (fixed: `f8ddb82`, `aea46f5`) |
 | F-3 | Slots of a closed room are shown as "Free" | Low | Solved by CD-43 |
-| F-4 | Closed-room message differs from the SRS | Low | CD-41 |
+| F-4 | Closed-room message differs from the SRS | Low | CD-41 (fixed: `50f32ec`) |
 | F-5 | Old error message stays after a cancellation | Low | Solved by the redesign: the message is replaced (checked 2026-12-29) |

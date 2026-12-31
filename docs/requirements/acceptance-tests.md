@@ -29,4 +29,3 @@ AT-4 was written before the admin view (CD-28) and failed until it existed.
 ## Not covered
 
 - The pages themselves, that is the campus view (`static/campus/`) and the plain pages (`availability.js`, `admin.js`): the tests use the same requests as the pages, but do not click in a browser. The plain pages were checked by hand in the PO reviews. For the campus view, `CampusFilesTest` only checks that all its files exist and can be opened.
-- The wording of the message for a closed room. It still differs from the SRS (CD-41).

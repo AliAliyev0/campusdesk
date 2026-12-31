@@ -78,7 +78,8 @@ Set `CAMPUSDESK_TIME_ZONE` to use a different IANA time zone in Compose.
 ## Cancel and rebook
 
 Sign in as a student to see your own reservations. A confirmed reservation can
-be cancelled until one hour before its start, inclusive. The cancelled entry
+be cancelled until one hour before its start, inclusive. **Cancel booking** first asks:
+**Yes, cancel it** cancels, **Keep booking** changes nothing. The cancelled entry
 moves to **Past bookings**, and the schedule is refreshed so another student can book
 the interval. When an admin cancels a coming reservation, it stays in your list with
 *Cancelled by the admin* and the reason until its time is over.

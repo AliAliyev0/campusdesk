@@ -104,7 +104,7 @@ public class ReservationBookingService {
     private void checkDate(Room room, String studentUsername, LocalDate date, LocalTime start, LocalTime end,
             LocalDateTime now) {
         if (!room.isOpen()) {
-            throw new ReservationRuleViolation("This room is closed for booking.");
+            throw new ReservationRuleViolation("Room is closed");
         }
         closures.findApplying(room.getId(), date).stream().findFirst().ifPresent(closure -> {
             throw new ReservationRuleViolation("This room is closed on this day: " + closure.getReason());
