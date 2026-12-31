@@ -131,7 +131,7 @@ Known limitations:
 |---|---|---|
 | Jalil Guliyev | Developer | Application skeleton, domain model, overlap and opening-hours rules, availability view, reservation and cancellation flow, concurrency, quota, diagrams, reviews |
 | Ali Aliyev | Product Owner, QA, DevOps | Requirements, change request, duration and cancellation rules, CI/CD, admin view, the nine features of CR-2, campus view, integration and acceptance tests, NFR measurements, defect log, rollback |
-| Tahircan Sert | Joined 2026-12-27 | Setup guide and reset script (CD-33, PR #61), automatic status *Completed* (CD-42, PR #63); both in review. **To complete** |
+| Tahircan Sert | Joined 2026-12-27 | Setup guide and script that resets the demo data (CD-33, PR #61); automatic status *Completed* with its integration tests, and the check-in time in past bookings (CD-42, PR #63). Both are in review |
 | Furkan Metin | Joined 2026-12-27 | **To complete:** planned CD-41 |
 
 ### What each member learned
@@ -146,7 +146,15 @@ Known limitations:
 
 The figures of section 8 show both points. The median review wait in Milestone 2 was 38 h 25 min. 23 pull requests were merged without a peer approval; the later review of 21 of them found two bugs in the code.
 
-The other members: **To complete.**
+**Jalil Guliyev.** "I prepared the first structure with Spring Boot and PostgreSQL, the room and reservation model, and the flow in which a student chooses a room, books and cancels. I wrote tests for the opening hours, overlapping reservations and the daily limit.
+
+"I learned that two requests at the same moment can both see the room as free, and that locking in the database is needed to prevent this. The hardest part was to check that parallel requests and the daily limit work correctly together. Next time I would add these scenarios to the integration tests at the beginning of the project."
+
+**Tahircan Sert.** "I learned to work test-first in a real project with Spring Boot and PostgreSQL, to isolate scheduled jobs in tests with a clock and a property, and to handle branches and merge conflicts in Git.
+
+"The hardest parts were the Docker and WSL installation on Windows, the conflicts in documents such as `cycles.md` when I merged `dev`, and adding the setting for the scheduled job to the other tests. Next time I would plan that setting and the document updates from the start, and check earlier after a merge."
+
+**Furkan Metin: To complete.**
 
 ### Use of AI assistance
 
@@ -160,6 +168,7 @@ AI assistants were used throughout the project.
 | GitHub and Linear | Creating and checking pull requests, submitting approvals and merging on a member's instruction, updating the board |
 | Release acceptance | Clicking through the steps; the Product Owner decided on the results |
 
+- **Jalil** used an assistant for the reservation code and its tests (reservation rules, parallel requests, daily limit), for the stakeholder analysis and the diagrams, to investigate test failures and to check pull requests. Some of Jalil's GitHub approvals were submitted by the assistant on Jalil's instruction.
 - **Checked by** automated tests and CI, reviews by team members and trials in the browser. Decisions on scope, rules and design were made by the team.
 - **Corrected:** three analysed defects found in code review (section 9), and several interface designs that the Product Owner rejected.
 - Each member remains responsible for explaining their own part.
@@ -171,9 +180,9 @@ AI assistants were used throughout the project.
 | Setup time (NFR-6) | CD-33, CD-34 |
 | Release version | CD-39. The acceptance (CD-38) was carried out on 2026-12-30, its review is open |
 | Final Milestone 3 flow figures | End of Milestone 3 |
-| Contributions of the new members | Their work |
-| Use of AI assistance: confirm or correct the table in section 10 | Jalil, Tahircan, Furkan |
-| What the other members learned | Jalil, Tahircan, Furkan |
+| Contributions of the new members | Merge of #61 and #63, CD-41 |
+| Use of AI assistance: confirm or correct the table in section 10 | Tahircan, Furkan |
+| What Furkan learned | Furkan |
 
 ## Appendix: demo plan (15 minutes)
 
