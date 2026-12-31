@@ -6,7 +6,7 @@
 |---|---|
 | Date | 2026-12-30, 14:52 to 14:59; step 14 ended at 15:15 |
 | Participants | Ali Aliyev (Product Owner, as the client). Jalil Guliyev did not take part |
-| Check by Jalil (CD-38) | A joint walkthrough did not take place. On 2026-12-31 Jalil repeated steps 7 to 9, then checked `dev` independently and reported 16 passed tests. The Product Owner accepted this in place of the walkthrough |
+| Check by Jalil (CD-38) | A joint walkthrough did not take place. On 2026-12-31 Jalil first replayed steps 2 to 9, then checked `dev` at `1984922` independently: 16 tests passed (4 acceptance and 12 completion tests). The Product Owner accepted this in place of the walkthrough |
 | Version | `dev` at `a225f54` |
 | Tests | 231 automated tests pass on `a225f54` |
 | Browser | Chromium 156, page size 1280 × 800 |

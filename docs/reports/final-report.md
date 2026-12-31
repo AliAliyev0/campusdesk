@@ -179,7 +179,8 @@ AI assistants were used throughout the project.
 |---|---|
 | Independent first-time setup (NFR-6) | Setup guide merged in CD-33. Technical timings recorded in CD-34. Independent first-time setup remains open. |
 | Release version | The tag `v1.0.0` is set after this report is merged (CD-39). The acceptance (CD-38) is finished |
-| Milestone 3 flow figures | Final for the 24 finished items. CD-34, CD-39 and CD-40 were still in work, CD-41 is deferred |
+| Milestone 3 flow figures | Final for the 24 finished items. CD-34 and CD-39 were still *To do*, CD-40 was *In Progress*, CD-41 is deferred |
+| Rehearsal of the demo (CD-40) | Not recorded yet ([demo script](demo-script.md)) |
 | Use of AI assistance (section 10) | Not yet confirmed by Tahircan and Furkan |
 | What Furkan learned | Not received |
 
