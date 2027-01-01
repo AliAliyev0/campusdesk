@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in – Admin panel – CampusDesk</title>
+    <link rel="icon" href="data:,">
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/pages.css">
+    <script src="/account.js" type="module"></script>
+</head>
+<body class="office">
+    <button id="language" class="language" type="button" hidden></button>
+    <div class="about">
+        <p class="brand">CampusDesk</p>
+        <p class="claim">Admin panel</p>
+        <p>Rooms, reservations, student accounts and usage.</p>
+    </div>
+    <div class="entry">
+        <main>
+            <h1>Admin sign-in</h1>
+            <p class="lead">Only for the facilities office.</p>
+            <form method="post" action="/admin/login" data-next="/admin">
+                <input name="_csrf" type="hidden" value="{{csrf}}">
+                <label for="username">Username</label>
+                <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required
+                       autofocus>
+                <label for="password">Password</label>
+                <div class="password">
+                    <input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none"
+                           spellcheck="false" required aria-describedby="problem">
+                    <button class="reveal" type="button" aria-label="Show the password" aria-pressed="false" hidden>
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+                            <path class="strike" d="M4 4l16 16"/>
+                        </svg>
+                    </button>
+                </div>
+                <p id="problem" class="problem" role="alert">{{error}}</p>
+                <div class="actions">
+                    <button class="solid" type="submit">Sign in</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</body>
+</html>

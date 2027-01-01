@@ -5,9 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Page not available – CampusDesk</title>
     <link rel="icon" href="data:,">
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/pages.css">
+    <script type="module">
+        // In the admin panel, the links lead back to the panel.
+        if (location.pathname.startsWith('/admin')) {
+            const [start, signIn] = document.querySelectorAll('.actions a');
+            document.querySelector('.brand').href = start.href = '/admin';
+            start.textContent = 'Go to the admin panel';
+            signIn.href = '/admin/login';
+        }
+    </script>
+    <script src="/language.js" type="module"></script>
 </head>
 <body class="failure">
+    <button id="language" class="language" type="button" hidden></button>
     <a class="brand" href="/">CampusDesk</a>
     <main>
         <h1>This page is not available.</h1>

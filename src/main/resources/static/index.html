@@ -3,41 +3,86 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>CampusDesk</title>
-    <script>
-        // Without WebGL 2 or on a small screen the campus cannot be shown. The plain pages open instead.
-        if (innerWidth < 900 || !document.createElement('canvas').getContext('webgl2')) {
-            location.replace('/rooms.html');
-        }
-    </script>
-    <link rel="stylesheet" href="/campus/campus.css">
-    <link rel="stylesheet" href="/campus/usage.css">
-    <link rel="stylesheet" href="/campus/admin.css">
-    <link rel="stylesheet" href="/campus/student-lists.css">
-    <link rel="stylesheet" href="/campus/student-rooms.css">
+    <title>Book a room – CampusDesk</title>
+    <link rel="icon" href="data:,">
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <script type="importmap">{ "imports": { "three": "/vendor/three/three.module.min.js" } }</script>
-    <script src="/campus/app.js" type="module"></script>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/availability.js" type="module"></script>
 </head>
-<body data-shade="" data-tone="dark">
-    <div id="campus"></div>
-    <div id="shade-bottom" class="shade"></div>
-    <div id="shade-left" class="shade"></div>
-    <div id="shade-top" class="shade"></div>
-    <div id="warmth"></div>
-    <div id="signs"></div>
-    <header>
-        <a class="brand" href="#rooms">CampusDesk</a>
-        <nav id="pages" aria-label="Pages"></nav>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/">CampusDesk</a>
+        <nav class="site-nav" aria-label="Pages">
+            <a href="/" aria-current="page">Book a room</a>
+            <a id="history-link" href="/history.html">My bookings</a>
+            <a id="profile-link" href="/profile.html">My account</a>
+        </nav>
+        <div class="account">
+            <span id="account-name"></span>
+            <button id="sign-out" class="quiet" type="button" hidden>Sign out</button>
+            <button id="language" class="quiet" type="button" hidden></button>
+        </div>
     </header>
     <main>
-        <a id="back" class="outline" href="#rooms" hidden>Back to rooms</a>
-        <div id="top" hidden></div>
-        <section id="side" hidden></section>
-        <section id="dock" hidden></section>
+        <section id="notifications" aria-label="Notifications" aria-live="polite" hidden><ul></ul></section>
+        <h1>Book a room</h1>
+        <p class="lead">Choose a day and how long you need the room. Then click a time. In rooms with seats, you choose your seat on a plan.</p>
+
+        <div class="choices">
+            <div class="day-bar">
+                <button id="earlier" class="step" type="button" aria-label="Earlier days">‹</button>
+                <div id="days" class="days" role="group" aria-label="Day"></div>
+                <button id="later" class="step" type="button" aria-label="Later days">›</button>
+                <label class="other-day">Another day <input id="other-day" type="date"></label>
+            </div>
+            <fieldset id="lengths" class="lengths">
+                <legend>How long</legend>
+                <label><input type="radio" name="length" value="30"><span>30 min</span></label>
+                <label><input type="radio" name="length" value="60" checked><span>1 h</span></label>
+                <label><input type="radio" name="length" value="90"><span>1.5 h</span></label>
+                <label><input type="radio" name="length" value="120"><span>2 h</span></label>
+            </fieldset>
+        </div>
+
+        <h2 id="day-title" class="day-title"></h2>
+        <p id="load-notice" class="notice" role="status">Loading the rooms…</p>
+        <div id="rooms" class="rooms"></div>
+        <p id="help" class="muted small help" hidden></p>
     </main>
-    <div id="toast"></div>
-    <p id="live" class="unseen" role="status" aria-live="polite"></p>
-    <noscript><a href="/login">CampusDesk needs JavaScript.</a></noscript>
+
+    <dialog id="booking" aria-labelledby="booking-title">
+        <form>
+            <h2 id="booking-title" tabindex="-1"></h2>
+            <dl class="facts">
+                <dt>Room</dt><dd id="chosen-room"></dd>
+                <dt>Day</dt><dd id="chosen-day"></dd>
+                <dt>Time</dt><dd id="chosen-time"></dd>
+                <dt id="chosen-seat-label">Seat</dt><dd id="chosen-seat"></dd>
+            </dl>
+            <fieldset id="seats" class="seats" aria-describedby="seats-help">
+                <legend>Choose a seat</legend>
+                <p id="board" class="board">Board</p>
+                <div id="plan" class="plan"></div>
+                <p id="seats-help" class="muted small">Crossed-out seats are taken at this time.</p>
+            </fieldset>
+            <label id="repeat" class="field">Repeat
+                <select id="weeks">
+                    <option value="1">Only this day</option>
+                    <option value="2">Every week, 2 weeks</option>
+                    <option value="3">Every week, 3 weeks</option>
+                    <option value="4">Every week, 4 weeks</option>
+                </select>
+            </label>
+            <ul id="series" class="series" hidden></ul>
+            <p id="hint" class="muted small"></p>
+            <p id="notice" class="notice" role="status"></p>
+            <div class="dialog-actions">
+                <button id="close" type="button">Close</button>
+                <button id="submit" class="primary" type="submit"></button>
+                <a id="done-link" class="button primary" href="/history.html" hidden>See my bookings</a>
+            </div>
+        </form>
+    </dialog>
 </body>
 </html>
