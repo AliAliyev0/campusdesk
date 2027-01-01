@@ -87,7 +87,7 @@ Nobody registers. The university gives every student a student number, an e-mail
 If a student forgets the password, the office issues a new temporary one with **New password**. The student signs in with
 it and chooses a password again; reservations and details are kept. The office can also deactivate a student who left.
 Both sign the student out at once. A student who changes the password stays signed in there and is signed out everywhere
-else. After 10 wrong passwords in a row, that username cannot sign in for 5 minutes. Passwords are stored only as BCrypt hashes in the table `accounts`. No e-mail is sent, so the
+else. After 10 wrong passwords in a row, that username cannot sign in for 5 minutes. A browser that has signed in to the account before is counted on its own, so a stranger cannot keep its owner out. Passwords are stored only as BCrypt hashes in the table `accounts`. No e-mail is sent, so the
 office hands over the temporary passwords itself.
 
 | Setting | Meaning |

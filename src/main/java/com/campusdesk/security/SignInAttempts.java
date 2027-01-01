@@ -7,7 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Stops guessing: after {@link #LIMIT} wrong passwords in a row, a username cannot sign in for {@link #PAUSE}. Names
+ * Stops guessing: after {@link #LIMIT} wrong passwords in a row, a username cannot sign in for {@link #PAUSE}. Each
+ * browser that has signed in to the account before has its own count ({@link KnownBrowsers}); all others share one. Names
  * without an account are counted too, so that the answer does not show which ones exist.
  */
 class SignInAttempts {
@@ -18,9 +19,9 @@ class SignInAttempts {
     private static final int MAX_NAMES = 10_000;
 
     private final Clock clock;
-    private final Map<String, Failures> failures = new LinkedHashMap<>() {
+    private final Map<Source, Failures> failures = new LinkedHashMap<>() {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Failures> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<Source, Failures> eldest) {
             return size() > MAX_NAMES;
         }
     };
@@ -29,20 +30,24 @@ class SignInAttempts {
         this.clock = clock;
     }
 
-    synchronized boolean arePaused(String username) {
-        Failures found = failures.get(username);
+    synchronized boolean arePaused(Source source) {
+        Failures found = failures.get(source);
         return found != null && found.count() >= LIMIT && clock.instant().isBefore(found.last().plus(PAUSE));
     }
 
-    synchronized void failed(String username) {
+    synchronized void failed(Source source) {
         Instant now = clock.instant();
-        Failures before = failures.remove(username);
+        Failures before = failures.remove(source);
         boolean goesOn = before != null && now.isBefore(before.last().plus(PAUSE));
-        failures.put(username, new Failures(goesOn ? before.count() + 1 : 1, now));
+        failures.put(source, new Failures(goesOn ? before.count() + 1 : 1, now));
     }
 
-    synchronized void succeeded(String username) {
-        failures.remove(username);
+    synchronized void succeeded(Source source) {
+        failures.remove(source);
+    }
+
+    /** Who tries: the username, and the mark of a known browser or an empty text. */
+    record Source(String username, String browser) {
     }
 
     private record Failures(int count, Instant last) {

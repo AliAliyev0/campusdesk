@@ -38,7 +38,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfException;
@@ -60,6 +62,7 @@ public class SecurityConfiguration {
     @Order(1)
     SecurityFilterChain adminPanel(HttpSecurity http, PasswordEncoder encoder, InMemoryUserDetailsManager adminAccounts,
             Clock clock) throws Exception {
+        KnownBrowsers browsers = new KnownBrowsers(ADMIN_LOGIN);
         HttpSessionSecurityContextRepository signIn = new HttpSessionSecurityContextRepository();
         signIn.setSpringSecurityContextKey("ADMIN_SECURITY_CONTEXT");
         HttpSessionCsrfTokenRepository csrfToken = new HttpSessionCsrfTokenRepository();
@@ -78,7 +81,8 @@ public class SecurityConfiguration {
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                                 PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
                         .accessDeniedHandler(SecurityConfiguration::deny))
-                .formLogin(login -> login.loginPage(ADMIN_LOGIN).defaultSuccessUrl("/admin", true)
+                .formLogin(login -> login.loginPage(ADMIN_LOGIN).successHandler(rememberAndOpen("/admin", browsers))
+                        .authenticationDetailsSource(request -> markOf(request, browsers))
                         .failureHandler(returnTo(ADMIN_LOGIN)).permitAll())
                 .logout(logout -> logout.logoutUrl("/admin/logout").logoutSuccessUrl(ADMIN_LOGIN)
                         .invalidateHttpSession(false))
@@ -89,6 +93,7 @@ public class SecurityConfiguration {
     @Order(2)
     SecurityFilterChain studentSite(HttpSecurity http, AccountRepository accounts, PasswordEncoder encoder,
             UserDetailsService studentAccounts, Clock clock) throws Exception {
+        KnownBrowsers browsers = new KnownBrowsers(STUDENT_LOGIN);
         return http
                 .authenticationManager(accounts(studentAccounts, encoder, clock))
                 .authorizeHttpRequests(requests -> requests
@@ -116,7 +121,8 @@ public class SecurityConfiguration {
                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                                 PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
                         .accessDeniedHandler(SecurityConfiguration::deny))
-                .formLogin(login -> login.loginPage(STUDENT_LOGIN).defaultSuccessUrl("/", true)
+                .formLogin(login -> login.loginPage(STUDENT_LOGIN).successHandler(rememberAndOpen("/", browsers))
+                        .authenticationDetailsSource(request -> markOf(request, browsers))
                         .failureHandler(returnTo(STUDENT_LOGIN)).permitAll())
                 .addFilterBefore(new AccountStateFilter(accounts), AuthorizationFilter.class)
                 .logout(logout -> logout.logoutSuccessUrl("/").invalidateHttpSession(false))
@@ -144,21 +150,35 @@ public class SecurityConfiguration {
                 page + (problem instanceof LockedException ? "?paused" : "?error"));
     }
 
+    private static AuthenticationSuccessHandler rememberAndOpen(String home, KnownBrowsers browsers) {
+        return (request, response, signedIn) -> {
+            browsers.remember(request, response, signedIn.getName());
+            response.sendRedirect(home);
+        };
+    }
+
+    private static String markOf(HttpServletRequest request, KnownBrowsers browsers) {
+        String username = request.getParameter(UsernamePasswordAuthenticationFilter.SPRING_SECURITY_FORM_USERNAME_KEY);
+        return username == null ? "" : browsers.markOf(request, username);
+    }
+
     private static AuthenticationManager accounts(UserDetailsService accounts, PasswordEncoder encoder, Clock clock) {
         SignInAttempts attempts = new SignInAttempts(clock);
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(accounts) {
             @Override
             public Authentication authenticate(Authentication request) {
-                String username = request.getName().strip().toLowerCase(Locale.ROOT);
-                if (attempts.arePaused(username)) {
+                SignInAttempts.Source source = new SignInAttempts.Source(
+                        KnownBrowsers.account(request.getName()),
+                        request.getDetails() instanceof String browser ? browser : "");
+                if (attempts.arePaused(source)) {
                     throw new LockedException("Too many wrong passwords");
                 }
                 try {
                     Authentication signedIn = super.authenticate(request);
-                    attempts.succeeded(username);
+                    attempts.succeeded(source);
                     return signedIn;
                 } catch (BadCredentialsException wrong) {
-                    attempts.failed(username);
+                    attempts.failed(source);
                     throw wrong;
                 }
             }
