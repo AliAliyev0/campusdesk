@@ -185,17 +185,18 @@ CR-3 replaced working software of the same week. The 3D campus view (CD-55) show
 CampusDesk is **one** Spring Boot application with a PostgreSQL database. The pages are static files that only talk to the server through the REST API.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Browser
+        direction LR
         S["Student pages<br/>HTML, CSS, JavaScript"]
-        A["Admin panel<br/>/admin"]
+        A["Admin panel, /admin<br/>HTML, CSS, JavaScript"]
     end
     subgraph App["Spring Boot application"]
-        SEC["Security<br/>two separate sign-ins, CSRF,<br/>pause after wrong passwords"]
-        API["REST controllers<br/>/api, /api/admin"]
-        SVC["Services<br/>booking, cancellation, check-in,<br/>waiting list, accounts, usage"]
-        RULES["Rule classes<br/>duration, opening hours, period,<br/>quota, cancellation, check-in"]
-        JOBS["Scheduled jobs<br/>reminder, release, Completed"]
+        SEC["Security: two separate sign-ins, CSRF token,<br/>pause after wrong passwords"]
+        API["REST controllers: /api and /api/admin"]
+        SVC["Services: booking, cancellation, check-in,<br/>waiting list, accounts, usage"]
+        RULES["Rule classes: duration, opening hours,<br/>period, quota, cancellation, check-in"]
+        JOBS["Scheduled jobs: reminder,<br/>release, Completed"]
     end
     DB[("PostgreSQL<br/>Flyway V1 to V13")]
     S --> SEC
@@ -216,24 +217,50 @@ flowchart LR
 ### 5.2 Use cases
 
 <!--diagram:use-case:1-->
+
 *Figure 15. Use cases. Source: [use-case.md](../diagrams/use-case.md).*
 
 ### 5.3 Classes
 
 <!--diagram:booking-class:1-->
+
 *Figure 16. Classes of the booking. Source: [booking-class.md](../diagrams/booking-class.md).*
 
 ### 5.4 States of a reservation
 
 <!--diagram:reservation-state:1-->
+
 *Figure 17. States. Source: [reservation-state.md](../diagrams/reservation-state.md).*
 
 ### 5.5 How a booking runs
 
 The order of the steps matters: first the checks that need no lock, then the lock of the student's day, then the lock of the room. All transactions take the locks in this order, so they cannot block each other forever.
 
-<!--diagram:booking-sequences:1-->
-*Figure 18. A successful booking. The rejected booking and the first sign-in are in [booking-sequences.md](../diagrams/booking-sequences.md).*
+```mermaid
+sequenceDiagram
+    actor Student
+    participant API as Security and controller
+    participant Service as Booking service
+    participant DB as PostgreSQL
+
+    Student->>API: Book room, seat, day, start, end
+    API->>Service: reserve(...) for the signed-in student
+    Service->>Service: Check length and opening hours
+    Service->>DB: Lock the day of this student
+    Service->>DB: Lock the room
+    Note over Service,DB: Other bookings of this student and day, or of this room, wait here
+    Service->>Service: Check seat, open room, 60 days, closed days, time not over
+    Service->>DB: Count the reservations of the day (fewer than 2)
+    Service->>DB: Look for overlaps of the room or seat, and for another room
+    alt A rule is broken
+        Service-->>Student: Reason, nothing is stored
+    else All rules hold
+        Service->>DB: Store as Confirmed, end of the transaction
+        Service-->>Student: 201 Created, Confirmed
+    end
+```
+
+*Figure 18. A booking with its two locks. The full diagrams with all classes are in [booking-sequences.md](../diagrams/booking-sequences.md).*
 
 ### 5.6 A reservation from booking to end
 
@@ -332,16 +359,20 @@ The Product Owner accepted v1.0.0 on 2026-12-30 after 20 steps with the expected
 ### 7.1 Pipeline
 
 ```mermaid
-flowchart LR
-    P["Push or<br/>pull request"] --> B["Build<br/>mvn verify"]
-    B --> T["342 tests<br/>PostgreSQL in Testcontainers"]
-    T --> C["Coverage<br/>at least 80 % of rule lines"]
-    C --> I["Docker image<br/>tag = commit"]
-    I --> D["Deploy to<br/>test environment"]
-    D --> H["Health check"]
-    H --> G["Publish image<br/>only dev and main"]
-    T -. "a test fails" .-> X["Merge is blocked"]
-    H -. "not healthy" .-> Y["Nothing is published"]
+flowchart TB
+    subgraph one["Job build: every push and pull request"]
+        direction LR
+        P["Push or<br/>pull request"] --> B["Build with Maven"]
+        B --> T["342 tests, with<br/>PostgreSQL in containers"]
+        T --> C["Coverage: at least 80 %<br/>of the rule lines"]
+    end
+    subgraph two["Job deploy-test: only after green tests"]
+        direction LR
+        I["Docker image,<br/>tag = commit"] --> D["Deploy to the<br/>test environment"]
+        D --> H["Health check"]
+        H --> G["Publish the image,<br/>only dev and main"]
+    end
+    one -- "a failed test blocks the merge" --> two
 ```
 
 *Figure 19. The pipeline, defined in [ci.yml](../../.github/workflows/ci.yml).*
@@ -818,4 +849,4 @@ The owner is the person in charge of the item in Linear. Several people can have
 | CD-62 | Booking limits and fixes from the full check | Jalil | CR-3 | #71, #72 | Done |
 | CD-63 | Update SRS, acceptance tests and final report | Ali | CR-3 | – | In progress |
 
-CD-1 is not part of the plan and was cancelled. CD-63 belongs to Ali on the board; the documents were written by Jalil.
+CD-1, *Get familiar with Linear*, is not part of the plan and was cancelled. CD-63 belongs to Ali on the board; the documents were written by Jalil.
