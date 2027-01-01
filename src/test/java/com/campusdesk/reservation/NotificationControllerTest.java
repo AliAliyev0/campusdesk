@@ -188,7 +188,8 @@ class NotificationControllerTest {
     }
 
     private ResultActions cancel(Long id, String actor, String role, String body) throws Exception {
-        return mvc.perform(post("/api/reservations/{id}/cancel", id).with(csrf()).with(user(actor).roles(role))
+        String area = role.equals("ADMIN") ? "/api/admin" : "/api";
+        return mvc.perform(post(area + "/reservations/{id}/cancel", id).with(csrf()).with(user(actor).roles(role))
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 

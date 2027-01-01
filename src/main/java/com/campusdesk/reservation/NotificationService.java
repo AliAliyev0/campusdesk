@@ -113,20 +113,22 @@ public class NotificationService {
         }).orElse(false);
     }
 
-    public record UnreadNotification(Long id, Notification.Kind kind, Long roomId, String roomName, LocalDate date,
+    public record UnreadNotification(Long id, Notification.Kind kind, Long roomId, String roomName, Integer seat,
+            boolean seats, LocalDate date,
             @JsonFormat(pattern = "HH:mm") LocalTime start, @JsonFormat(pattern = "HH:mm") LocalTime end,
             CancellationReason cancellationReason, String cancellationNote, String closedReason) {
 
         private static UnreadNotification of(Long id, WaitingEntry entry) {
             return new UnreadNotification(id, Notification.Kind.TimeFree, entry.getRoom().getId(),
-                    entry.getRoom().getName(), entry.getDate(), entry.getStartTime(), entry.getEndTime(), null, null,
+                    entry.getRoom().getName(), null, entry.getRoom().hasSeats(), entry.getDate(), entry.getStartTime(), entry.getEndTime(), null, null,
                     null);
         }
 
         private static UnreadNotification of(Notification notification, String closedReason) {
             Reservation reservation = notification.getReservation();
             return new UnreadNotification(notification.getId(), notification.getKind(),
-                    reservation.getRoom().getId(), reservation.getRoom().getName(), reservation.getDate(), reservation.getStartTime(),
+                    reservation.getRoom().getId(), reservation.getRoom().getName(), reservation.getSeat(),
+                    reservation.getRoom().hasSeats(), reservation.getDate(), reservation.getStartTime(),
                     reservation.getEndTime(), reservation.getCancellationReason(), reservation.getCancellationNote(),
                     closedReason);
         }

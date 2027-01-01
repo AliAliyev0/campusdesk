@@ -206,6 +206,7 @@ class RoomClosureTest {
 
     private ResultActions availability(Room room, int day) throws Exception {
         return mvc.perform(get("/api/rooms/{id}/availability", room.getId())
-                .param("date", TODAY.plusDays(day).toString()));
+                .param("date", TODAY.plusDays(day).toString())
+                .with(user("aylin").roles("STUDENT")));
     }
 }

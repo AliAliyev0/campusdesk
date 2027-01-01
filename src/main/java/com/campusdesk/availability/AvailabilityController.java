@@ -22,7 +22,7 @@ public class AvailabilityController {
         this.availability = availability;
     }
 
-    @GetMapping("/api/rooms")
+    @GetMapping({"/api/rooms", "/api/admin/rooms"})
     public List<RoomSummary> listRooms() {
         return availability.listRooms();
     }

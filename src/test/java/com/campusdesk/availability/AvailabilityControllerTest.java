@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,7 +46,7 @@ class AvailabilityControllerTest {
         rooms.save(new Room("Study Room B", false));
         Room studyRoom = rooms.save(new Room("Study Room A", true));
 
-        mvc.perform(get("/api/rooms"))
+        mvc.perform(get("/api/rooms").with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].id").value(studyRoom.getId().intValue()))
@@ -108,7 +109,8 @@ class AvailabilityControllerTest {
 
     @Test
     void unknownRoomReturnsNotFound() throws Exception {
-        mvc.perform(get("/api/rooms/{id}/availability", Long.MAX_VALUE).param("date", DATE.toString()))
+        mvc.perform(get("/api/rooms/{id}/availability", Long.MAX_VALUE).param("date", DATE.toString())
+                .with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isNotFound());
     }
 
@@ -116,12 +118,14 @@ class AvailabilityControllerTest {
     void malformedDateReturnsBadRequest() throws Exception {
         Room room = rooms.save(new Room("Study Room A", true));
 
-        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", "tomorrow"))
+        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", "tomorrow")
+                .with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isBadRequest());
     }
 
     private ResultActions availability(Room room) throws Exception {
-        return mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", DATE.toString()));
+        return mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", DATE.toString())
+                .with(user("aylin").roles("STUDENT")));
     }
 
     private void expectSlot(ResultActions result, int index, String start, String end, boolean booked)

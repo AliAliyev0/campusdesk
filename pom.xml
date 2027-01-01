@@ -118,6 +118,7 @@
                         <configuration>
                             <includes>
                                 <include>com/campusdesk/reservation/rules/*</include>
+                                <include>com/campusdesk/account/AccountService*</include>
                                 <include>com/campusdesk/admin/UsageStatisticsService*</include>
                                 <include>com/campusdesk/admin/RoomClosureService*</include>
                                 <include>com/campusdesk/admin/ClosingEffectService*</include>

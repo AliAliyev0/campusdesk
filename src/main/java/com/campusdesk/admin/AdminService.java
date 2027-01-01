@@ -4,8 +4,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+import com.campusdesk.account.Account;
+import com.campusdesk.account.AccountRepository;
 import com.campusdesk.reservation.Reservation;
 import com.campusdesk.reservation.ReservationRepository;
 import com.campusdesk.reservation.ReservationStatus;
@@ -29,16 +34,21 @@ public class AdminService {
     private final RoomRepository rooms;
     private final ClosingEffectService effect;
     private final WaitingListService waitingList;
+    private final AccountRepository accounts;
 
     public AdminService(ReservationRepository reservations, RoomRepository rooms, ClosingEffectService effect,
-            WaitingListService waitingList) {
+            WaitingListService waitingList, AccountRepository accounts) {
         this.reservations = reservations;
         this.rooms = rooms;
         this.effect = effect;
         this.waitingList = waitingList;
+        this.accounts = accounts;
     }
 
-    /** All reservations that match the given filters; a filter that is null is not applied (SR-13). */
+    /**
+     * All reservations that match the given filters; a filter that is null is not applied (SR-13).
+     * The details of the student are for the facilities office only. Demo accounts have none.
+     */
     @Transactional(readOnly = true)
     public List<AdminReservation> listReservations(Long roomId, LocalDate date, LocalDate from, LocalDate to,
             ReservationStatus status) {
@@ -61,7 +71,12 @@ public class AdminService {
         if (status != null) {
             filter = filter.and((reservation, query, criteria) -> criteria.equal(reservation.get("status"), status));
         }
-        return reservations.findAll(filter, TIME_ORDER).stream().map(AdminReservation::from).toList();
+        List<Reservation> found = reservations.findAll(filter, TIME_ORDER);
+        Map<String, Account> students = accounts.findByUsernameIn(
+                        found.stream().map(Reservation::getStudentUsername).collect(Collectors.toSet())).stream()
+                .collect(Collectors.toMap(Account::getUsername, Function.identity()));
+        return found.stream().map(reservation ->
+                AdminReservation.from(reservation, students.get(reservation.getStudentUsername()))).toList();
     }
 
     /**
@@ -80,16 +95,20 @@ public class AdminService {
         });
     }
 
-    public record AdminReservation(Long id, Long roomId, String roomName, String student, LocalDate date,
+    public record AdminReservation(Long id, Long roomId, String roomName, Integer seat, String student, String studentNumber,
+            String studentName, String phone,
+            LocalDate date,
             @JsonFormat(pattern = "HH:mm") LocalTime start, @JsonFormat(pattern = "HH:mm") LocalTime end,
             ReservationStatus status, CancellationReason cancellationReason, String cancellationNote,
             @JsonFormat(pattern = "HH:mm") LocalDateTime checkedInAt, boolean missed) {
 
-        private static AdminReservation from(Reservation reservation) {
+        private static AdminReservation from(Reservation reservation, Account account) {
             Room room = reservation.getRoom();
-            return new AdminReservation(reservation.getId(), room.getId(), room.getName(),
-                    reservation.getStudentUsername(), reservation.getDate(), reservation.getStartTime(),
-                    reservation.getEndTime(), reservation.getStatus(), reservation.getCancellationReason(),
+            return new AdminReservation(reservation.getId(), room.getId(), room.getName(), reservation.getSeat(),
+                    reservation.getStudentUsername(), account == null ? null : account.getStudentNumber(),
+                    account == null ? null : account.getFullName(), account == null ? null : account.getPhone(),
+                    reservation.getDate(),
+                    reservation.getStartTime(), reservation.getEndTime(), reservation.getStatus(), reservation.getCancellationReason(),
                     reservation.getCancellationNote(), reservation.getCheckedInAt(), reservation.isMissed());
         }
     }

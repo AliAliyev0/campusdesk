@@ -132,7 +132,8 @@ class CheckInControllerTest {
                 .andExpect(jsonPath("$[0].cancellationReason").isEmpty());
         mvc.perform(get("/api/admin/reservations").with(user("facilities").roles("ADMIN")))
                 .andExpect(jsonPath("$[0].missed").value(true));
-        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", TODAY.toString()))
+        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", TODAY.toString())
+                .with(user("aylin").roles("STUDENT")))
                 .andExpect(jsonPath("$.slots", hasSize(1)))
                 .andExpect(jsonPath("$.slots[0].booked").value(false));
         checkIn(id, "aylin", "STUDENT").andExpect(status().isUnprocessableEntity());
