@@ -27,7 +27,7 @@ The four planned capabilities work: availability, reservation, cancellation and 
 | Test-first cycles | 23 with separate Red and Green commits, at least one by each member | [cycles.md](../tdd/cycles.md) |
 | Requirements | 22 user, 39 system, 7 measurable quality requirements | [SRS v1.3](../requirements/srs.md) |
 | Requirement changes | 3, each with impact and approval | [change-log.md](../requirements/change-log.md) |
-| Work items | 63 on the board: 59 done, 2 in progress (this report and its documents), 2 cancelled | Appendix B |
+| Work items | 63 on the board: 60 done, 1 in progress (CD-40, because of the demo rehearsal), 2 cancelled | Appendix B |
 | Pull requests | 72: 71 merged, 48 of them with the approval of another member | Appendix A |
 | CI runs | 325: 260 green, 8 failed on purpose, 57 cancelled by a newer push | Section 7 |
 
@@ -603,7 +603,7 @@ We used Kanban: continuous flow, members pull work, and limits for work in progr
 
 ![Linear board with the items in progress and done](images/linear-issues.png)
 
-*Figure 20. The board on 2027-01-01: two items in progress, 59 done.*
+*Figure 20. The board on 2027-01-01, before CD-63 was finished at 23:12: two items in progress, 59 done.*
 
 ![The last items on the board](images/linear-done.png)
 
@@ -707,13 +707,13 @@ Before v1.1.0 Jalil also checked the whole application by hand and by reading th
 
 ## 11. Team and contributions
 
-The figures come from Git, GitHub and Linear on 2027-01-01, 22:45, before the pull request with this report. They show traceable work, not the value of a person.
+The figures come from Git and GitHub on 2027-01-01, 22:45, before the pull request with this report. Work items are counted by their owner in Linear at 23:12. They show traceable work, not the value of a person.
 
 | | Jalil Guliyev | Ali Aliyev | Tahircan Sert | Furkan Metin |
 |---|---:|---:|---:|---:|
 | Role | Full-stack developer | Product Owner, QA, DevOps | Developer | Developer |
 | In the team since | 2026-12-13 | 2026-12-13 | 2026-12-27 | 2026-12-27 |
-| Work items finished | 19 | 37 | 2 | 1, joint with Tahircan |
+| Work items finished, by owner | 18 | 39 | 2 | 1, joint with Tahircan |
 | Commits without merges | 31 | 135 | 11 | 4, joint with Tahircan |
 | Pull requests opened | 16 | 53 | 3 | 1, joint (#68) |
 | Pull requests of others approved | 29 | 19 | – | – |
@@ -1000,7 +1000,7 @@ The owner is the person in charge of the item in Linear. Several people can have
 | CD-31 | Fault-injection exercise on one rule | Ali | 3 | #37 | Done |
 | CD-32 | Defect log with three analysed defects | Ali | 3 | #38 | Done |
 | CD-33 | Setup guide, synthetic seed data and reset procedure | Tahircan | 3 | #61 | Done |
-| CD-34 | Independent setup attempt and fixes | Jalil | 3 | #66 | Done |
+| CD-34 | Independent setup attempt and fixes | Ali | 3 | #66 | Done |
 | CD-35 | Health check, logging and rollback rehearsal | Ali | 3 | #41 | Done |
 | CD-36 | NFR measurement checks | Ali | 3 | #39 | Done |
 | CD-37 | Process improvement #2 and bottleneck record | Ali | 3 | #42 | Done |
@@ -1029,6 +1029,6 @@ The owner is the person in charge of the item in Linear. Several people can have
 | CD-60 | Separate admin panel at /admin | Jalil | CR-3 | #71, #72 | Done |
 | CD-61 | Choose a seat in a room | Jalil | CR-3 | #71, #72 | Done |
 | CD-62 | Booking limits and fixes from the full check | Jalil | CR-3 | #71, #72 | Done |
-| CD-63 | Update SRS, acceptance tests and final report | Ali | CR-3 | – | In progress |
+| CD-63 | Update SRS, acceptance tests and final report | Ali | CR-3 | #73, #74, #75 | Done |
 
-CD-1, *Get familiar with Linear*, is not part of the plan and was cancelled. CD-63 belongs to Ali on the board; the documents were written by Jalil.
+CD-1, *Get familiar with Linear*, is not part of the plan and was cancelled. CD-34 and CD-63 belong to Ali on the board; Jalil did the timed setup trial (#66) and wrote the documents (#73).
