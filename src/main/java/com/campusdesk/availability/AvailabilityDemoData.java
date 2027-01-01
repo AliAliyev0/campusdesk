@@ -35,17 +35,18 @@ class AvailabilityDemoData implements ApplicationRunner {
         }
 
         Room studyRoom = rooms.save(new Room("Study Room A", true));
-        Room laboratory = rooms.save(new Room("Computer Lab", true));
-        rooms.save(new Room("Study Room B", false));
+        Room laboratory = rooms.save(new Room("Computer Lab", true, 12));
+        rooms.save(new Room("Study Room B", false, 4));
 
         LocalDate today = LocalDate.now();
-        saveBooking(studyRoom, today, LocalTime.of(10, 0), LocalTime.of(11, 0), ReservationStatus.Confirmed);
-        saveBooking(studyRoom, today, LocalTime.of(12, 0), LocalTime.of(13, 0), ReservationStatus.Cancelled);
-        saveBooking(laboratory, today, LocalTime.of(14, 30), LocalTime.of(15, 30), ReservationStatus.Confirmed);
+        saveBooking(studyRoom, null, today, LocalTime.of(10, 0), LocalTime.of(11, 0), ReservationStatus.Confirmed);
+        saveBooking(studyRoom, null, today, LocalTime.of(12, 0), LocalTime.of(13, 0), ReservationStatus.Cancelled);
+        saveBooking(laboratory, 5, today, LocalTime.of(14, 30), LocalTime.of(15, 30), ReservationStatus.Confirmed);
     }
 
-    private void saveBooking(Room room, LocalDate date, LocalTime start, LocalTime end, ReservationStatus status) {
-        Reservation reservation = new Reservation(room, "availability-demo", date, start, end);
+    private void saveBooking(Room room, Integer seat, LocalDate date, LocalTime start, LocalTime end,
+            ReservationStatus status) {
+        Reservation reservation = new Reservation(room, seat, "availability-demo", date, start, end);
         reservation.transitionTo(ReservationStatus.Confirmed);
         if (status == ReservationStatus.Cancelled) {
             reservation.transitionTo(status);

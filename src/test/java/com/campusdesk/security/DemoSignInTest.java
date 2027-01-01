@@ -35,17 +35,17 @@ class DemoSignInTest {
 
     @Test
     void demoStudentCanSignInAndBookWithTheSessionToken() throws Exception {
-        MockHttpSession session = (MockHttpSession) mvc.perform(formLogin().user("aylin").password("campusdesk-demo"))
+        MockHttpSession session = (MockHttpSession) mvc.perform(formLogin().user("20270001").password("campusdesk-demo"))
                 .andExpect(redirectedUrl("/"))
                 .andReturn().getRequest().getSession(false);
 
         JsonNode studentSession = json.readTree(mvc.perform(get("/api/session").session(session))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("aylin"))
+                .andExpect(jsonPath("$.username").value("20270001"))
                 .andExpect(jsonPath("$.student").value(true))
                 .andExpect(jsonPath("$.timeZone").value(ZoneId.systemDefault().getId()))
                 .andReturn().getResponse().getContentAsString());
-        JsonNode rooms = json.readTree(mvc.perform(get("/api/rooms"))
+        JsonNode rooms = json.readTree(mvc.perform(get("/api/rooms").session(session))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString());
 
@@ -53,7 +53,7 @@ class DemoSignInTest {
                 .header(studentSession.get("csrfHeader").asText(), studentSession.get("csrfToken").asText())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"roomId": %d, "date": "%s", "start": "10:00", "end": "11:00"}
+                        {"roomId": %d, "seat": 3, "date": "%s", "start": "10:00", "end": "11:00"}
                         """.formatted(rooms.get(0).get("id").asLong(), LocalDate.now().plusDays(1))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("Confirmed"));

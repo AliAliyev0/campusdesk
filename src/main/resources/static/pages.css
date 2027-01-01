@@ -1,4 +1,4 @@
-/* The pages that must open without the 3D campus: signing in without it, and the error pages. */
+/* The sign-in page and the error pages. */
 @font-face {
     font-family: "Instrument Sans";
     src: url("/fonts/instrument-sans-latin-ext.woff2") format("woff2");
@@ -14,58 +14,56 @@
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC;
 }
 
-/* As in the campus view, one rem is 16 pixels on a 1440 x 810 screen and grows with it. */
-:root {
-    --ink: #10212b;
-    --deep: 6, 26, 36;
-    --warn: #ffb08f;
-    --margin: 4rem;
-    font-size: clamp(14px, min(1.111vw, 1.975vh), 26px);
-}
+:root { --page: #fff; --sheet: #fff; --ink: #1b2430; --muted: #5b6675; --line: #e1e5ea; --edge: #8b95a3; --accent: #1d5bbf; --accent-hover: #164a9e; --link: #1d5bbf; --danger: #b3261e; color-scheme: light; }
+:root[data-theme="dark"] { --page: #12161c; --sheet: #1a2029; --ink: #e8ecf1; --muted: #a6b0bd; --line: #2e3743; --edge: #788494; --accent: #2c69cf; --accent-hover: #2358b3; --link: #8fb8f7; --danger: #f59a93; color-scheme: dark; }
+:root { color: var(--ink); background: var(--page); font: 400 1rem/1.45 "Instrument Sans", system-ui, sans-serif; }
 * { box-sizing: border-box; }
-body {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    margin: 0;
-    padding: 1.7rem var(--margin) 3rem;
-    background: rgb(var(--deep));
-    color: #fff;
-    font: 400 1.125rem/1.4 "Instrument Sans", system-ui, sans-serif;
-}
-body::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("/scene/campus.webp") center / cover; }
+body { display: grid; align-content: center; justify-items: center; gap: 1.5rem; min-height: 100vh; margin: 0; padding: 4.5rem 1rem; }
 h1, p { margin: 0; }
-h1 { font-size: 3.5rem; font-weight: 500; line-height: 1.05; letter-spacing: -.04em; }
-a { color: inherit; }
-.brand { align-self: flex-start; font-size: 1.375rem; font-weight: 600; letter-spacing: -.02em; text-decoration: none; }
-main { margin-top: auto; }
-.lead { margin-top: .8rem; font-size: 1.1875rem; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.9rem; margin-top: 1.8rem; }
-.solid { display: inline-flex; align-items: center; justify-content: center; min-height: 3.875rem; padding: 0 1.9rem; border: 0; border-radius: 6px; background: #fff; color: var(--ink); font: 600 1.25rem/1.2 "Instrument Sans", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
-.solid:hover { background: #dfe9ec; }
-.plain { padding: .6rem 0; font-weight: 600; text-underline-offset: .35em; }
-:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink); }
-
-/* ---- error pages: the text stands on the square ---- */
-.failure::before { background: linear-gradient(180deg, rgba(var(--deep), 0) 45%, rgba(var(--deep), .8) 74%, rgba(var(--deep), .92)), #9fc3cf url("/scene/campus.webp") center / cover; }
-.failure .brand { color: var(--ink); }
-
-/* ---- sign in: the form stands beside the building ---- */
-.sign-in::before { left: 40%; background: linear-gradient(90deg, rgb(var(--deep)), rgba(var(--deep), .8) 11%, rgba(var(--deep), 0) 27%), url("/scene/campus.webp") 34% center / cover; }
-.sign-in main { width: min(27rem, 100%); margin-block: auto; padding-block: 2rem; }
-form { display: grid; margin-top: 2.4rem; }
-label { margin-top: 1.4rem; font-size: 1.0625rem; }
-input { width: 100%; min-height: 3rem; padding: .3rem 0; border: 0; border-bottom: 2px solid #fff; border-radius: 0; background: none; color: inherit; color-scheme: dark; font: inherit; font-size: 1.375rem; }
-input:focus-visible { outline-offset: 6px; box-shadow: none; }
-.problem { margin-top: 1rem; color: var(--warn); font-weight: 600; }
+h1 { font-size: 1.75rem; font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
+a { color: var(--link); }
+.brand { color: inherit; font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
+main { width: min(26rem, 100%); padding: 2rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--sheet); }
+.lead { margin-top: .5rem; color: var(--muted); }
+form { display: grid; margin-top: 1rem; }
+label { margin-top: 1rem; font-weight: 600; }
+input { width: 100%; min-height: 2.9rem; margin-top: .35rem; padding: .4rem .8rem; border: 1px solid var(--edge); border-radius: .5rem; background: var(--sheet); color: inherit; font: inherit; }
+.password { position: relative; margin-top: .35rem; }
+.password input { margin-top: 0; padding-right: 3rem; }
+.reveal { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 2.9rem; padding: 0; border: 0; border-radius: .5rem; background: none; color: var(--muted); cursor: pointer; }
+.reveal:hover { color: var(--ink); }
+.reveal .strike { display: none; }
+.reveal[aria-pressed="true"] .strike { display: inline; }
+.solid:disabled { opacity: .6; cursor: default; }
+.hint { margin-top: .3rem; color: var(--muted); font-size: .875rem; }
+.other { margin-top: 1.5rem; text-align: center; }
+.leave { margin-top: .5rem; justify-items: center; }
+.problem { margin-top: 1rem; color: var(--danger); font-weight: 600; }
 .problem:empty { display: none; }
+.actions { display: grid; gap: 1rem; margin-top: 1.5rem; text-align: center; }
+.solid { display: inline-flex; align-items: center; justify-content: center; min-height: 3.1rem; padding: 0 1.2rem; border: 0; border-radius: .5rem; background: var(--accent); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.solid:hover { background: var(--accent-hover); }
+.language { min-height: 2.75rem; padding: 0 1rem; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; cursor: pointer; }
+/* Theme and language stand in the top right corner of every page */
+.switches { position: absolute; top: .6rem; right: 1rem; display: flex; align-items: center; }
+.language.theme { display: grid; place-items: center; width: 2.75rem; padding: 0; }
+.language:hover { text-decoration: underline; text-underline-offset: .25em; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
-/* ---- narrow windows and phones ---- */
-@media (max-width: 899px) {
-    :root { --margin: 1.5rem; font-size: 16px; }
-    h1 { font-size: 2.5rem; }
-    .failure::before { background-image: linear-gradient(180deg, rgba(var(--deep), 0) 25%, rgba(var(--deep), .84) 56%, rgba(var(--deep), .92)), url("/scene/campus.webp"); }
-    .sign-in::before { left: 0; background: linear-gradient(180deg, rgba(var(--deep), .8), rgba(var(--deep), .93) 40%), url("/scene/campus.webp") 34% center / cover; }
+/* The sign-in page of the admin panel */
+.office { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-content: stretch; justify-items: stretch; gap: 0; padding: 0; }
+.about { display: flex; flex-direction: column; gap: .5rem; padding: 3rem; background: #14213a; color: #c3cee0; }
+.about .brand { margin-bottom: auto; color: #fff; }
+.about .claim { color: #fff; font-size: 2.25rem; font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
+.entry { display: grid; align-content: center; justify-items: center; gap: 1rem; padding: 2rem 1rem; }
+.entry main { padding: 0; border: 0; background: none; }
+@media (max-width: 46rem) {
+    .office { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .about { padding: 1.25rem 1.5rem 1.5rem; }
+    .office .switches { right: .5rem; }
+    .office .switches button { color: #fff; }
+    .office .switches :focus-visible { outline-color: #fff; }
+    .about .brand { margin: 0; }
+    .about .claim { font-size: 1.5rem; }
 }

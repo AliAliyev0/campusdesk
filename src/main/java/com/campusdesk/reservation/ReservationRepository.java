@@ -92,6 +92,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
             @Param("now") LocalDateTime now,
             @Param("today") LocalDate today,
             @Param("time") LocalTime time);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select booking from Reservation booking
@@ -105,6 +106,10 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
 
     @Query(value = "select id from reservation_quota_locks where id = :id for update", nativeQuery = true)
     int lockQuotaBucket(@Param("id") int id);
+
+    /** Whether the student has a reservation that overlaps a time, in any room. */
+    boolean existsByStudentUsernameAndDateAndStatusAndStartTimeLessThanAndEndTimeGreaterThan(
+            String studentUsername, LocalDate date, ReservationStatus status, LocalTime end, LocalTime start);
 
     long countByStudentUsernameAndDateAndStatus(String studentUsername, LocalDate date, ReservationStatus status);
 }

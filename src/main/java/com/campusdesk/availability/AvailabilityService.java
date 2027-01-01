@@ -5,6 +5,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeSet;
 
 import com.campusdesk.reservation.Reservation;
 import com.campusdesk.reservation.ReservationRepository;
@@ -48,7 +49,9 @@ public class AvailabilityService {
                     roomId, date, ReservationStatus.Confirmed);
             String closedReason = closures.findApplying(roomId, date).stream()
                     .findFirst().map(RoomClosure::getReason).orElse(null);
-            return new DayAvailability(RoomSummary.from(room), date, closedReason, buildSlots(bookings));
+            return new DayAvailability(RoomSummary.from(room), date, closedReason,
+                    room.hasSeats() ? buildSeatSlots(room, bookings) : buildSlots(bookings),
+                    room.hasSeats() ? bookings.stream().map(SeatBooking::from).toList() : List.of());
         });
     }
 
@@ -75,14 +78,47 @@ public class AvailabilityService {
         return List.copyOf(slots);
     }
 
-    public record RoomSummary(Long id, String name, boolean open) {
+    /** In a room with seats, a time is booked only while no seat is free. */
+    private static List<Slot> buildSeatSlots(Room room, List<Reservation> bookings) {
+        TreeSet<LocalTime> changes = new TreeSet<>(List.of(OPENING_TIME, CLOSING_TIME));
+        bookings.forEach(booking -> changes.addAll(List.of(booking.getStartTime(), booking.getEndTime())));
+        List<LocalTime> times = List.copyOf(changes.subSet(OPENING_TIME, true, CLOSING_TIME, true));
+        List<Slot> slots = new ArrayList<>();
+        for (int index = 1; index < times.size(); index++) {
+            LocalTime start = times.get(index - 1);
+            LocalTime end = times.get(index);
+            boolean full = room.countFreePlaces(bookings.stream().filter(booking ->
+                    booking.getStartTime().isBefore(end) && booking.getEndTime().isAfter(start)).toList()) <= 0;
+            if (!slots.isEmpty() && slots.getLast().booked() == full) {
+                slots.add(new Slot(slots.removeLast().start(), end, full));
+            } else {
+                slots.add(new Slot(start, end, full));
+            }
+        }
+        return List.copyOf(slots);
+    }
+
+    /** Zero seats means that the room is booked as a whole. */
+    public record RoomSummary(Long id, String name, boolean open, int seats) {
         private static RoomSummary from(Room room) {
-            return new RoomSummary(room.getId(), room.getName(), room.isOpen());
+            return new RoomSummary(room.getId(), room.getName(), room.isOpen(), room.getSeats());
         }
     }
 
-    /** The reason is null unless the room is closed on this day (SR-25). */
-    public record DayAvailability(RoomSummary room, LocalDate date, String closedReason, List<Slot> slots) {
+    /**
+     * The reason is null unless the room is closed on this day (SR-25). The seat bookings are empty for a room that is
+     * booked as a whole.
+     */
+    public record DayAvailability(RoomSummary room, LocalDate date, String closedReason, List<Slot> slots,
+            List<SeatBooking> seatBookings) {
+    }
+
+    /** When a seat is taken, without saying by whom. Without a seat, all of them are taken. */
+    public record SeatBooking(Integer seat, @JsonFormat(pattern = "HH:mm") LocalTime start,
+            @JsonFormat(pattern = "HH:mm") LocalTime end) {
+        private static SeatBooking from(Reservation booking) {
+            return new SeatBooking(booking.getSeat(), booking.getStartTime(), booking.getEndTime());
+        }
     }
 
     public record Slot(

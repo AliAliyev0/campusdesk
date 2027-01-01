@@ -3,6 +3,8 @@ package com.campusdesk.admin;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+import com.campusdesk.account.AccountRepository;
+import com.campusdesk.account.AccountService;
 import com.campusdesk.reservation.Reservation;
 import com.campusdesk.reservation.ReservationRepository;
 import com.campusdesk.reservation.ReservationStatus;
@@ -56,6 +58,12 @@ class AdminControllerTest {
     @Autowired
     private ReservationRepository reservations;
 
+    @Autowired
+    private AccountRepository accounts;
+
+    @Autowired
+    private AccountService accountService;
+
     private Room roomA;
     private Room lab;
 
@@ -63,6 +71,7 @@ class AdminControllerTest {
     void resetDatabase() {
         reservations.deleteAll();
         rooms.deleteAll();
+        accounts.deleteAll();
         roomA = rooms.save(new Room("Study Room A", true));
         lab = rooms.save(new Room("Lab 2", true));
     }
@@ -83,11 +92,34 @@ class AdminControllerTest {
     }
 
     @Test
+    void onlyTheAdminSeesThePhoneNumberOfARegisteredStudent() throws Exception {
+        String temporary = accountService.create("B2021.01", "Leyla Kaya", "leyla@uni.edu.tr").temporaryPassword();
+        accountService.changePassword("b2021.01", temporary, "correct-horse");
+        accountService.changePhone("b2021.01", "+905321234567");
+        seed(lab, "b2021.01", TOMORROW, 10, ReservationStatus.Confirmed);
+        seed(lab, "aylin", TOMORROW, 12, ReservationStatus.Confirmed);
+
+        list("")
+                .andExpect(jsonPath("$[0].phone").value("+905321234567"))
+                .andExpect(jsonPath("$[0].studentNumber").value("B2021.01"))
+                .andExpect(jsonPath("$[0].studentName").value("Leyla Kaya"))
+                .andExpect(jsonPath("$[1].phone").isEmpty());
+
+        mvc.perform(get("/api/admin/reservations").with(user("aylin").roles("STUDENT")))
+                .andExpect(status().isForbidden());
+        for (String path : new String[] {"/api/reservations/mine", "/api/rooms/" + lab.getId() + "/availability?date=" + TOMORROW}) {
+            String answer = mvc.perform(get(path).with(user("b2021.01").roles("STUDENT"))).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(answer).doesNotContain("5321234567");
+        }
+    }
+
+    @Test
     void adminSeesTheReasonOfACancellation() throws Exception {
         Reservation reservation = seed(lab, "aylin", TOMORROW, 10, ReservationStatus.Confirmed);
         seed(lab, "aylin", TOMORROW, 12, ReservationStatus.Cancelled);
 
-        mvc.perform(post("/api/reservations/{id}/cancel", reservation.getId())
+        mvc.perform(post("/api/admin/reservations/{id}/cancel", reservation.getId())
                 .with(csrf()).with(user("facilities").roles("ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"reason\": \"Event\"}")).andExpect(status().isOk());
 
@@ -171,7 +203,7 @@ class AdminControllerTest {
     void studentsAreDeniedEveryAdminFunction() throws Exception {
         mvc.perform(get("/api/admin/reservations").with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isForbidden());
-        mvc.perform(get("/admin.html").with(user("aylin").roles("STUDENT"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin").with(user("aylin").roles("STUDENT"))).andExpect(status().isForbidden());
         for (String action : new String[] {"close", "reopen"}) {
             mvc.perform(post("/api/admin/rooms/{id}/" + action, lab.getId())
                     .with(csrf()).with(user("aylin").roles("STUDENT"))).andExpect(status().isForbidden());
@@ -182,18 +214,19 @@ class AdminControllerTest {
     @Test
     void anonymousUsersMustSignIn() throws Exception {
         mvc.perform(get("/api/admin/reservations")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/admin.html").accept(MediaType.TEXT_HTML)).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/admin").accept(MediaType.TEXT_HTML)).andExpect(status().is3xxRedirection());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/admin.html", "/admin.js"})
+    @ValueSource(strings = {"/admin", "/admin/index.html", "/admin/overview.js", "/admin/rooms.html",
+            "/admin/reservations.html", "/admin/panel.css", "/api/admin/rooms"})
     void adminCanOpenTheAdminPage(String path) throws Exception {
         mvc.perform(get(path).with(user("facilities").roles("ADMIN"))).andExpect(status().isOk());
     }
 
     @Test
     void sessionTellsThePageWhoIsAdmin() throws Exception {
-        mvc.perform(get("/api/session").with(user("facilities").roles("ADMIN")))
+        mvc.perform(get("/api/admin/session").with(user("facilities").roles("ADMIN")))
                 .andExpect(jsonPath("$.admin").value(true));
         mvc.perform(get("/api/session").with(user("aylin").roles("STUDENT")))
                 .andExpect(jsonPath("$.admin").value(false));

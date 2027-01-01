@@ -50,6 +50,11 @@ Going back past the existing migrations: V2 only adds a table and an index, so a
 | V6: closed days | Starts, but **accepts bookings on closed days** |
 | V7: notification about a closed room | Starts. A version with V5 or V6 does not know this kind: the notifications of a student who has one fail to load |
 | V8: waiting list | Starts, but tells no waiting students |
+| V9: accounts | Starts, but registered students cannot sign in. Their bookings stay |
+| V10: student number and e-mail | Starts. Accounts created by the older version have neither |
+| V11: accounts from the university | Does not ask for a new password in place of a temporary one, and lets deactivated students sign in. It cannot create accounts without a phone number |
+| V12: seats | Books every room as a whole again and does not see that seats are numbered. Its bookings then hold all seats, also after the update |
+| V13: number of the password | Starts, but a new password does not end the other sign-ins of the student |
 
 Before going back from V7 or later to a version with V5 or V6, delete the unknown messages:
 

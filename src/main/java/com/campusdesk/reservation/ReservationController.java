@@ -49,7 +49,8 @@ public class ReservationController {
         requireValues(request.roomId(), request.date(), request.start(), request.end());
         requireWholeMinutes(request.start(), request.end());
         Room room = findRoom(request.roomId());
-        Reservation saved = booking.reserve(room, student.getName(), request.date(), request.start(), request.end());
+        Reservation saved = booking.reserve(room, request.seat(), student.getName(), request.date(),
+                request.start(), request.end());
         return ResponseEntity.status(HttpStatus.CREATED).body(BookingResult.from(saved));
     }
 
@@ -58,8 +59,8 @@ public class ReservationController {
     List<Week> checkWeekly(@RequestBody WeeklyCheck request, Principal student) {
         requireValues(request.roomId(), request.date(), request.start(), request.end(), request.weeks());
         requireWholeMinutes(request.start(), request.end());
-        return booking.checkWeekly(findRoom(request.roomId()), student.getName(), request.date(), request.start(),
-                request.end(), request.weeks());
+        return booking.checkWeekly(findRoom(request.roomId()), request.seat(), student.getName(), request.date(),
+                request.start(), request.end(), request.weeks());
     }
 
     @PostMapping("/api/reservations/weekly")
@@ -67,8 +68,8 @@ public class ReservationController {
         requireValues(request.roomId(), request.dates(), request.start(), request.end());
         requireValues(request.dates().toArray());
         requireWholeMinutes(request.start(), request.end());
-        List<Reservation> saved = booking.reserveWeekly(findRoom(request.roomId()), student.getName(),
-                request.dates(), request.start(), request.end());
+        List<Reservation> saved = booking.reserveWeekly(findRoom(request.roomId()), request.seat(),
+                student.getName(), request.dates(), request.start(), request.end());
         return ResponseEntity.status(HttpStatus.CREATED).body(saved.stream().map(BookingResult::from).toList());
     }
 
@@ -99,7 +100,8 @@ public class ReservationController {
         return cancellation.listPastReservations(student.getName());
     }
 
-    @PostMapping("/api/reservations/{id}/cancel")
+    /** Students use the first address, the admin panel the second. */
+    @PostMapping({"/api/reservations/{id}/cancel", "/api/admin/reservations/{id}/cancel"})
     ReservationDetails cancel(@PathVariable Long id, @RequestBody(required = false) CancellationRequest request,
             Authentication authentication) {
         boolean admin = authentication.getAuthorities().stream()
@@ -142,24 +144,25 @@ public class ReservationController {
         return exception.getBody();
     }
 
-    record BookingRequest(Long roomId, LocalDate date, LocalTime start, LocalTime end) {
+    /** The seat is missing for a room that is booked as a whole. */
+    record BookingRequest(Long roomId, Integer seat, LocalDate date, LocalTime start, LocalTime end) {
     }
 
-    record WeeklyCheck(Long roomId, LocalDate date, LocalTime start, LocalTime end, Integer weeks) {
+    record WeeklyCheck(Long roomId, Integer seat, LocalDate date, LocalTime start, LocalTime end, Integer weeks) {
     }
 
-    record WeeklyRequest(Long roomId, List<LocalDate> dates, LocalTime start, LocalTime end) {
+    record WeeklyRequest(Long roomId, Integer seat, List<LocalDate> dates, LocalTime start, LocalTime end) {
     }
 
     record CancellationRequest(CancellationReason reason, String note) {
     }
 
-    record BookingResult(Long id, Long roomId, LocalDate date, LocalTime start, LocalTime end,
+    record BookingResult(Long id, Long roomId, Integer seat, LocalDate date, LocalTime start, LocalTime end,
             ReservationStatus status) {
 
         private static BookingResult from(Reservation saved) {
-            return new BookingResult(saved.getId(), saved.getRoom().getId(), saved.getDate(), saved.getStartTime(),
-                    saved.getEndTime(), saved.getStatus());
+            return new BookingResult(saved.getId(), saved.getRoom().getId(), saved.getSeat(), saved.getDate(),
+                    saved.getStartTime(), saved.getEndTime(), saved.getStatus());
         }
     }
 }

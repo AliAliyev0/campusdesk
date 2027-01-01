@@ -7,6 +7,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
+import com.campusdesk.reservation.rules.BookingPeriodRule;
 import com.campusdesk.reservation.rules.DurationRule;
 import com.campusdesk.reservation.rules.OpeningHoursRule;
 import com.campusdesk.reservation.rules.ReservationRuleViolation;
@@ -20,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Students who wait for a taken time (SR-27). When it becomes free, all of them are told in the order of joining, and
  * the first to book gets it. Whatever changes the free times of a room holds the lock of that room and then calls
- * {@link #update}, so that no change is missed.
+ * {@link #update}, so that no change is missed. In a room with seats, a time is taken when no seat is free for all of it.
  */
 @Service
 public class WaitingListService {
@@ -33,6 +34,7 @@ public class WaitingListService {
     private final DurationRule durationRule;
     private final Clock clock;
     private final OpeningHoursRule openingHours = new OpeningHoursRule();
+    private final BookingPeriodRule bookingPeriod = new BookingPeriodRule();
 
     public WaitingListService(WaitingEntryRepository entries, ReservationRepository reservations,
             RoomRepository rooms, RoomClosureRepository closures, NotificationService notifications,
@@ -61,14 +63,16 @@ public class WaitingListService {
 
     private void check(WaitingEntry entry) {
         Room room = entry.getRoom();
-        if (!entry.isUpcoming(LocalDateTime.now(clock))) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        bookingPeriod.check(entry.getDate(), now.toLocalDate());
+        if (!entry.isUpcoming(now)) {
             throw new ReservationRuleViolation("The reservation start time has already passed.");
         }
         if (isClosed(room, entry.getDate())) {
             throw new ReservationRuleViolation("This room is closed on this day");
         }
-        List<Reservation> overlaps = findOverlaps(entry, Limit.unlimited());
-        if (overlaps.isEmpty()) {
+        List<Reservation> overlaps = findOverlaps(entry);
+        if (room.countFreePlaces(overlaps) > 0) {
             throw new ReservationRuleViolation("This time is free. You can book it now");
         }
         if (overlaps.stream().anyMatch(taken -> taken.getStudentUsername().equals(entry.getStudentUsername()))) {
@@ -114,7 +118,7 @@ public class WaitingListService {
         for (WaitingEntry entry : entries.findByRoomIdAndDateGreaterThanEqualOrderById(
                 room.getId(), now.toLocalDate())) {
             boolean free = entry.isUpcoming(now) && !isClosed(room, entry.getDate())
-                    && findOverlaps(entry, Limit.of(1)).isEmpty();
+                    && room.countFreePlaces(findOverlaps(entry)) > 0;
             if (free && !entry.isInformed()) {
                 notifications.timeFree(entry);
             } else if (!free && entry.isInformed()) {
@@ -128,19 +132,19 @@ public class WaitingListService {
         return !room.isOpen() || !closures.findApplying(room.getId(), date).isEmpty();
     }
 
-    private List<Reservation> findOverlaps(WaitingEntry entry, Limit limit) {
+    private List<Reservation> findOverlaps(WaitingEntry entry) {
         return reservations.findConfirmedOverlaps(entry.getRoom(), entry.getDate(), entry.getStartTime(),
-                entry.getEndTime(), limit);
+                entry.getEndTime(), Limit.unlimited());
     }
 
     public record WaitingDetails(Long id, Long roomId, String roomName, LocalDate date,
             @JsonFormat(pattern = "HH:mm") LocalTime start, @JsonFormat(pattern = "HH:mm") LocalTime end,
-            boolean free) {
+            boolean free, boolean seats) {
 
         private static WaitingDetails from(WaitingEntry entry) {
             Room room = entry.getRoom();
             return new WaitingDetails(entry.getId(), room.getId(), room.getName(), entry.getDate(),
-                    entry.getStartTime(), entry.getEndTime(), entry.isInformed());
+                    entry.getStartTime(), entry.getEndTime(), entry.isInformed(), room.hasSeats());
         }
     }
 }

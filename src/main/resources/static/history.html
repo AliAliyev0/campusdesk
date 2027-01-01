@@ -3,35 +3,48 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Past bookings – CampusDesk</title>
+    <title>My bookings – CampusDesk</title>
+    <link rel="icon" href="data:,">
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="/theme.js"></script>
     <link rel="stylesheet" href="/app.css">
     <script src="/history.js" type="module"></script>
 </head>
-<body class="history">
-    <header class="site-header shell">
+<body>
+    <header class="site-header">
         <a class="brand" href="/">CampusDesk</a>
         <nav class="site-nav" aria-label="Pages">
-            <a href="/rooms.html">Rooms</a>
-            <a href="/#my-bookings">Your bookings</a>
-            <a id="history-link" href="/history.html" aria-current="page">Past bookings</a>
-            <a id="admin-link" href="/admin.html" hidden>Admin</a>
-            <a id="usage-link" href="/usage.html" hidden>Usage</a>
+            <a href="/">Book a room</a>
+            <a id="history-link" href="/history.html" aria-current="page">My bookings</a>
+            <a id="profile-link" href="/profile.html">My account</a>
         </nav>
         <div class="account">
-            <span id="account-name" class="muted"></span>
-            <a id="sign-in" class="button" href="/login" hidden>Sign in</a>
-            <button id="sign-out" class="plain" type="button" hidden>Sign out</button>
+            <span id="account-name"></span>
+            <button id="sign-out" class="quiet" type="button" hidden>Sign out</button>
+            <button id="language" class="quiet" type="button" hidden></button>
         </div>
     </header>
-    <main>
-        <div class="title-row shell">
-            <h1>Past and cancelled bookings</h1>
+    <main class="narrow">
+        <section id="notifications" aria-label="Notifications" aria-live="polite" hidden><ul></ul></section>
+        <div class="title-row">
+            <h1>My bookings</h1>
+            <a class="button primary" href="/">Book a room</a>
         </div>
-        <section class="panel" aria-label="Past and cancelled bookings">
-            <div class="shell">
-                <p id="past-notice" class="notice" role="status">Loading bookings…</p>
-                <ol id="past"></ol>
-            </div>
+        <p id="notice" class="notice" role="status" tabindex="-1"></p>
+        <section aria-labelledby="upcoming-title">
+            <h2 id="upcoming-title">Coming up</h2>
+            <ol id="upcoming" class="cards"></ol>
+            <p id="no-upcoming" class="empty" hidden>You have no upcoming bookings.</p>
+        </section>
+        <section id="waiting" aria-labelledby="waiting-title" hidden>
+            <h2 id="waiting-title">Waiting list</h2>
+            <p class="muted">You are told here when one of these times becomes free. The first to book gets it.</p>
+            <ol class="cards"></ol>
+        </section>
+        <section aria-labelledby="past-title">
+            <h2 id="past-title">Past and cancelled</h2>
+            <p id="past-notice" class="notice" role="status">Loading bookings…</p>
+            <ol id="past" class="lines"></ol>
         </section>
     </main>
 </body>

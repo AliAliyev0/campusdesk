@@ -81,7 +81,8 @@ class ReservationPostgresIntegrationTest {
                 "SELECT status FROM reservations WHERE id = ? AND student_username = 'aylin'",
                 String.class, saved.getId())).isEqualTo("Confirmed");
 
-        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", DATE.toString()))
+        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", DATE.toString())
+                .with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.slots[1].start").value("10:00"))
                 .andExpect(jsonPath("$.slots[1].end").value("11:00"))
@@ -119,7 +120,8 @@ class ReservationPostgresIntegrationTest {
                 .andExpect(jsonPath("$.status").value("Cancelled"));
 
         assertThat(statusInDatabase(cancelledId)).isEqualTo("Cancelled");
-        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", DATE.toString()))
+        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", DATE.toString())
+                .with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.slots.length()").value(1))
                 .andExpect(jsonPath("$.slots[0].booked").value(false));

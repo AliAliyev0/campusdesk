@@ -191,11 +191,12 @@ class UsageStatisticsTest {
 
     @Test
     void onlyTheAdminCanOpenTheStatistics() throws Exception {
-        for (String path : new String[] {"/api/admin/usage?from=2027-01-11&to=2027-01-17", "/usage.html", "/usage.js"}) {
+        for (String path : new String[] {"/api/admin/usage?from=2027-01-11&to=2027-01-17", "/admin/usage.html",
+                "/admin/usage.js"}) {
             mvc.perform(get(path).with(user("facilities").roles("ADMIN"))).andExpect(status().isOk());
             mvc.perform(get(path).with(user("aylin").roles("STUDENT"))).andExpect(status().isForbidden());
         }
-        mvc.perform(get("/usage.html").accept(MediaType.TEXT_HTML)).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/admin/usage.html").accept(MediaType.TEXT_HTML)).andExpect(status().is3xxRedirection());
     }
     @Test // E14
     void bookedHoursStayTheSameWhenJobCompletesReservation() throws Exception {

@@ -182,6 +182,40 @@ class WeeklyReservationTest {
         assertThat(reservations.count()).isZero();
     }
 
+    @Test
+    void roomsCanBeBookedSixtyDaysAhead() throws Exception {
+        String tooFar = "Rooms can be booked at most 60 days ahead";
+        book(roomA, 60, "10:00", "aylin").andExpect(status().isCreated());
+        book(roomA, 61, "10:00", "aylin").andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value(tooFar));
+        check(53, "12:00", "13:00", 3).andExpect(jsonPath("$[*].problem", contains(null, null, tooFar)));
+        send("/api/waiting", "mehmet", "{\"roomId\": %d, \"date\": \"%s\", \"start\": \"10:00\", \"end\": \"11:00\"}"
+                .formatted(roomA.getId(), TODAY.plusDays(61))).andExpect(jsonPath("$.detail").value(tooFar));
+    }
+
+    @Test
+    void aDateThatTheDatabaseCannotHoldIsAnInvalidRequest() throws Exception {
+        String body = "{\"roomId\": %d, \"date\": \"+999999999-12-31\", \"start\": \"10:00\", \"end\": \"11:00\", \"weeks\": 4}"
+                .formatted(roomA.getId());
+        for (String path : new String[] {"/api/reservations", "/api/reservations/weekly/check", "/api/waiting"}) {
+            send(path, "aylin", body).andExpect(status().isUnprocessableEntity());
+        }
+        for (String date : new String[] {"+999999999-12-31", "tomorrow"}) {
+            mvc.perform(get("/api/rooms/{id}/availability", roomA.getId()).param("date", date)
+                    .with(user("aylin").roles("STUDENT"))).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.detail").value("The request contains an invalid value."));
+        }
+    }
+
+    @Test
+    void aStudentCannotBeInTwoRoomsAtTheSameTime() throws Exception {
+        book(roomA, 7, "10:00", "aylin").andExpect(status().isCreated());
+        book(lab, 7, "10:30", "aylin").andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("You already have a booking in another room at this time"));
+        book(lab, 7, "10:30", "mehmet").andExpect(status().isCreated());
+        book(lab, 7, "11:30", "aylin").andExpect(status().isCreated());
+    }
+
     private void setTime(String time) {
         ZoneId zone = ZoneId.systemDefault();
         when(clock.getZone()).thenReturn(zone);
