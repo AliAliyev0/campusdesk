@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" class="panel">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Overview – Admin panel – CampusDesk</title>
+    <link rel="icon" href="data:,">
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="/admin/panel.css">
+    <script src="/admin/overview.js" type="module"></script>
+</head>
+<body>
+    <header class="side">
+        <a class="brand" href="/admin">CampusDesk <small>Admin panel</small></a>
+        <nav aria-label="Pages">
+            <a href="/admin" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg><span>Overview</span></a>
+            <a href="/admin/reservations.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span>Reservations</span></a>
+            <a href="/admin/rooms.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h10v17M15 8h4v13M3 21h18M11.5 12.5v.01"/></svg><span>Rooms</span></a>
+            <a href="/admin/students.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6M18 14.5c2.200.8 3.500 2.800 3.500 5.500"/></svg><span>Students</span></a>
+            <a href="/admin/usage.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg><span>Usage</span></a>
+        </nav>
+    </header>
+    <div class="account">
+        <span id="account-name"></span>
+        <button id="sign-out" class="quiet" type="button" hidden>Sign out</button>
+        <button id="language" class="quiet" type="button" hidden></button>
+    </div>
+    <main>
+        <div class="title-row">
+            <div>
+                <h1>Overview</h1>
+                <p id="today" class="muted"></p>
+            </div>
+        </div>
+        <p id="notice" class="notice" role="status">Loading the figures…</p>
+        <dl id="figures" class="figures" hidden></dl>
+        <div class="columns">
+            <section aria-labelledby="today-title">
+                <div class="title-row">
+                    <h2 id="today-title">Today’s reservations</h2>
+                    <a href="/admin/reservations.html">All reservations</a>
+                </div>
+                <p id="empty" class="empty" hidden>No reservations today.</p>
+                <div class="sheet scrolls">
+                    <table id="agenda" hidden>
+                        <thead><tr><th>Time</th><th>Room</th><th>Student</th><th>Status</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            <section aria-labelledby="rooms-title">
+                <div class="title-row">
+                    <h2 id="rooms-title">Rooms now</h2>
+                    <a href="/admin/rooms.html">Manage</a>
+                </div>
+                <ul id="rooms" class="sheet room-states"></ul>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

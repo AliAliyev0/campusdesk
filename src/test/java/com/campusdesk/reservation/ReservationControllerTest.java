@@ -48,11 +48,11 @@ class ReservationControllerTest {
     }
 
     @Test
-    void availabilityPageCanBeOpenedWithoutSigningIn() throws Exception {
-        mvc.perform(get("/"))
+    void availabilityPageOpensAfterSigningIn() throws Exception {
+        mvc.perform(get("/").with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("index.html"));
-        mvc.perform(get("/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/index.html").with(user("aylin").roles("STUDENT"))).andExpect(status().isOk());
     }
 
     @Test
@@ -67,7 +67,8 @@ class ReservationControllerTest {
             assertThat(saved.getStatus()).isEqualTo(ReservationStatus.Confirmed);
         });
 
-        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", tomorrow.toString()))
+        mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", tomorrow.toString())
+                .with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.slots[1].booked").value(true))
                 .andExpect(jsonPath("$.slots[1].start").value("10:00"))

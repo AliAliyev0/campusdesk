@@ -38,7 +38,10 @@ public class UsageStatisticsService {
         this.reservations = reservations;
     }
 
-    /** The figures of all rooms, also closed ones, for the reservations from the first to the last day. */
+    /**
+     * The figures of all rooms, also closed ones, for the reservations from the first to the last day. In a room with
+     * seats, every seat counts like a room of its own.
+     */
     @Transactional(readOnly = true)
     public Usage calculate(LocalDate from, LocalDate to) {
         long openingMinutes = (ChronoUnit.DAYS.between(from, to) + 1) * OpeningHoursRule.OPEN_PER_DAY.toMinutes();
@@ -47,19 +50,21 @@ public class UsageStatisticsService {
         Map<Long, List<Reservation>> byRoom = inPeriod.stream()
                 .collect(Collectors.groupingBy(reservation -> reservation.getRoom().getId()));
         List<RoomUsage> usage = allRooms.stream()
-                .map(room -> RoomUsage.of(room.getName(), byRoom.getOrDefault(room.getId(), List.of()), openingMinutes))
+                .map(room -> RoomUsage.of(room.getName(), byRoom.getOrDefault(room.getId(), List.of()),
+                        openingMinutes * room.getPlaces()))
                 .toList();
-        return new Usage(from, to, usage, RoomUsage.of("All rooms", inPeriod, openingMinutes * allRooms.size()),
-                weekdays(from, to, allRooms.size(), inPeriod));
+        int places = allRooms.stream().mapToInt(Room::getPlaces).sum();
+        return new Usage(from, to, usage, RoomUsage.of("All rooms", inPeriod, openingMinutes * places),
+                weekdays(from, to, places, inPeriod));
     }
 
-    private static List<WeekdayUsage> weekdays(LocalDate from, LocalDate to, int roomCount, List<Reservation> inPeriod) {
+    private static List<WeekdayUsage> weekdays(LocalDate from, LocalDate to, int places, List<Reservation> inPeriod) {
         Map<DayOfWeek, Long> days = from.datesUntil(to.plusDays(1))
                 .collect(Collectors.groupingBy(LocalDate::getDayOfWeek, Collectors.counting()));
         Map<DayOfWeek, List<Reservation>> booked = inPeriod.stream().filter(UsageStatisticsService::isBooked)
                 .collect(Collectors.groupingBy(reservation -> reservation.getDate().getDayOfWeek()));
         return Stream.of(DayOfWeek.values())
-                .map(day -> new WeekdayUsage(day, days.getOrDefault(day, 0L) * roomCount * 60,
+                .map(day -> new WeekdayUsage(day, days.getOrDefault(day, 0L) * places * 60,
                         minutesPerHour(booked.getOrDefault(day, List.of()))))
                 .toList();
     }
@@ -68,7 +73,7 @@ public class UsageStatisticsService {
     private static List<Long> minutesPerHour(List<Reservation> booked) {
         return LongStream.range(0, OpeningHoursRule.OPEN_PER_DAY.toHours())
                 .map(hour -> OpeningHoursRule.OPENING_TIME.toSecondOfDay() / 60 + hour * 60)
-                .map(start -> booked.stream().mapToLong(reservation -> Math.max(0,
+                .map(start -> booked.stream().mapToLong(reservation -> reservation.getPlaces() * Math.max(0,
                         Math.min(minuteOfDay(reservation.getEndTime()), start + 60)
                                 - Math.max(minuteOfDay(reservation.getStartTime()), start))).sum())
                 .boxed().toList();
@@ -101,7 +106,7 @@ public class UsageStatisticsService {
         private static RoomUsage of(String name, Collection<Reservation> reservations, long openingMinutes) {
             long booked = reservations.stream()
                     .filter(UsageStatisticsService::isBooked)
-                    .mapToLong(reservation -> Duration.between(
+                    .mapToLong(reservation -> reservation.getPlaces() * Duration.between(
                             reservation.getStartTime(), reservation.getEndTime()).toMinutes())
                     .sum();
             BigDecimal share = openingMinutes == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(booked * 100)

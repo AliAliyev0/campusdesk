@@ -66,9 +66,9 @@ public class RoomClosureService {
     public boolean remove(Long id) {
         return closures.findById(id).map(closure -> {
             List<Room> reopened = lock(closure.getRoom() == null ? null : closure.getRoom().getId());
-            closures.delete(closure);
+            boolean removed = closures.remove(id) > 0;
             reopened.forEach(waitingList::update);
-            return true;
+            return removed;
         }).orElse(false);
     }
 

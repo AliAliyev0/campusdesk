@@ -1,4 +1,11 @@
+import { locale, t, translateMessage } from '/language.js';
+
+export { locale, t, translateMessage };
+
 export const $ = selector => document.querySelector(selector);
+
+/** The admin panel has its own addresses and its own sign-in. */
+const PANEL = location.pathname.startsWith('/admin') ? '/admin' : '';
 
 export let session = null;
 
@@ -35,14 +42,19 @@ export async function api(url, options) {
         if (error.name === 'AbortError') {
             throw error;
         }
-        throw new Error('The server cannot be reached. Check your connection and try again.');
+        throw new Error(translateMessage('The server cannot be reached. Check your connection and try again.'));
+    }
+    if (response.status === 401) {
+        // The sign-in has ended. Nothing on this page works without it.
+        location.replace(PANEL + '/login');
     }
     if (!response.ok) {
         const problem = await response.json().catch(() => ({}));
         const signedOut = response.status === 401 || response.status === 403;
-        const error = new Error(problem.detail
-            || (signedOut ? 'Sign in again to continue.' : 'The request failed. Try again.'));
+        const error = new Error(translateMessage(problem.detail
+            || (signedOut ? 'Sign in again to continue.' : 'The request failed. Try again.')));
         error.status = response.status;
+        error.outdated = response.status === 403 && !problem.detail;
         throw error;
     }
     return response.status === 204 ? null : response.json();
@@ -52,33 +64,46 @@ export function post(url, body) {
     return send('POST', url, body);
 }
 
-export function send(method, url, body) {
-    return api(url, {
+/** Signing in again in another tab replaces the token of this one. The request is then sent once more with the new one. */
+export async function send(method, url, body) {
+    const request = () => api(url, {
         method,
         headers: { [session.csrfHeader]: session.csrfToken, 'Content-Type': 'application/json' },
         body: body && JSON.stringify(body)
     });
+    try {
+        return await request();
+    } catch (error) {
+        const { username, csrfToken } = session;
+        if (!error.outdated || (await loadSession()).csrfToken === csrfToken) {
+            throw error;
+        }
+        if (session.username !== username) {
+            location.reload();
+            throw error;
+        }
+        return request();
+    }
 }
 
 /** Asks who is signed in. Signing in or out needs this again, because it also changes the CSRF token. */
 export async function loadSession() {
-    session = await api('/api/session');
+    session = await api('/api' + PANEL + '/session');
     return session;
 }
 
-/** Loads the session and fills the page header with it. */
+/** Loads the session and fills the page header with it. Without an account there is only the sign-in page. */
 export async function startSession() {
     await loadSession();
-    const signedIn = Boolean(session.username);
-    $('#account-name').textContent = session.username ?? '';
-    $('#sign-in').hidden = signedIn;
-    $('#sign-out').hidden = !signedIn;
-    $('#admin-link').hidden = !session.admin;
-    $('#usage-link').hidden = !session.admin;
-    $('#history-link').hidden = !session.student;
+    if (!session.username) {
+        location.replace(PANEL + '/login');
+        return;
+    }
+    $('#account-name').textContent = session.name;
+    $('#sign-out').hidden = false;
     $('#sign-out').addEventListener('click', async () => {
-        await fetch('/logout', { method: 'POST', headers: { [session.csrfHeader]: session.csrfToken } });
-        location.assign('/');
+        await fetch(PANEL + '/logout', { method: 'POST', headers: { [session.csrfHeader]: session.csrfToken } });
+        location.assign(PANEL + '/login');
     });
 }
 
@@ -96,10 +121,10 @@ export function shiftDate(from, offset) {
     return new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10);
 }
 
-/** "Tue 29 Dec" or, with long, "Tuesday 29 December". */
-export function dayName(date, long = false) {
+/** "Tue 29 Dec" or, with long, "Tuesday 29 December". The year is added when it is asked for. */
+export function dayName(date, long = false, year = false) {
     const style = long ? 'long' : 'short';
-    return new Intl.DateTimeFormat('en-GB', { weekday: style, day: 'numeric', month: style })
+    return new Intl.DateTimeFormat(locale, { weekday: style, day: 'numeric', month: style, ...(year && { year: 'numeric' }) })
         .format(new Date(date + 'T00:00:00')).replace(',', '');
 }
 
@@ -114,22 +139,137 @@ export const CANCELLATION_REASONS = {
 /** What became of a booking that was cancelled or is over: a short text and, where there is one, the reason. */
 export function outcome(booking) {
     if (booking.missed) {
-        return ['Cancelled', 'No check-in until ' + booking.checkInUntil];
+        return [t('Cancelled'), t('No check-in until {0}', booking.checkInUntil)];
     }
     if (cancellationReason(booking)) {
-        return ['Cancelled by the admin', cancellationReason(booking)];
+        return [t('Cancelled by the admin'), cancellationReason(booking)];
     }
     if (booking.status === 'Confirmed') {
-        return ['Over', booking.checkedInAt ? 'Checked in at ' + booking.checkedInAt : ''];
+        return [t('Over'), booking.checkedInAt ? t('Checked in at {0}', booking.checkedInAt) : ''];
     }
-        if (booking.status === 'Completed') {
-        return ['Completed', booking.checkedInAt ? 'Checked in at ' + booking.checkedInAt : ''];
+    if (booking.status === 'Completed') {
+        return [t('Completed'), booking.checkedInAt ? t('Checked in at {0}', booking.checkedInAt) : ''];
     }
 
-    return [booking.status, ''];
+    return [t(booking.status), ''];
 }
 
 /** Why an admin cancelled the reservation, or an empty text when no admin did. */
 export function cancellationReason({ cancellationReason: reason, cancellationNote: note }) {
-    return note || (CANCELLATION_REASONS[reason] ?? '');
+    return note || t(CANCELLATION_REASONS[reason] ?? '');
+}
+
+export const CHECK_IN = 15;
+export const CANCEL_BEFORE = 60;
+
+export function minutes(time) {
+    const [hours, rest] = time.split(':').map(Number);
+    return hours * 60 + rest;
+}
+
+export function clock(total) {
+    return [Math.floor(total / 60), total % 60].map(part => String(part).padStart(2, '0')).join(':');
+}
+
+/** Asks a yes or no question in a dialog. Escape and the first button mean no. */
+export function ask(title, text, yes, no) {
+    const dialog = element('dialog');
+    const heading = element('h2', '', title);
+    heading.id = 'question';
+    dialog.setAttribute('aria-labelledby', heading.id);
+    const actions = element('div', 'dialog-actions');
+    actions.append(button(no, () => dialog.close()), button(yes, () => dialog.close('yes'), { className: 'solid-danger' }));
+    dialog.append(heading, element('p', '', text), actions);
+    document.body.append(dialog);
+    dialog.showModal();
+    return new Promise(resolve => dialog.addEventListener('close', () => {
+        dialog.remove();
+        resolve(dialog.returnValue === 'yes');
+    }));
+}
+
+/** The address that opens the start page with this room, day and time chosen. */
+export function planLink({ roomId, date, start, end }) {
+    return '/?' + new URLSearchParams({ room: roomId, date, start, end });
+}
+
+/** The room and, where one was booked, the seat. */
+export function placeName({ roomName, seat }) {
+    return t(roomName) + (seat ? ', ' + t('seat {0}', seat) : '');
+}
+
+/** What a notification says: a short headline and the details. */
+function notificationText({ kind, roomName, seat, seats, date, start, end, closedReason, ...reason }) {
+    const room = placeName({ roomName, seat });
+    const time = start + ' – ' + end;
+    const when = dayName(date, true) + ', ' + time;
+    if (kind === 'TimeFree') {
+        return [t(seats ? 'A seat is free: {0}' : '{0} is free', room), when + '. ' + t('The first to book gets it.')];
+    }
+    if (kind === 'Reminder') {
+        const lastCancellation = minutes(start) - CANCEL_BEFORE;
+        return [t('Your booking starts at {0}', start), room + ', ' + time + '. '
+            + t('Check in between {0} and {1}.', clock(minutes(start) - CHECK_IN), clock(minutes(start) + CHECK_IN))
+            + (campusNow().minute < lastCancellation
+                ? ' ' + t('If you cannot come, cancel it before {0}.', clock(lastCancellation)) : '')];
+    }
+    if (kind === 'RoomClosed') {
+        return [t('{0} is closed for new bookings', room), (closedReason ? t('Reason: {0}.', closedReason) + ' ' : '')
+            + t('Your booking is still valid: {0}.', when)];
+    }
+    return [t('The admin cancelled your booking'), room + ', ' + when + '. ' + t('Reason: {0}.', cancellationReason(reason))];
+}
+
+const dismissed = new Set();
+let shownNotifications = '[]';
+
+function renderNotification(notification) {
+    const [headline, details] = notificationText(notification);
+    const row = element('li');
+    row.dataset.kind = notification.kind;
+    const text = element('p');
+    text.append(element('strong', '', headline), element('span', '', details));
+    row.append(text);
+    if (notification.kind === 'TimeFree') {
+        const show = element('a', 'button', t('Show'));
+        show.href = planLink(notification);
+        show.setAttribute('aria-label', t('Show {0}', headline + ', ' + details));
+        row.append(show);
+    }
+    row.append(button(t('Got it'), () => dismiss(notification, row), { label: t('Got it: {0}', headline) }));
+    return row;
+}
+
+/** Shows the unread notifications. Nothing is redrawn without a change, so that screen readers read each one once. */
+export async function loadNotifications() {
+    if (!session?.student || document.hidden) {
+        return;
+    }
+    const loaded = await api('/api/notifications').catch(() => null);
+    if (!loaded) {
+        return;
+    }
+    const unread = loaded.filter(({ id }) => !dismissed.has(id));
+    const key = JSON.stringify(unread.map(notificationText));
+    if (key !== shownNotifications) {
+        shownNotifications = key;
+        $('#notifications').hidden = !unread.length;
+        $('#notifications ul').replaceChildren(...unread.map(renderNotification));
+    }
+}
+
+async function dismiss({ id }, row) {
+    const control = row.querySelector('button');
+    control.disabled = true;
+    try {
+        await post('/api/notifications/' + id + '/read');
+    } catch (error) {
+        control.disabled = false;
+        row.querySelector('span').textContent = t('This could not be saved.') + ' ' + error.message;
+        shownNotifications = '';
+        return;
+    }
+    dismissed.add(id);
+    await loadNotifications();
+    ($('#notifications button') ?? $('#history-link')).focus({ preventScroll: true });
 }

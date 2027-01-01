@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" class="panel">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rooms – Admin panel – CampusDesk</title>
+    <link rel="icon" href="data:,">
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="/admin/panel.css">
+    <script src="/admin/rooms.js" type="module"></script>
+</head>
+<body>
+    <header class="side">
+        <a class="brand" href="/admin">CampusDesk <small>Admin panel</small></a>
+        <nav aria-label="Pages">
+            <a href="/admin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg><span>Overview</span></a>
+            <a href="/admin/reservations.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span>Reservations</span></a>
+            <a href="/admin/rooms.html" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h10v17M15 8h4v13M3 21h18M11.5 12.5v.01"/></svg><span>Rooms</span></a>
+            <a href="/admin/students.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6M18 14.5c2.200.8 3.500 2.800 3.500 5.500"/></svg><span>Students</span></a>
+            <a href="/admin/usage.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg><span>Usage</span></a>
+        </nav>
+    </header>
+    <div class="account">
+        <span id="account-name"></span>
+        <button id="sign-out" class="quiet" type="button" hidden>Sign out</button>
+        <button id="language" class="quiet" type="button" hidden></button>
+    </div>
+    <main>
+        <h1>Rooms</h1>
+        <section aria-label="Rooms">
+            <p class="muted">Closing a room stops new bookings at once. Existing reservations are kept.</p>
+            <p id="rooms-notice" class="notice" role="status"></p>
+            <ul id="rooms" class="room-cards"></ul>
+        </section>
+
+        <section aria-labelledby="closures-heading">
+            <h2 id="closures-heading">Closed days</h2>
+            <p class="muted">Close one or all rooms for some days, such as holidays or exam weeks.</p>
+            <form id="closure" class="filters sheet padded" aria-labelledby="closures-heading">
+                <label>Room <select name="roomId"></select></label>
+                <label>First day <input name="firstDay" type="date" required></label>
+                <label>Last day <input name="lastDay" type="date" required></label>
+                <label class="wide">Reason, shown to students <input name="reason" maxlength="100" required></label>
+                <button type="submit" class="primary">Close these days</button>
+            </form>
+            <p id="closures-notice" class="notice" role="status" tabindex="-1"></p>
+            <ul id="closures" class="lines"></ul>
+        </section>
+    </main>
+</body>
+</html>

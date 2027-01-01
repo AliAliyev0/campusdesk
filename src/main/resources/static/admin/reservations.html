@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="panel">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reservations – Admin panel – CampusDesk</title>
+    <link rel="icon" href="data:,">
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="/admin/panel.css">
+    <script src="/admin/reservations.js" type="module"></script>
+</head>
+<body>
+    <header class="side">
+        <a class="brand" href="/admin">CampusDesk <small>Admin panel</small></a>
+        <nav aria-label="Pages">
+            <a href="/admin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg><span>Overview</span></a>
+            <a href="/admin/reservations.html" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg><span>Reservations</span></a>
+            <a href="/admin/rooms.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h10v17M15 8h4v13M3 21h18M11.5 12.5v.01"/></svg><span>Rooms</span></a>
+            <a href="/admin/students.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 6M18 14.5c2.200.8 3.500 2.800 3.500 5.500"/></svg><span>Students</span></a>
+            <a href="/admin/usage.html"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg><span>Usage</span></a>
+        </nav>
+    </header>
+    <div class="account">
+        <span id="account-name"></span>
+        <button id="sign-out" class="quiet" type="button" hidden>Sign out</button>
+        <button id="language" class="quiet" type="button" hidden></button>
+    </div>
+    <main>
+        <section aria-labelledby="reservations-heading">
+            <div class="title-row">
+                <h1 id="reservations-heading">Reservations</h1>
+                <form id="filters" class="filters" aria-label="Filter reservations">
+                    <label>Room <select id="room" name="roomId"><option value="">All rooms</option></select></label>
+                    <label>Period
+                        <select id="period" name="period">
+                            <option value="coming">Today and later</option>
+                            <option value="past">Before today</option>
+                            <option value="all">All days</option>
+                        </select>
+                    </label>
+                    <label>Date <input id="date" name="date" type="date"></label>
+                    <label>Status
+                        <select id="status" name="status">
+                            <option value="">Any status</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </label>
+                </form>
+            </div>
+            <p id="reservations-notice" class="notice" role="status">Loading reservations…</p>
+            <div class="sheet">
+                <table id="reservations" hidden>
+                    <thead>
+                        <tr><th>Day</th><th>Time</th><th>Room</th><th>Student</th><th>Status</th><th><span hidden>Action</span></th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

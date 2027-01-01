@@ -46,6 +46,10 @@ public class Reservation {
     @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
 
+    /** The booked seat, or null when the reservation holds the whole room. */
+    @Column
+    private Integer seat;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 16)
@@ -72,6 +76,12 @@ public class Reservation {
     }
 
     public Reservation(Room room, String studentUsername, LocalDate date, LocalTime startTime, LocalTime endTime) {
+        this(room, null, studentUsername, date, startTime, endTime);
+    }
+
+    public Reservation(Room room, Integer seat, String studentUsername, LocalDate date, LocalTime startTime,
+            LocalTime endTime) {
+        this.seat = seat;
         this.room = Objects.requireNonNull(room, "room");
         this.studentUsername = Objects.requireNonNull(studentUsername, "studentUsername");
         this.date = Objects.requireNonNull(date, "date");
@@ -120,6 +130,15 @@ public class Reservation {
 
     public Room getRoom() {
         return room;
+    }
+
+    public Integer getSeat() {
+        return seat;
+    }
+
+    /** How many places of the room it holds. */
+    public int getPlaces() {
+        return seat == null ? room.getPlaces() : 1;
     }
 
     public String getStudentUsername() {

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My account – CampusDesk</title>
+    <link rel="icon" href="data:,">
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/profile.js" type="module"></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/">CampusDesk</a>
+        <nav class="site-nav" aria-label="Pages">
+            <a href="/">Book a room</a>
+            <a id="history-link" href="/history.html">My bookings</a>
+            <a id="profile-link" href="/profile.html" aria-current="page">My account</a>
+        </nav>
+        <div class="account">
+            <span id="account-name"></span>
+            <button id="sign-out" class="quiet" type="button" hidden>Sign out</button>
+            <button id="language" class="quiet" type="button" hidden></button>
+        </div>
+    </header>
+    <main class="narrow">
+        <section id="notifications" aria-label="Notifications" aria-live="polite" hidden><ul></ul></section>
+        <h1>My account</h1>
+        <p id="notice" class="notice" role="status">Loading your account…</p>
+        <div id="details" hidden>
+            <section aria-labelledby="details-title">
+                <h2 id="details-title">University details</h2>
+                <p class="muted">These come from the university. Ask the facilities office if something is wrong.</p>
+                <dl class="sheet padded facts">
+                    <dt>Student number</dt><dd id="number"></dd>
+                    <dt>Name</dt><dd id="name"></dd>
+                    <dt>University e-mail</dt><dd id="email"></dd>
+                </dl>
+            </section>
+            <section aria-labelledby="phone-title">
+                <h2 id="phone-title">Phone number</h2>
+                <p class="muted">Optional. Only the facilities office sees it, for example to tell you about a closed room.</p>
+                <form id="phone-form" class="sheet padded filters">
+                    <label class="wide">Phone number <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+                    <button class="primary">Save</button>
+                </form>
+                <p id="phone-notice" class="notice" role="status"></p>
+            </section>
+            <section aria-labelledby="password-title">
+                <h2 id="password-title">Password</h2>
+                <p><a class="button spaced" href="/password">Change password</a></p>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

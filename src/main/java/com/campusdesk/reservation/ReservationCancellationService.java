@@ -84,7 +84,7 @@ public class ReservationCancellationService {
         });
     }
 
-    public record ReservationDetails(Long id, Long roomId, String roomName, LocalDate date,
+    public record ReservationDetails(Long id, Long roomId, String roomName, Integer seat, LocalDate date,
             @JsonFormat(pattern = "HH:mm") LocalTime start, @JsonFormat(pattern = "HH:mm") LocalTime end,
             ReservationStatus status, CancellationReason cancellationReason, String cancellationNote,
             @JsonFormat(pattern = "HH:mm") LocalTime checkInFrom, @JsonFormat(pattern = "HH:mm") LocalTime checkInUntil,
@@ -92,7 +92,8 @@ public class ReservationCancellationService {
 
         static ReservationDetails from(Reservation reservation) {
             Room room = reservation.getRoom();
-            return new ReservationDetails(reservation.getId(), room.getId(), room.getName(), reservation.getDate(),
+            return new ReservationDetails(reservation.getId(), room.getId(), room.getName(), reservation.getSeat(),
+                    reservation.getDate(),
                     reservation.getStartTime(), reservation.getEndTime(), reservation.getStatus(),
                     reservation.getCancellationReason(), reservation.getCancellationNote(),
                     reservation.getStartTime().minus(CheckInRule.PERIOD),

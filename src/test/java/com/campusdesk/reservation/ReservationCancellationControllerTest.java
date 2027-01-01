@@ -225,11 +225,12 @@ class ReservationCancellationControllerTest {
     }
 
     private ResultActions cancel(Long id, String actor, String role) throws Exception {
-        return mvc.perform(post("/api/reservations/{id}/cancel", id).with(csrf()).with(user(actor).roles(role)));
+        String area = role.equals("ADMIN") ? "/api/admin" : "/api";
+        return mvc.perform(post(area + "/reservations/{id}/cancel", id).with(csrf()).with(user(actor).roles(role)));
     }
 
     private ResultActions cancelAsAdmin(Long id, String body) throws Exception {
-        return mvc.perform(post("/api/reservations/{id}/cancel", id).with(csrf()).with(user("facilities").roles("ADMIN"))
+        return mvc.perform(post("/api/admin/reservations/{id}/cancel", id).with(csrf()).with(user("facilities").roles("ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
@@ -238,7 +239,8 @@ class ReservationCancellationControllerTest {
     }
 
     private ResultActions availability() throws Exception {
-        return mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", tomorrow.toString()))
+        return mvc.perform(get("/api/rooms/{id}/availability", room.getId()).param("date", tomorrow.toString())
+                .with(user("aylin").roles("STUDENT")))
                 .andExpect(status().isOk());
     }
 }

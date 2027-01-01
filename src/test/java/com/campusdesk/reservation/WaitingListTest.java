@@ -219,7 +219,7 @@ class WaitingListTest {
         wait("aylin", "10:00", "11:00");
         when(clock.instant()).thenReturn(DAY.atTime(10, 0).atZone(ZoneId.systemDefault()).toInstant());
         waiting("aylin").andExpect(jsonPath("$", hasSize(0)));
-        admin(post("/api/reservations/{id}/cancel", taken).contentType(MediaType.APPLICATION_JSON)
+        admin(post("/api/admin/reservations/{id}/cancel", taken).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"reason\": \"Event\"}")).andExpect(status().isOk());
         unread("aylin").andExpect(jsonPath("$", hasSize(0)));
         wait("mehmet", "10:00", "11:00").andExpect(status().isUnprocessableEntity());
