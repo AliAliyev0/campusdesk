@@ -6,13 +6,18 @@ Defaults: http://127.0.0.1:8080, 50 concurrent users, 2000 requests (after 100 w
 Target (SRS NFR-1): 95 % of requests answered within 1 s with 50 concurrent users.
 Exit code: 0 when the target is met with no failed request, 1 when it is not,
 2 when the test could not run (server unreachable or no rooms).
+Needs the availability-demo profile: the rooms can only be seen after signing in, so the script signs in once as a demo
+student and uses this session for all requests.
 Standard library only.
 """
 import datetime
+import http.cookiejar
 import json
+import re
 import statistics
 import sys
 import time
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -21,7 +26,14 @@ users = int(sys.argv[2]) if len(sys.argv) > 2 else 50
 total = int(sys.argv[3]) if len(sys.argv) > 3 else 2000
 
 try:
-    with urllib.request.urlopen(f"{base}/api/rooms", timeout=10) as response:
+    browser = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    with browser.open(f"{base}/login", timeout=10) as response:
+        token = re.search(r'name="_csrf"[^>]*value="([^"]+)"', response.read().decode())
+    if token is None:
+        raise ValueError("no CSRF token on the sign-in page")
+    form = urllib.parse.urlencode({"username": "20270001", "password": "campusdesk-demo", "_csrf": token[1]}).encode()
+    browser.open(f"{base}/login", form, timeout=10).close()
+    with browser.open(f"{base}/api/rooms", timeout=10) as response:
         rooms = json.load(response)
 except (OSError, ValueError) as error:
     print(f"Cannot run the load test: {base}/api/rooms failed: {error}", file=sys.stderr)
@@ -37,7 +49,7 @@ def call(i):
     url = urls[i % len(urls)]
     start = time.perf_counter()
     try:
-        with urllib.request.urlopen(url, timeout=10) as response:
+        with browser.open(url, timeout=10) as response:
             response.read()
             ok = response.status == 200
     except Exception:

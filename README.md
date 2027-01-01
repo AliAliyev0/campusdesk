@@ -49,28 +49,63 @@ Start a local demo with sample rooms and reservations:
 SPRING_PROFILES_ACTIVE=availability-demo docker compose up --build -d
 ```
 
-Open [CampusDesk](http://localhost:8080). It shows the university building in 3D. Each floor is a room and each window half an hour between 08:00 and
-22:00. A window is lit when the room is free and dark when it is taken. It needs JavaScript, WebGL 2 and a window that is at
-least 900 pixels wide. On phones, in small windows and without WebGL 2, plain pages (`/rooms.html`) with the same functions,
-rules and data open by themselves.
+Open [CampusDesk](http://localhost:8080). Choose a day and a length, then click a time under a room
+and confirm it. Light blue times are free, crossed-out times are taken, dark blue times are your own bookings. Every page
+needs JavaScript.
 
-On the plain pages, pick a day and drag the time: a room is lit when it is free for the chosen time, dark when it is
-taken, and has its roof on when it is closed. Choose a room to move closer to it.
+The *Computer Lab* (12 seats) and *Study Room B* (4 seats) are booked by seat: the time shows how many seats are free, and
+the next step is a plan on which the student picks one. Several students can book the same time, each on their own seat.
+*Study Room A* has one table, so a booking takes the whole room. The number of seats is in the column `rooms.seats`; 0
+means that the room is booked as a whole.
+
+Every page and the room data need an account, so CampusDesk opens with the sign-in page. The demo accounts are below.
+
+The pages are in English and Turkish. The button **Türkçe** / **English** in the header and on the sign-in page changes the
+language, and the browser remembers it. English is the text in the code, `static/language.js` holds the Turkish for it.
+Notes and reasons that people write are shown as they are.
+
+The sun or moon button next to it switches between the light and the dark theme. Until someone chooses, the pages follow
+the setting of the device.
 
 Only confirmed reservations fill a time slot. The demo profile creates sample data when the room table is
-empty and keeps the data in the local database volume. The sections below name the buttons of the plain pages.
+empty and keeps the data in the local database volume.
 
-Both use `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
+The start page uses `GET /api/rooms` and `GET /api/rooms/{id}/availability?date=YYYY-MM-DD`.
 The API returns a room's closure status alongside its schedule.
+
+## Accounts
+
+Nobody registers. The university gives every student a student number, an e-mail address and a temporary password:
+
+1. The facilities office opens **Students** in the admin panel (`/admin`) and creates the account, alone or from a list of up to 100 lines
+   (`number, name, e-mail`). The temporary password is shown once.
+2. The student signs in with the student number and the temporary password, and must choose a password before any other
+   page or function opens.
+3. From then on, the student signs in with the student number and that password. **My account** shows the university
+   details, an optional phone number and the link to change the password.
+
+If a student forgets the password, the office issues a new temporary one with **New password**. The student signs in with
+it and chooses a password again; reservations and details are kept. The office can also deactivate a student who left.
+Both sign the student out at once. A student who changes the password stays signed in there and is signed out everywhere
+else. After 10 wrong passwords in a row, that username cannot sign in for 5 minutes. Passwords are stored only as BCrypt hashes in the table `accounts`. No e-mail is sent, so the
+office hands over the temporary passwords itself.
+
+| Setting | Meaning |
+|---|---|
+| `CAMPUSDESK_ADMIN_PASSWORD` | Password of the office account `facilities`. Without it, that account exists only in the demo profile |
+| `CAMPUSDESK_UNIVERSITY_EMAIL_DOMAIN` | For example `university.edu.tr`: only addresses of that university and its subdomains are accepted. Without it, any address that ends like one of a university |
 
 ## Try booking as a student
 
-With the same demo profile running, sign in using `aylin` or `mehmet` with password
-`campusdesk-demo`. These synthetic accounts are available only in the demo profile.
-Choose a lit room, a start and a length, and press **Book**. Your booking then appears
-as *Yours* on the timeline of the room. A rejected booking displays the rule that prevented it.
+With the same demo profile running, sign in with the student number `20270001` and password
+`campusdesk-demo`. This synthetic student, Aylin Demir, is created only by the demo profile and is stored like any other
+account, so use a separate database for real students. More students can be added in the admin panel.
+Choose a day and a length, click a free time and press **Book**. Your booking then appears in dark blue
+and under **My bookings**. A rejected booking displays the rule that prevented it.
 
-The page sends `POST /api/reservations` with `roomId`, `date`, `start`, and `end`
+Rooms can be booked up to 60 days ahead (`BookingPeriodRule`), and a student cannot hold two rooms at the same time.
+
+The page sends `POST /api/reservations` with `roomId`, `date`, `start`, `end` and, in a room with seats, `seat`
 using the student session and the CSRF token from `GET /api/session`. The page and
 server use the same campus time zone. Compose defaults to `Europe/Istanbul`.
 Set `CAMPUSDESK_TIME_ZONE` to use a different IANA time zone in Compose.
@@ -80,33 +115,32 @@ Set `CAMPUSDESK_TIME_ZONE` to use a different IANA time zone in Compose.
 Sign in as a student to see your own reservations. A confirmed reservation can
 be cancelled until one hour before its start, inclusive. **Cancel booking** first asks:
 **Yes, cancel it** cancels, **Keep booking** changes nothing. The cancelled entry
-moves to **Past bookings**, and the schedule is refreshed so another student can book
-the interval. When an admin cancels a coming reservation, it stays in your list with
-*Cancelled by the admin* and the reason until its time is over.
+moves to *Past and cancelled*, and another student can book the interval. A reservation that an admin cancelled is listed
+there too, with the reason, and the student gets a notification.
 
-**Past bookings** (`/history.html`) lists your past and cancelled reservations, newest first, with the reason
-of an admin cancellation. It uses `GET /api/reservations/past`.
+**My bookings** (`/history.html`) lists the coming reservations, the waiting list, and the past and cancelled
+reservations, newest first. The last list uses `GET /api/reservations/past`.
 
 The page uses `GET /api/reservations/mine` and
 `POST /api/reservations/{id}/cancel` with the existing session and CSRF token.
 
 ## Book the same time every week
 
-Choose *Every week* for 2, 3 or 4 weeks next to the length and press **Check the weeks**. CampusDesk lists each week and
+Choose *Every week* for 2, 3 or 4 weeks under *Repeat* and press **Check the … weeks**. CampusDesk lists each week and
 says why one is not possible. After your confirmation it books all possible weeks in one step, or none if one of them was
 taken in the meantime. Every booking rule applies to each week, and each day can be cancelled on its own.
 The page uses `POST /api/reservations/weekly/check` and `POST /api/reservations/weekly`.
 
 ## Wait for a taken time
 
-When someone else has booked the chosen time, press **Tell me when it is free**. As soon as the whole time is free, all
-waiting students get a notification in the order of joining, and the first to book gets it. The message is taken back when
-the time is taken again. *Waiting list* under your bookings shows your entries and lets you leave.
+Click a crossed-out time and press **Tell me when it is free**. As soon as the whole time is free, in a room with
+seats on any one seat, all waiting students get a notification in the order of joining, and the first to book gets it.
+The message is taken back when the time is taken again. *Waiting list* on **My bookings** shows your entries and lets you leave.
 The page uses `GET` and `POST /api/waiting` and `DELETE /api/waiting/{id}`.
 
 ## Check in
 
-From 15 minutes before until 15 minutes after the start, but not after the end, *Your bookings* offers **I'm here**.
+From 15 minutes before until 15 minutes after the start, but not after the end, **My bookings** offers **I’m here**.
 If nobody checks in, the reservation is cancelled with the reason *No check-in* and the room can be booked again.
 The admin sees the time of each check-in in the reservation list, which updates every 15 seconds.
 
@@ -116,7 +150,7 @@ Restart or deploy the application outside opening hours: a student cannot check 
 
 ## Notifications
 
-A student sees unread notifications at the top of the rooms page until they choose **Got it**:
+A student sees unread notifications at the top of **Book a room** and **My bookings** until they choose **Got it**:
 
 - An admin cancelled a reservation, with the reason.
 - A room with your coming reservation is closed. The reservation is kept.
@@ -129,9 +163,18 @@ The page uses `GET /api/notifications` and `POST /api/notifications/{id}/read`.
 
 ## Manage reservations and rooms as admin
 
-Sign in as `facilities` with the same demo password and open **Admin** in the header
-(`/admin.html`). The admin sees all reservations, filters them by room, date and status,
-cancels any confirmed reservation without a deadline, and closes or reopens a room.
+The admin panel is separate from the student site. Open http://localhost:8080/admin and sign in as `facilities` with the
+same demo password. Student accounts do not work there, and the office account does not work on the student site. Both can
+be signed in at the same time in one browser; signing out of one keeps the other.
+
+| Page | What it is for |
+|---|---|
+| **Overview** (`/admin`) | Today's figures and reservations, and how full each room is now |
+| **Reservations** | Reservations from today on, before today or all, filtered by room, date and status; cancels any confirmed one without a deadline |
+| **Rooms** | Closes or reopens a room, and closes rooms for certain days |
+| **Students** | Creates accounts, gives new temporary passwords, closes accounts |
+| **Usage** | How much the rooms are used |
+
 A closed room accepts no new bookings; existing reservations are kept. Before a room is closed, the page shows how many
 coming reservations and students are affected (`GET /api/admin/affected?roomId=&from=&to=`). After the confirmation these
 students are told.
@@ -142,15 +185,15 @@ students see. **Remove** ends it. It uses `GET` and `POST /api/admin/closures` a
 Cancelling needs a reason, which the student sees: room maintenance or defect, exam or event,
 reservation breaks the rules, or other with a note of up to 200 characters. The page sends
 `{"reason": "Maintenance"}` (or `Event`, `RuleViolation`, `Other` with `"note"`) to
-`POST /api/reservations/{id}/cancel`; without a valid reason the answer is HTTP 422.
+`POST /api/admin/reservations/{id}/cancel`; without a valid reason the answer is HTTP 422.
 
-The page uses `GET /api/admin/reservations?roomId=&date=&status=`,
+The page uses `GET /api/admin/reservations?roomId=&date=&from=&to=&status=`,
 `POST /api/admin/rooms/{id}/close` and `POST /api/admin/rooms/{id}/reopen`.
-Users without the ADMIN role get HTTP 403.
+Without an admin sign-in, `/api/admin` answers with HTTP 401, also for signed-in students.
 
 ## See how much the rooms are used
 
-As admin, open **Usage** in the header (`/usage.html`) and choose this week, this month or any period of up to 366 days.
+In the admin panel, open **Usage** (`/admin/usage.html`) and choose this week, this month or any period of up to 366 days.
 
 - **Booked** is the time of Confirmed and Completed reservations from the first to the last day. Cancelled ones do not count.
 - **Share** is the booked time divided by the opening hours (14 hours for each day of the period), rounded to one decimal.
@@ -191,10 +234,9 @@ The files are part of the repository, so CampusDesk loads nothing from other ser
 
 | File | Version | Licence |
 |---|---|---|
-| [three.js](https://threejs.org) in `src/main/resources/static/vendor/three/`, draws the campus view | 0.182.0 | MIT, see `LICENSE` in the same folder |
 | Instrument Sans in `src/main/resources/static/fonts/` | – | SIL Open Font License 1.1, see `OFL.txt` in the same folder |
 
-The campus view has no build step. `CampusFilesTest` follows its imports and links and fails when a file is missing or not public.
+The pages have no build step. `PageFilesTest` follows their imports and links and fails when a file is missing or not public.
 
 ## Repository layout
 | Path | Content |

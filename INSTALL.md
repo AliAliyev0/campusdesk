@@ -84,9 +84,8 @@ When started with `SPRING_PROFILES_ACTIVE=availability-demo`, CampusDesk automat
 
 | Username | Role | Password |
 |---|---|---|
-| `aylin` | Student | `campusdesk-demo` |
-| `mehmet` | Student | `campusdesk-demo` |
-| `facilities` | Admin | `campusdesk-demo` |
+| `20270001` (Aylin Demir) | Student, signs in with the student number | `campusdesk-demo` |
+| `facilities` | Admin, signs in at `/admin` | `campusdesk-demo` |
 
 ---
 
@@ -122,7 +121,7 @@ docker compose down
 
 ## Making Your First Reservation
 
-1. Open [http://localhost:8080](http://localhost:8080) and sign in with a student demo account (e.g., `aylin` / `campusdesk-demo`).
+1. Open [http://localhost:8080](http://localhost:8080) and sign in with a student demo account (e.g., `20270001` / `campusdesk-demo`).
 2. Browse the available study rooms and choose an open date and time slot.
 3. Click **Book** (the button also shows the start time) to submit your reservation.
 4. Check your reservations list to confirm the booking appears with its status.
