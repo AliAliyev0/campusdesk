@@ -216,19 +216,201 @@ flowchart TB
 
 ### 5.2 Use cases
 
-<!--diagram:use-case:1-->
+```mermaid
+flowchart LR
+    student(["👤 Student"])
+    admin(["👤 Admin<br/>(facilities office)"])
+    clock(["⏱ Time<br/>(scheduler)"])
+
+    subgraph CampusDesk["CampusDesk system"]
+        direction TB
+        uc0(["Log in"])
+        uc1(["View room availability"])
+        uc2(["Create reservation"])
+        uc3(["View own reservations"])
+        uc4(["Cancel own reservation"])
+        uc5(["View and filter all reservations"])
+        uc6(["Cancel any reservation"])
+        uc7(["Close / reopen room"])
+        uc8(["Mark reservation completed"])
+        uc9(["Check in"])
+        uc10(["Release missed reservation"])
+        uc11(["View room usage"])
+        uc12(["Read notifications"])
+        uc13(["Remind of reservation"])
+        uc14(["Close rooms for a period"])
+        uc15(["Create weekly reservations"])
+        uc16(["Wait for a taken time"])
+        uc17(["View past reservations"])
+        uc18(["Choose a seat"])
+        uc19(["Choose own password"])
+        uc20(["Manage student accounts"])
+        uc21(["Give a new temporary password"])
+        uc22(["View own account"])
+        ucR(["Check business rules"])
+    end
+
+    student --- uc1
+    student --- uc2
+    student --- uc3
+    student --- uc4
+    student --- uc9
+    student --- uc12
+    student --- uc15
+    student --- uc16
+    student --- uc17
+    student --- uc19
+    student --- uc22
+
+    admin --- uc5
+    admin --- uc6
+    admin --- uc7
+    admin --- uc11
+    admin --- uc14
+    admin --- uc20
+
+    clock --- uc8
+    clock --- uc10
+    clock --- uc13
+
+    uc1 -. "«include»" .-> uc0
+    uc18 -. "«extend»" .-> uc2
+    uc19 -. "«extend»" .-> uc0
+    uc20 -. "«include»" .-> uc0
+    uc21 -. "«extend»" .-> uc20
+    uc22 -. "«include»" .-> uc0
+    uc2 -. "«include»" .-> ucR
+    uc2 -. "«include»" .-> uc0
+    uc3 -. "«include»" .-> uc0
+    uc4 -. "«include»" .-> uc0
+    uc9 -. "«include»" .-> uc0
+    uc5 -. "«include»" .-> uc0
+    uc6 -. "«extend»" .-> uc5
+    uc7 -. "«include»" .-> uc0
+    uc11 -. "«include»" .-> uc0
+    uc12 -. "«include»" .-> uc0
+    uc14 -. "«include»" .-> uc0
+    uc15 -. "«include»" .-> ucR
+    uc15 -. "«include»" .-> uc0
+    uc16 -. "«include»" .-> uc0
+    uc17 -. "«include»" .-> uc0
+```
 
 *Figure 15. Use cases. Source: [use-case.md](../diagrams/use-case.md).*
 
 ### 5.3 Classes
 
-<!--diagram:booking-class:1-->
+```mermaid
+classDiagram
+    direction LR
+    class Room {
+        +Long id
+        +String name
+        +boolean open
+        +int seats
+        +hasSeats() boolean
+    }
+    class Account {
+        +Long id
+        +String username
+        +String studentNumber
+        +String fullName
+        +String email
+        +String phone
+        +String passwordHash
+        +boolean passwordChangeRequired
+        +boolean active
+    }
+    class Reservation {
+        +Long id
+        +String studentUsername
+        +LocalDate date
+        +LocalTime startTime
+        +LocalTime endTime
+        +Integer seat
+        +ReservationStatus status
+        +transitionTo(ReservationStatus)
+    }
+    class ReservationStatus {
+        <<enumeration>>
+        Requested
+        Confirmed
+        Cancelled
+        Completed
+    }
+    class ReservationController {
+        +reserve(request, student) ResponseEntity
+    }
+    class ReservationBookingService {
+        +reserve(room, seat, studentUsername, date, start, end) Reservation
+    }
+    class RoomRepository {
+        <<interface>>
+        +findById(roomId) Optional
+        +findForBookingById(roomId) Optional, locks the room
+    }
+    class ReservationRepository {
+        <<interface>>
+        +findConfirmedOverlaps(room, date, start, end, limit) List
+        +save(reservation) Reservation
+    }
+    class DurationRule {
+        +check(start, end)
+    }
+    class OpeningHoursRule {
+        +check(start, end)
+    }
+    class BookingPeriodRule {
+        +check(date, today)
+    }
+    class DailyBookingQuota {
+        +lock(studentUsername, dates)
+        +check(studentUsername, date)
+    }
+
+    Room "1" <-- "0..*" Reservation : room
+    Reservation "0..*" --> "1" ReservationStatus : status
+    Account "1" <.. "0..*" Reservation : studentUsername
+    ReservationController --> RoomRepository : resolves room
+    ReservationController --> ReservationBookingService : creates booking
+    ReservationBookingService --> DurationRule
+    ReservationBookingService --> OpeningHoursRule
+    ReservationBookingService --> DailyBookingQuota
+    ReservationBookingService --> BookingPeriodRule
+    ReservationBookingService --> RoomRepository : locks room
+    ReservationBookingService --> ReservationRepository
+    DailyBookingQuota --> ReservationRepository : locks and counts
+    ReservationBookingService ..> Reservation : creates and confirms
+    RoomRepository ..> Room : loads
+    ReservationRepository ..> Reservation : persists
+```
 
 *Figure 16. Classes of the booking. Source: [booking-class.md](../diagrams/booking-class.md).*
 
 ### 5.4 States of a reservation
 
-<!--diagram:reservation-state:1-->
+```mermaid
+stateDiagram-v2
+    [*] --> Requested : student submits request (SR-2)
+
+    Requested --> Confirmed : all rules pass
+    Requested --> [*] : rule violated, rejected (SR-8)
+
+    Confirmed --> Cancelled : owner (≥ 1 h before start) or admin cancels, or no check-in
+    Confirmed --> Completed : end time passed
+
+    Cancelled --> [*]
+    Completed --> [*]
+
+    note right of Confirmed
+        Only Confirmed reservations
+        hold the slot (SR-1, SR-6).
+    end note
+    note right of Cancelled
+        Slot is free again
+        and can be rebooked (SR-12).
+    end note
+```
 
 *Figure 17. States. Source: [reservation-state.md](../diagrams/reservation-state.md).*
 
