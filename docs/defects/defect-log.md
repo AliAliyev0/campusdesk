@@ -1,6 +1,6 @@
 # Defect Log
 
-Three defects are analysed in full. Section 5 lists the defects that are still open.
+Four defects are analysed. Section 5 lists the findings of PO review #2, section 6 those before v1.1.0.
 
 **Severity:** High = a business rule or a release can be wrong without anyone noticing; Medium = wrong behaviour with a workaround; Low = cosmetic.
 
@@ -9,6 +9,7 @@ Three defects are analysed in full. Section 5 lists the defects that are still o
 | D-1 | Booking service accepts invalid durations | 2026-12-13, code review | High | Missing integration of a rule | Fixed in PR #14 |
 | D-2 | Image is published before its health check | 2026-12-19, code review | High | Wrong order in the pipeline | Fixed in PR #19 before merge |
 | D-3 | Load test reports FAIL but exits with 0 | 2026-12-19, code review | Medium | Missing error signalling | Fixed in PR #20 before merge |
+| D-4 | Wrong passwords of a stranger keep the real admin out | 2027-01-01, code review | High | Protection that can be misused | Fixed in PR #71 before merge |
 
 ## 1. D-1 Booking service accepts invalid durations
 
@@ -45,7 +46,7 @@ Three defects are analysed in full. Section 5 lists the defects that are still o
 
 ## 4. Lesson and change
 
-All three defects have the same pattern: **the part was checked only where it works, and nobody had seen the check fail.** A tested rule was never called, a health check came too late to stop anything, and a failed measurement looked like a success. Reviews found all three; no automated test did.
+The first three defects have the same pattern: **the part was checked only where it works, and nobody had seen the check fail.** A tested rule was never called, a health check came too late to stop anything, and a failed measurement looked like a success. Reviews found all three; no automated test did.
 
 **Policy change:** the Definition of Done gets a new point 7 (`docs/process/kanban-policy.md`): a new check, test script or pipeline gate must have been seen failing once, and the PR says how.
 
@@ -62,3 +63,29 @@ Found in PO review #2 on 2026-12-19 (`docs/meetings/2026-12-19-po-review-2.md`).
 | F-3 | Slots of a closed room are shown as "Free" | Low | Solved by CD-43 |
 | F-4 | Closed-room message differs from the SRS | Low | CD-41 (fixed: `50f32ec`) |
 | F-5 | Old error message stays after a cancellation | Low | Solved by the redesign: the message is replaced (checked 2026-12-29) |
+
+## 6. Before v1.1.0
+
+### D-4 Wrong passwords of a stranger keep the real admin out
+
+| | |
+|---|---|
+| Symptom | After ten wrong passwords for `facilities`, the admin was refused for five minutes, also with the right password. The username is known, so anybody could repeat this |
+| Discovery | Ali, in the review of PR #71 |
+| Root cause | The wrong passwords were counted for the account only. The system could not tell the owner from a stranger |
+| Why the tests missed it | The test checked that the right password has to wait, because this was the rule as written. Nobody asked who can cause the pause |
+| Fix | `f434e95`: a browser that has signed in to this account before is counted on its own |
+| Regression evidence | `SignInPauseTest`: on `4dee012`, before the fix, 4 of 4 tests failed; on `f434e95` all 342 tests pass |
+| Remaining limit | A browser that has never signed in to the account is still refused during the pause |
+
+### Findings of the full check by Jalil (CD-62 and others), 2027-01-01
+
+| Finding | Severity | Status |
+|---|---|---|
+| Rooms could be booked for any year, and a date far in the future caused a server error | Medium | Fixed: at most 60 days ahead (SR-30) |
+| One student could hold two rooms at the same time | Medium | Fixed (SR-31) |
+| Passwords could be tried without limit | High | Fixed: pause after 10 (SR-35) |
+| Other sign-ins stayed open after a change of the password | High | Fixed (SR-35) |
+| The search for students did not find Turkish names typed with İ or I | Low | Fixed |
+| A button ran out of its card at some window widths | Low | Fixed |
+| A page stayed with an error when the sign-in had expired | Low | Fixed: it opens the sign-in page |

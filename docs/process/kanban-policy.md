@@ -19,7 +19,7 @@ We work in a continuous flow, without sprints. There is no fixed iteration, no s
 - **Replenishment:** the Product Owner moves items from Backlog to To do when a milestone comes near or To do runs empty. Members pull from there when the WIP limits allow it.
 - **New work can enter at any time.** It needs a source, for example a review finding or a change request, and it gets its own item. A changed requirement also goes through the [change log](../requirements/change-log.md). The Product Owner decides its order.
 
-39 items were planned on 2026-12-13. 15 were added later; the [backlog plan](linear-backlog-plan.md#items-added-later) lists them with date and source.
+39 items were planned on 2026-12-13. 23 were added later; the [backlog plan](linear-backlog-plan.md#items-added-later) lists them with date and source.
 
 ## Work item
 One work item = one user-visible behaviour, rule, document section or pipeline change that can be reviewed in a single PR.
@@ -51,6 +51,8 @@ The Definition of Done asks for an approval by another member. These pull reques
 | 2026-12-28 | #36 to #49 | Jalil, 2026-12-28. Bug: check-in after the end of a short reservation (#48). Mismatch: class list of the coverage summary (#36). Documents: #39, #41, #42, #43, #46, #49. No findings that need a change: #37, #38, #40, #44, #45, #47 |
 
 On 2026-12-27 and 28 the merges did not wait for a reviewer because of the delivery on 2026-12-31. From #50 on, a pull request needs an approval again. A later review does not turn these merges into approved ones. The findings in the documents are corrected in #51, the bug and the mismatch in #57 (CD-54).
+
+On 2027-01-01 the Review column held seven items (CD-56 to CD-62) instead of at most three, because they were delivered in one pull request (#71). It was approved by the Product Owner before the merge. Seven items in one pull request also break the rule of one item per pull request above.
 
 ## Roles
 - **Product Owner (Ali):** orders the backlog, talks to the client, approves requirement changes.
