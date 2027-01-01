@@ -572,8 +572,8 @@ All 8 failed runs were intended: six Red commits of test-first cycles and two ru
 | | v1.0.0 | v1.1.0 |
 |---|---|---|
 | Date | 2026-12-31 | 2027-01-01 |
-| Commit on `main` | `5cded21`, tagged | `844826f`; the tag follows after these documents are merged |
-| CI | Green, image published | [Green](https://github.com/AliAliyev0/campusdesk/actions/runs/53188950842), image published |
+| Commit on `main` | `5cded21`, tagged | `7fc9eba`, tagged |
+| CI | Green, image published | [Green](https://github.com/AliAliyev0/campusdesk/actions/runs/53192820130), image published |
 | Notes | [v1.0.0](../releases/v1.0.0.md) | [v1.1.0](../releases/v1.1.0.md) |
 
 On 2026-12-28 we deployed two bad versions on purpose ([rollback.md](../process/rollback.md)):
@@ -827,7 +827,7 @@ We used AI assistants as one of our development tools. They helped us write code
 
 **Corrected, for example:** the four defects of section 9, several interface designs that the team rejected, and the problems found in the check of the whole application before v1.1.0.
 
-Tahircan and Furkan have not yet confirmed this section for their own work.
+Tahircan and Furkan confirmed this section for their own work on 2027-01-01.
 
 ## 13. Tools and how they work together
 
