@@ -216,19 +216,19 @@ flowchart TB
 
 ### 5.2 Use cases
 
-<!--diagram:use-case:1-->
+![Use case diagram: student, admin and scheduler with their use cases](images/diagram-use-case.png)
 
 *Figure 15. Use cases. Source: [use-case.md](../diagrams/use-case.md).*
 
 ### 5.3 Classes
 
-<!--diagram:booking-class:1-->
+![Class diagram of the booking: controller, service, rules, repositories and entities](images/diagram-booking-class.png)
 
 *Figure 16. Classes of the booking. Source: [booking-class.md](../diagrams/booking-class.md).*
 
 ### 5.4 States of a reservation
 
-<!--diagram:reservation-state:1-->
+![State diagram: Requested, Confirmed, Cancelled and Completed](images/diagram-reservation-state.png)
 
 *Figure 17. States. Source: [reservation-state.md](../diagrams/reservation-state.md).*
 
