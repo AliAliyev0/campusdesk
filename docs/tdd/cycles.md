@@ -26,6 +26,7 @@ Each business rule is developed test-first. Red and Green are separate commits, 
 | 18 | CD-55 | Campus view: every file exists, is public, and is sent compressed and only after a change | Ali | `b86a106` — 7 of 27 selected tests failed (run locally) | `a26d3b4` — 231 of 231 passed (run locally after the pages of `d2785de`, with the campus files that were committed later) | none needed |
 | 19 | CD-42 | Automatic completion: ended Confirmed reservations transition to Completed (SR-17, A-5) | Tahircan | `9ca4ceb` — 2 of 5 selected tests failed (replayed locally) | `f8ddb82` — 5 of 5 passed (replayed locally) | none needed; `aea46f5` adds the other test cases |
 | 20 | CD-41 | Message for a closed room is exactly *Room is closed* (SR-14, S-3) | Furkan, Tahircan | `6fca12e` — 1 of 10 selected tests failed (replayed locally) | `50f32ec` — 10 of 10 passed (replayed locally) | none needed; `c6eca06` adds the other test cases |
+| 21 | CD-59 | Sign-in pause: wrong passwords of a stranger do not keep the owner out (SR-35) | Jalil | `4dee012` — 4 of 4 new tests failed (run locally) | `f434e95` — CI green, 342 tests | none needed |
 
 ## Cycle 1 — Duration rule (CD-11)
 
@@ -402,3 +403,23 @@ The campus view consists of many files without a build step. A forgotten file or
 | Closed room, 3 hours | *Maximum duration is 2 hours*, because the times are checked first |
 
 The question before cancelling, the other part of CD-41, is only in the page (`availability.js`). It has no automated test and was tried in the browser.
+
+## Cycle 21 — Wrong passwords of a stranger (CD-59)
+
+Found by Ali in the review of [#71](https://github.com/AliAliyev0/campusdesk/pull/71): whoever wrote ten wrong passwords for `facilities` kept the real admin out for five minutes, even with the right password.
+
+**Red** (`4dee012`). Four cases in `SignInPauseTest` failed, because the pause was counted only for the account:
+
+| Case | Expected |
+|---|---|
+| Student page and admin panel: a stranger writes ten wrong passwords, the owner uses a browser that has signed in before | The owner gets in, the stranger has to wait also with the right password |
+| The browser of the owner writes ten wrong passwords | It has to wait too |
+| The mark of another account, or an invented one | Does not help |
+
+**Green** (`f434e95`). After a successful sign-in the browser gets a signed cookie for this account (`KnownBrowsers`). Attempts from a known browser are counted on their own.
+
+**Limit.** A browser that has never signed in to the account is still refused during the pause, and a restart of the application forgets the known browsers.
+
+## Rules of CR-3 without a Red commit
+
+The seats (CD-61), the accounts (CD-58), the booking period and the check for a second room (CD-62) have automated tests, but these were committed together with the code in `3cb18a4`. They are **not** counted as test-first cycles.

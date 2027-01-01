@@ -1,6 +1,6 @@
 # Flow Metrics — CampusDesk
 
-Definitions are in [kanban-policy.md](kanban-policy.md). Source is the Linear CampusDesk MVP state history and the linked GitHub pull requests. The last snapshot was captured on **2026-12-31 at 17:50 (UTC+3)**. The December 30 row is the end-of-day count, reconstructed from the state history. Dates and times use the campus time zone.
+Definitions are in [kanban-policy.md](kanban-policy.md). Source is the Linear CampusDesk MVP state history and the linked GitHub pull requests. The last snapshot was captured on **2026-12-31 at 17:50 (UTC+3)**. The December 30 row is the end-of-day count, reconstructed from the state history. Dates and times use the campus time zone. The last row of the daily log was added on 2027-01-01 at 22:35; the tables of cycle times and the summary still end on December 31.
 
 - Cycle time begins on entry to In Progress and ends on entry to Done.
 - Review wait is the total time in Review. Times are rounded to the nearest minute for display.
@@ -28,6 +28,7 @@ The December 13–18 rows are end-of-day reconstructions from Linear. December 1
 | 2026-12-30 | 3 | 1 | 3 | 4 | 46 | No |
 | 2026-12-31 16:45 (snapshot) | 2 | 2 | 3 | 5 | 46 | No |
 | 2026-12-31 17:50 (snapshot) | 2 | 2 | 0 | 2 | 49 | No |
+| 2027-01-01 22:35 (snapshot) | 0 | 2 | 0 | 2 | 59 | Yes, earlier that day — Review > 3 (seven items in #71) |
 
 The original December 13 row was an earlier snapshot (To do 9, In Progress 1, Review 3, Done 0). The December 15 16:30 snapshot had To do 7, In Progress 1, Review 4, Done 13. The December 19 18:45 snapshot in PR #26 had To do 1, In Progress 2, Review 6, Done 16. These dated observations are retained here alongside the reconstructed daily counts.
 
@@ -114,7 +115,7 @@ In Milestone 3 the median hides three slow items: CD-33 and CD-42 waited two day
 | 2026-12-07 – 2026-12-13 | 11 | Milestone 1 launch |
 | 2026-12-14 – 2026-12-20 | 13 so far | 2 on December 15, 3 on December 17 and 8 on December 19 through 22:40 |
 | 2026-12-21 – 2026-12-27 | 1 | CD-26 on December 27 |
-| 2026-12-28 – 2027-01-03 | 24 so far | 19 on December 28, 1 on December 29, 1 on December 30 and 3 on December 31 |
+| 2026-12-28 – 2027-01-03 | 34 so far | 19 on December 28, 1 on December 29, 1 on December 30, 3 on December 31 until 17:50, and 10 after that until January 1, 22:35: CD-34, CD-39, CD-41 and the seven items of #71 |
 
 ## Work item age at cutoff
 

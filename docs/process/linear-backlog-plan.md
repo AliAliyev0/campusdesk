@@ -90,5 +90,6 @@ Kanban allows new work at any time. The dates are those on which the items were 
 | 2026-12-28 | CD-44 to CD-52, and CD-53 for the record | Requirement change CR-2 |
 | 2026-12-28 | CD-54 | Findings of the later reviews |
 | 2026-12-29 | CD-55 | Product Owner: campus view in 3D |
+| 2027-01-01 | CD-56 to CD-62, and CD-63 for the documents | Requirement change CR-3, raised by Jalil |
 
 CD-3 (client interview) was cancelled, because the team acts as the client.
