@@ -1,6 +1,6 @@
-# Use Case Diagram — CampusDesk v1.0
+# Use Case Diagram — CampusDesk v1.1
 
-Source of the use cases: SRS v1.2 (`docs/requirements/srs.md`), user requirements UR-1 … UR-17.
+Source of the use cases: SRS v1.3 (`docs/requirements/srs.md`), user requirements UR-1 … UR-22.
 
 ```mermaid
 flowchart LR
@@ -28,6 +28,11 @@ flowchart LR
         uc15(["Create weekly reservations"])
         uc16(["Wait for a taken time"])
         uc17(["View past reservations"])
+        uc18(["Choose a seat"])
+        uc19(["Choose own password"])
+        uc20(["Manage student accounts"])
+        uc21(["Give a new temporary password"])
+        uc22(["View own account"])
         ucR(["Check business rules"])
     end
 
@@ -40,18 +45,26 @@ flowchart LR
     student --- uc15
     student --- uc16
     student --- uc17
+    student --- uc19
+    student --- uc22
 
-    admin --- uc1
     admin --- uc5
     admin --- uc6
     admin --- uc7
     admin --- uc11
     admin --- uc14
+    admin --- uc20
 
     clock --- uc8
     clock --- uc10
     clock --- uc13
 
+    uc1 -. "«include»" .-> uc0
+    uc18 -. "«extend»" .-> uc2
+    uc19 -. "«extend»" .-> uc0
+    uc20 -. "«include»" .-> uc0
+    uc21 -. "«extend»" .-> uc20
+    uc22 -. "«include»" .-> uc0
     uc2 -. "«include»" .-> ucR
     uc2 -. "«include»" .-> uc0
     uc3 -. "«include»" .-> uc0
@@ -73,8 +86,8 @@ flowchart LR
 
 | Actor | Description |
 |---|---|
-| Student | Authenticated user with role STUDENT. Books, cancels and checks in to own reservations. |
-| Admin | Authenticated user with role ADMIN (facilities office). Manages all reservations and rooms. |
+| Student | Authenticated user with role STUDENT. Has an account from the university. Books, cancels and checks in to own reservations. |
+| Admin | Authenticated user with role ADMIN (facilities office). Manages reservations, rooms and student accounts in the admin panel. |
 | Time (scheduler) | Secondary actor. When a reservation's end time has passed, its status becomes Completed (SRS A-5). When nobody checked in, the reservation is cancelled (SR-21). |
 
 Cleaning and security staff are stakeholders affected by room use, but they do not use the system, so they are not actors.
@@ -84,7 +97,7 @@ Cleaning and security staff are stakeholders affected by room use, but they do n
 | Use case | Actor | Requirements | Scenario |
 |---|---|---|---|
 | Log in | Student, Admin | SR-16, NFR-7 | — |
-| View room availability | Student, Admin | UR-1, SR-1 | S-1 |
+| View room availability | Student | UR-1, SR-1 | S-1 |
 | Create reservation | Student | UR-2, UR-3, SR-2 … SR-8, SR-14, SR-18 | S-1 |
 | Check business rules | (included) | SR-3 … SR-7, SR-14, SR-18; FS-1 | S-1 |
 | View own reservations | Student | UR-4 | S-2 |
@@ -102,5 +115,10 @@ Cleaning and security staff are stakeholders affected by room use, but they do n
 | Create weekly reservations | Student | UR-15, SR-26 | — |
 | Wait for a taken time | Student | UR-16, SR-27 | — |
 | View past reservations | Student | UR-17, SR-28 | — |
+| Choose a seat | Student | UR-18, SR-29 | S-4 |
+| Choose own password | Student | UR-20, SR-33, SR-35; FS-3, DT-2 | S-4 |
+| Manage student accounts | Admin | UR-19, SR-32, SR-34 | S-4 |
+| Give a new temporary password | Admin | UR-20, SR-34 | S-4 |
+| View own account | Student | UR-19, SR-38 | — |
 
-Viewing availability does not require login (no «include» Log in), so a student can check free rooms before signing in.
+**Changed with CR-3:** viewing availability includes *Log in*. Until v1.0.0 a visitor could see the free times without an account. *Choose a seat* extends *Create reservation* only in rooms with seats, and *Choose own password* extends *Log in* after the first sign-in or a reset.

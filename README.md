@@ -12,7 +12,7 @@ Software Engineering semester project (Topic 1). Students check room/lab availab
 | Furkan Metin (@devopfurkan1) | Frontend developer |
 
 Method: **Kanban** (see [docs/process/kanban-policy.md](docs/process/kanban-policy.md)).
-Work management: Linear. Final delivery: **2026-12-31**.
+Work management: Linear. Releases: **v1.0.0** on 2026-12-31, **v1.1.0** on 2027-01-01 ([release notes](docs/releases/v1.1.0.md)). Report: [docs/reports/final-report.md](docs/reports/final-report.md).
 
 ## Planned stack
 Java 21 · Spring Boot · PostgreSQL · JUnit 5 · Maven · Docker Compose · GitHub Actions
