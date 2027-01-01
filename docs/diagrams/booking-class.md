@@ -1,10 +1,10 @@
 # Booking class diagram
 
-The class diagram covers the Milestone 2 booking increment. The HTTP entry point is
-implemented in [CD-16 / PR #23](https://github.com/AliAliyev0/campusdesk/pull/23).
-The entities, relationships and opening-hours, duration, and overlap rules are
-already present in the Milestone 1 service. The room lock (CD-17) and the daily quota (CD-23)
-are included; the features of CR-2 are not.
+The class diagram shows the core of the booking: room, reservation, student account and the rules.
+It started with the Milestone 1 service and grew with the HTTP entry point
+([CD-16 / PR #23](https://github.com/AliAliyev0/campusdesk/pull/23)), the room lock (CD-17),
+the daily quota (CD-23), and with CR-3 the seats, the booking period and the accounts
+(CD-58, CD-61, CD-62). Notifications, closures and the waiting list of CR-2 are left out.
 
 ```mermaid
 classDiagram
@@ -13,6 +13,19 @@ classDiagram
         +Long id
         +String name
         +boolean open
+        +int seats
+        +hasSeats() boolean
+    }
+    class Account {
+        +Long id
+        +String username
+        +String studentNumber
+        +String fullName
+        +String email
+        +String phone
+        +String passwordHash
+        +boolean passwordChangeRequired
+        +boolean active
     }
     class Reservation {
         +Long id
@@ -20,6 +33,7 @@ classDiagram
         +LocalDate date
         +LocalTime startTime
         +LocalTime endTime
+        +Integer seat
         +ReservationStatus status
         +transitionTo(ReservationStatus)
     }
@@ -34,7 +48,7 @@ classDiagram
         +reserve(request, student) ResponseEntity
     }
     class ReservationBookingService {
-        +reserve(room, studentUsername, date, start, end) Reservation
+        +reserve(room, seat, studentUsername, date, start, end) Reservation
     }
     class RoomRepository {
         <<interface>>
@@ -52,6 +66,9 @@ classDiagram
     class OpeningHoursRule {
         +check(start, end)
     }
+    class BookingPeriodRule {
+        +check(date, today)
+    }
     class DailyBookingQuota {
         +lock(studentUsername, dates)
         +check(studentUsername, date)
@@ -59,11 +76,13 @@ classDiagram
 
     Room "1" <-- "0..*" Reservation : room
     Reservation "0..*" --> "1" ReservationStatus : status
+    Account "1" <.. "0..*" Reservation : studentUsername
     ReservationController --> RoomRepository : resolves room
     ReservationController --> ReservationBookingService : creates booking
     ReservationBookingService --> DurationRule
     ReservationBookingService --> OpeningHoursRule
     ReservationBookingService --> DailyBookingQuota
+    ReservationBookingService --> BookingPeriodRule
     ReservationBookingService --> RoomRepository : locks room
     ReservationBookingService --> ReservationRepository
     DailyBookingQuota --> ReservationRepository : locks and counts
@@ -74,6 +93,9 @@ classDiagram
 
 Every reservation belongs to exactly one room and holds one status. A room can
 have zero or more reservations. The reservation stores its owner as
-`studentUsername`, taken from the authenticated student session at booking time.
+`studentUsername`, taken from the authenticated student session at booking time. This is the
+`username` of the account. It is a name and not a foreign key, so the reservations made before
+there were stored accounts stay valid. `seats` is 0 for a room that is booked as a whole;
+`seat` is empty for such a reservation.
 See [SRS SR-2–SR-8 and SR-17](../requirements/srs.md) and the
 [state diagram](reservation-state.md).

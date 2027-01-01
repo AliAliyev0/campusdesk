@@ -1,6 +1,6 @@
 # NFR Measurement Results (CD-36)
 
-Measured on 2026-12-28 on `dev` at `0b4ac66` and repeated on later versions, last on 2026-12-30 at `a225f54`. Targets are defined in SRS §4.
+Measured on 2026-12-28 on `dev` at `0b4ac66` and repeated on later versions, last on 2027-01-01 for v1.1.0. Targets are defined in SRS §4.
 
 ## Summary
 
@@ -10,7 +10,7 @@ Measured on 2026-12-28 on `dev` at `0b4ac66` and repeated on later versions, las
 | NFR-2 Reservation request | 95 % ≤ 2 s, 20 concurrent users | Worst run: p95 493 ms, 0 errors | **Met** |
 | NFR-3 Integrity | Exactly 1 of 100 simultaneous requests Confirmed, 10 of 10 runs | 1 of 100 in all 10 runs | **Met** |
 | NFR-4 Usability | First booking ≤ 2 min without help, ≥ 3 test users | Three people booked and cancelled in an informal trial. No clock was used; for one of them the whole visit was estimated at 3 to 4 minutes. After that, 1 of 3 timed users booked in about 1 min 30 s | **Partly met** |
-| NFR-5 Rule coverage | ≥ 80 % of lines, reported in CI | 100 % (435 of 435 lines, 2026-12-31) | **Met** |
+| NFR-5 Rule coverage | ≥ 80 % of lines, reported in CI | v1.1.0: 99.6 % (561 of 563 lines). v1.0.0: 100 % (435 of 435) | **Met** |
 | NFR-6 Deployability | New person starts the release in ≤ 15 min | Technical trial opened the app in 1 min 2 s and confirmed a demo booking in 1 min 50 s | **Open**, independent first-time setup pending (CD-34) |
 | NFR-7 Password storage | BCrypt hashes only; no plain text in database or logs | No password found in either | **Met**, see the note below |
 
@@ -37,6 +37,20 @@ The admin view (CD-28) was not part of this version, so the load and password ch
 | NFR-7 | Demo password in `pg_dump`: 0 matches, in the logs: 0 matches | **Met** |
 
 The figures differ between runs and days because other programs were running on the same machine. All are far below the targets.
+
+### Version 1.1.0, 2027-01-01
+
+The code of v1.1.0 on the same kind of set-up, with a fresh database. NFR-1 and NFR-2 were measured **once each**, before the last change of the sign-in pause (`f434e95`), which does not touch these requests.
+
+| Check | Result | Status |
+|---|---|---|
+| NFR-1, 1 run | p95 53 ms, 0 errors | **Met** |
+| NFR-2, 1 run of 400 bookings | p95 136 ms, 0 errors | **Met** |
+| NFR-3 | `ConcurrentBookingTest` passes as before. `SeatBookingTest`: 8 simultaneous requests for one seat give one booking, and 8 requests for 8 seats give 8 | **Met** |
+| NFR-4 | Not repeated with the new pages | Partly met for v1.0.0 only |
+| NFR-5 | 99.6 % of 563 lines; the two lines that no test reaches are in `AccountService` | **Met** |
+| NFR-6 | No first-time user has tried the setup guide | **Open** |
+| NFR-7 | `pg_dump` of a database with six accounts: 0 matches for the demo password, 6 BCrypt hashes. Logs: 0 matches | **Met** |
 
 ## Environment
 
@@ -82,10 +96,10 @@ After the first run the database held exactly 400 new Confirmed reservations. A 
 | Check | Result |
 |---|---|
 | Code | User accounts are created in `SecurityConfiguration` with Spring's delegating password encoder, whose default is BCrypt |
-| Database | Full `pg_dump` searched for the demo password: 0 matches. No table has a password column |
+| Database | Full `pg_dump` searched for the demo password: 0 matches. Until v1.0.0 no table had a password column; since v1.1.0 the table `accounts` holds BCrypt hashes |
 | Logs | Application and database logs searched after 20 sign-ins per booking run and one failed sign-in: 0 matches for the demo password and for the wrong password |
 
-**Note:** accounts are demo accounts held in memory, so the database stores no user accounts and no hashes at all. The demo password itself is public: it is in the source code and only active in the `availability-demo` profile. Before real use, accounts would have to be stored in the database or come from the university sign-in.
+**Note for v1.0.0:** accounts were demo accounts held in memory, so the database stored no user accounts and no hashes at all. The demo password itself is public: it is in the source code and only active in the `availability-demo` profile. Since v1.1.0 student accounts are stored in the database. The office account takes its password from `CAMPUSDESK_ADMIN_PASSWORD`.
 
 ## NFR-4 Usability check
 
